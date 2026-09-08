@@ -1,4 +1,4 @@
-# Forma — Maths Formula Visualizer
+# Axioryn — Maths Formula Visualizer
 
 A local React + TypeScript maths workspace using Vite, MathJS, Canvas/SVG and a Python SymPy service. No account needed.
 

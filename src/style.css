@@ -182,3 +182,5 @@ footer span { font-size: 8px; letter-spacing: 1.5px; }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
 }
+
+.axioryn-mark {width:35px;height:35px;flex-shrink:0;margin-right:9px}.brand {font-size:26px;letter-spacing:-1px}.sidebar {overflow-x:hidden}
