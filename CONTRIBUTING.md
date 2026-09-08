@@ -1,0 +1,24 @@
+# Contributing
+
+## Local setup
+
+Follow the README to install the locked JavaScript dependencies and the pinned Python dependencies. Keep development services bound to localhost. Do not commit generated OCR assets, virtual environments, build output, credentials, or personal experiment exports.
+
+## Changes and validation
+
+Keep each commit focused on a working milestone. Use descriptive commit messages and actual commit timestamps. Record feature changes in `CHANGELOG.md`; do not manufacture historical development dates.
+
+Run `npm test`, `npm run test:backend`, and `npm run build` before submitting code changes. For interface changes, also check the affected browser workflow and narrow layouts. Documentation-only edits need link and command review rather than a full test rerun.
+
+Mathematical changes need meaningful checks against known identities or independent results. Preserve domain restrictions and distinguish exact symbolic answers, numerical approximations, and unresolved computations. A plot or sampled value is not proof.
+
+## Boundaries
+
+- Preserve compatibility with existing Forma experiment exports and browser history.
+- Keep photo recognition local and require review before using recognized input.
+- Do not expose the local calculation service as a public execution endpoint.
+- Do not add a black-hole simulation engine as incidental work.
+- Skills integration is deferred while the project owner collects the intended skills.
+- The broader UI redesign is deferred pending visual references.
+
+Report bugs with the expression, workspace, operation, assumptions, expected result, and actual result. Remove private information from any attached experiment.

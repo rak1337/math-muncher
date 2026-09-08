@@ -1,82 +1,94 @@
-# Axioryn — Maths Formula Visualizer
+<p align="center"><img src="public/axioryn-mark.svg" width="80" alt="Axioryn logo"></p>
+<h1 align="center">Axioryn</h1>
+<p align="center">Explore the shape, structure, and meaning of mathematics.</p>
 
-A local React + TypeScript maths workspace using Vite, MathJS, Canvas/SVG and a Python SymPy service. No account needed.
+A local mathematics workspace for plotting, comparison, calculus, and experiments in complex analysis and number theory. Built with React, TypeScript, MathJS, and a local SymPy service. No account required.
 
-## Run
+The repository retains the name `generic-math-muncher`; **Axioryn** is the app’s working name.
 
-From this directory:
+## Start locally
+
+Prerequisites: Node.js 22 and Python 3.11 or newer. The development launcher currently targets macOS/Linux.
 
 ```sh
-npm install
+git clone git@github.com:rak1337/generic-math-muncher.git
+cd generic-math-muncher
+npm ci
 npm run setup:backend
 npm run dev
 ```
 
-Requires Node.js and Python 3. Open http://127.0.0.1:5177. The app and calculation service listen only on your computer (ports 5177 and 5178). `npm run dev` starts both; Ctrl+C stops both. Run `npm run dev:frontend` for browser-only features when Python is unavailable.
+Open [localhost:5177](http://127.0.0.1:5177/). The launcher starts both Vite on port 5177 and the calculation service on port 5178. Both bind to loopback. Ctrl+C stops both.
 
-## Explore
+For browser-only features, use `npm run prepare:ocr` followed by `npm run dev:frontend`. Symbolic calculations require the Python service.
 
-- **Functions:** enter a formula and press Enter or Plot function. Parameters receive live sliders; additive components appear as dashed curves.
-- **Derivatives:** inspect a symbolic derivative, its curve and a moving tangent.
-- **Integrals:** adjust bounds and midpoint rectangles; signed area is estimated using composite Simpson integration.
-- **Vectors & matrices:** edit a 2×2 matrix and a 2D vector. See the transformed grid, resulting vector and determinant. Try rotation, identity and shear presets.
-- Zoom buttons change the coordinate range. Example cards load formulas and their parameter values.
+## What you can explore
 
-Examples: `a sin(b x) + c cos(x)`, `a x^2 + b x + c`, `a exp(b x)`, `a sin(b x + c) + d`.
+| Workspace | Capabilities |
+| --- | --- |
+| Functions | Equation input, parameter sliders, component curves, curated explanations |
+| Compare | Up to four formulas with independent parameters and a shared inspection cursor |
+| Calculus | Symbolic derivatives, moving tangents, signed numerical integration |
+| Linear algebra | 2D vectors, matrix transformations, determinant and transformed grids |
+| Research | Simplify, factor, expand, differentiate, integrate, solve, numerical evaluation |
+| Complex plots | Domain coloring, phase/magnitude inspection, zeros and poles |
+| Implicit curves | Sampled zero sets, including elliptic-curve families |
+| Scan formula | Image upload, camera capture, crop/rotate, local printed-text OCR, manual review |
+| Reality lab | Analytical spring/projectile animations and a stylized black-hole illustration |
 
-Use `x`, constants `pi` and `e`, and parameters `a`, `b`, `c`, `d`, `k`, `m`, `n`. Supported operations: `+ - * / ^`, parentheses and implicit multiplication. Supported functions: sin, cos, tan, asin, acos, atan, sinh, cosh, tanh, sqrt, abs, exp, log, log10. Trigonometric arguments are in radians; log is natural logarithm. Optional `y =` and `f(x) =` prefixes are accepted.
+### Try a few questions
 
-## Checks
+- Functions: `a sin(b x) + c cos(x)` — change the parameters and inspect the components.
+- Research / Simplify: `zeta(2)` — retain an exact symbolic result.
+- Research / Solve: `z^2 + 1 = 0` — compare real and complex domains.
+- Research / Simplify: `sqrt(x^2)` — inspect how assumptions affect simplification.
+- Complex plots: `(z^2-1)/(z^2+1)` — compare zeros with poles.
+- Implicit curves: `y^2=x^3-x` — inspect the real slice of an algebraic curve.
+
+The Functions parser accepts implicit multiplication. Research expressions use explicit multiplication (`2*x`) and powers (`x^2`). General LaTeX input is not implemented. Trigonometric arguments use radians.
+
+## Portable experiments
+
+The research workbench stores the last 20 successful calculations in this browser. Records contain the submitted expression, operation, domain, assumptions, result, engine version, and timestamp. Copy LaTeX or export a JSON record to keep it elsewhere.
+
+**Import experiment** accepts Axioryn and legacy Forma exports up to 256 KB. Imports are validated and never execute automatically. Imported outputs remain unverified records; run the calculation again to check them. Existing Forma browser history remains available after the rename.
+
+## Local data and computation
+
+Formula photos are processed in the browser using locally served Tesseract assets. Symbolic expressions are sent only to the Python service on your computer. Optional Google Fonts requests may occur; local font fallbacks are available.
+
+Each symbolic request uses a fresh worker with restricted mathematical input, a five-second timeout, and a limit of two concurrent jobs. Memory limits are best effort on macOS. This is a personal local tool, not a hardened public computation service.
+
+## Mathematical limits
+
+- Symbolic results depend on the displayed assumptions and are not formally verified proofs.
+- Requested numerical precision (15–100 digits) is not a certified error bound.
+- Plots use sampled floating-point values and may miss narrow features, isolated points, tangencies, or fine topology.
+- Numerical integration is intended for ordinary finite-interval functions, not improper integrals or singularities.
+- OCR is basic printed-text recognition, not reliable handwritten or structured mathematical recognition. Review every scan.
+- The black-hole scene is an illustration, not a ray tracer or a numerical relativity engine.
+
+The project does not claim to solve open mathematical problems. See [research direction](RESEARCH-DIRECTION.md) for possible research kernels and rendering approaches.
+
+## Development
 
 ```sh
-npm run build
 npm test
 npm run test:backend
+npm run build
 ```
 
-The current suite contains 19 frontend maths/scanner/import tests and 25 backend mathematics, parser and request-boundary tests. The production bundle is in `dist/`.
+The suite currently contains 19 frontend tests and 25 backend tests. Production frontend output is written to `dist/`; building it does not package or deploy the Python service. OCR assets are prepared automatically before development and production builds.
 
-## Scope and limitations
+```text
+src/             React interface, plots, maths helpers, frontend tests
+backend/         Restricted parser, SymPy workers, HTTP service, backend tests
+scripts/         Local startup, Python setup, OCR asset preparation
+public/          Axioryn logo and generated local OCR assets
+```
 
-Semantic labels recognize common syntax patterns; this is not a general symbolic explanation engine. Decomposition splits top-level sums and differences. Curves are sampled, so extreme oscillations or narrow features may be missed. Integration is for ordinary finite-interval functions, not reliable evaluation of improper integrals or singularities. Derivatives at nonsmooth points may be undefined. Parameter sliders range from −5 to 5. Ordinary graph changes reset on reload; research calculation records persist in this browser. Fonts optionally load from Google Fonts, with local fallbacks; all formula evaluation runs locally.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes. See [CHANGELOG.md](CHANGELOG.md) for recorded milestones. Skills integration and a broader visual redesign are deferred until their inputs are ready.
 
-Verified in the browser: initial graph, equation submission, parameter slider updates, calculus views, matrix rotation and preset restoration. Build and all six tests passed.
+## Project status
 
-## Comparison, explanations and Reality Lab
-
-The sidebar now includes **Compare formulas** and **Reality lab**.
-
-- Compare up to four expressions with independent parameter sliders, visibility switches, editable formulas, shared axes and an inspection cursor. The table reports values, derivatives and differences from the first expression. Guided packs cover phase/frequency, growth/decay and inverse-distance laws.
-- Function views include a pattern-based explanation, physical interpretations, caveats and live value/slope readouts. These are curated mathematical guides, not an AI-generated explanation for arbitrary formulas.
-- Reality Lab includes a cinematic black hole illustration, an analytical mass–spring animation with energy bars, and an analytical projectile animation with Earth/Moon gravity presets. Every scene includes equations, units, assumptions, explanatory steps and links to primary educational or research sources.
-- The black hole picture is a stylized Canvas illustration, **not** a Kerr renderer, numerical relativity simulation or ray tracer. Horizon radius and held-stationary clock-rate readouts use Schwarzschild equations. The observer-radius slider changes the readout, not the camera.
-- Playback starts paused and stops advancing while the Reality Lab is hidden. Comparison edits and scene settings survive navigation between sidebar views, but reset on page reload.
-
-Validation: production build and **nine tests passed**, including spring-energy conservation, projectile landing/complementary angles and Schwarzschild radius/clock scaling. Browser checks cover four-curve limits, independent sliders, invalid-edit preservation, scene playback, gravity presets and desktop/390px layouts.
-
-## Photo scanner and updated interface
-
-**Scan formula** supports PNG/JPEG/WebP uploads, drag/drop or paste, optional camera capture, rotation, crop controls, browser-local OCR, editable review and transfer into Functions. Press **Try a sample**, then **Recognize formula** to test the complete recognition path. The app never sends formula photos to a remote OCR service. Camera functionality depends on browser permission and localhost/HTTPS support.
-
-`npm run dev` and `npm run build` prepare OCR worker/WASM/model assets from installed packages into `public/ocr/`. Those generated assets are ignored by Git and copied into production output during build. The OCR library is loaded on demand.
-
-OCR is basic printed-text recognition. It cannot reliably decode handwriting or complex mathematical structure, and it does not extend the existing parser. Raw text is kept alongside the editable interpretation. See [research direction and engine alternatives](RESEARCH-DIRECTION.md) for a plan for specialist OCR, research kernels and black-hole rendering.
-
-The interface uses charcoal, white and electric-blue accents. Eleven automated tests pass; browser verification includes actual sample-image OCR and successful formula handoff. Real camera hardware was not exercised during automated checking.
-
-## Research workbench: complex analysis and number theory
-
-- Simplify, factor, expand, differentiate, integrate, solve in real or complex domains, and request numerical values at 15–100 decimal digits. Results include mathematical notation, plain text, assumptions, engine version and method. Requested precision is not a certified accuracy bound.
-- Examples include exact zeta values, Euler’s identity, complex polynomial roots and domain-sensitive roots. Use explicit multiplication and the supported scalar syntax; general LaTeX input is not supported.
-- Complex domain coloring shows phase and magnitude, with a coordinate inspector and parameter studies. Implicit curves include elliptic-curve families. Both are sampled floating-point visualizations: small features, isolated points and tangencies may be missed.
-- The last 20 successful calculations are saved in local browser storage. Reopen a record, copy its LaTeX result, or export the inputs, assumptions and output as JSON. These are recorded experiments, not proofs.
-
-The backend uses a restricted mathematical parser and a separate worker for every request, with a five-second timeout and two concurrent jobs. Memory limits are best effort on macOS. This is a local personal tool, not a hardened public execution service; do not expose it to the internet. Formula photos remain in the browser; symbolic expressions go only to the local calculation service.
-
-This milestone is a foundation for exploration, not a PhD research system or a method for solving open problems. Arbitrary precision plot rendering, certified interval arithmetic, theorem proving, large symbolic jobs and advanced arithmetic geometry are not implemented. The black-hole scene has not been replaced with a simulation engine.
-
-## Identity and portable experiments
-
-Axioryn is the current working name. The SVG mark uses two crossing curves and their shared point; `public/axioryn-mark.svg` also serves as the favicon. Name availability and trademark clearance have not been checked.
-
-Use **Import experiment** in the research sidebar to reopen a JSON export. Both Axioryn and legacy Forma exports are accepted, up to 256 KB, with schema validation. Importing never evaluates an expression automatically. Saved results are unverified records; rerun the calculation to check them against the local engine. Existing Forma browser history remains available after the rename.
+An actively developed local prototype. Axioryn is a working identity; name availability has not been checked. No project license has been selected yet; this repository does not currently grant an open-source license.
