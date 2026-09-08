@@ -12,3 +12,6 @@ Dates below record repository milestones, not an inferred start date for develop
 
 - Added circular contour integration with orientation, path overlay, two-resolution estimates, and regression tests for poles and analytic/nonanalytic functions.
 - Documented a proposed shared web/desktop architecture; desktop packaging remains unimplemented.
+
+- Moved research plot sampling and circular integrals into browser workers, with progress, contour cancellation, stale-result rejection, and a 20-second job limit.
+- Verified worker loading in the production build and added job-boundary and lifecycle regression tests.

@@ -49,3 +49,7 @@ Do not raise the current five-second symbolic limit merely because the device lo
 - [Tauri: Embedding external binaries](https://v2.tauri.app/develop/sidecar/)
 
 The proposed product architecture and sequence are engineering recommendations, not performance measurements.
+
+## Implemented foundation
+
+Research raster plots, implicit contours, and circular integrals now use browser workers. Each job owns its worker; replacing inputs terminates obsolete work, and contour jobs expose cancellation. A 20-second limit bounds browser jobs. This implements part of step 2 above; broad performance benchmarks, durable jobs, GPU kernels, and desktop packaging remain future work.

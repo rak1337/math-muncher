@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Crosshair, Layers, Move, RotateCcw } from 'lucide-react';
-import { compileResearchExpression, domainColor, implicitContours, type ComplexValue, type PlotParameters, type ResearchExpression, type ResearchPlotMode } from './research-plot-math';
+import { compileResearchExpression, type ComplexValue, type PlotParameters, type ResearchExpression, type ResearchPlotMode } from './research-plot-math';
 import './research-plots.css';
 import {ContourExperiment} from './ContourExperiment';
 import type {CirclePath} from './contour';
+import {startCompute} from './compute-client';
 
 const SIZE = 400, OFFSET_X = 44, OFFSET_Y = 18, FIELD = 336;
 const format = (value: number) => Number.isFinite(value) ? Math.abs(value) > 1e6 || Math.abs(value) < 1e-5 && value !== 0 ? value.toExponential(4) : Number(value.toFixed(6)).toString() : 'undefined';
@@ -61,66 +62,40 @@ function PlotCanvas({ expression, parameters, extent, selected, onSelect, circle
   const base = useRef<HTMLCanvasElement | null>(null);
   const [rendering, setRendering] = useState(true);
   const [renderError, setRenderError] = useState('');
+  const [progress,setProgress]=useState(0);
   const [generation, setGeneration] = useState(0);
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
-    let canceled = false, pending = 0;
-    setRendering(true); setRenderError('');
+    setRendering(true); setRenderError('');setProgress(0);
+    base.current=null;
+    element.getContext('2d')?.clearRect(0,0,SIZE,SIZE);
     const offscreen = document.createElement('canvas'); offscreen.width = SIZE; offscreen.height = SIZE;
     const ctx = offscreen.getContext('2d');
     if (!ctx) { setRenderError('Canvas rendering is unavailable in this browser.'); setRendering(false); return; }
     ctx.fillStyle = '#12151b'; ctx.fillRect(0, 0, SIZE, SIZE);
-    const finish = () => {
-      if (canceled) return;
-      base.current = offscreen;
-      setGeneration(previous => previous + 1);
-      setRendering(false);
-    };
-    if (expression.mode === 'implicit') {
-      pending = window.setTimeout(() => {
-        try {
-          const contours = implicitContours((x, y) => expression.evaluate(x, y, parameters)?.re ?? NaN, extent, 84);
-          if (canceled) return;
-          ctx.strokeStyle = '#7dafff'; ctx.lineWidth = 1.7; ctx.beginPath();
-          for (const [a, b] of contours) {
-            ctx.moveTo(OFFSET_X + (a.x + extent) / (2 * extent) * FIELD, OFFSET_Y + (extent - a.y) / (2 * extent) * FIELD);
-            ctx.lineTo(OFFSET_X + (b.x + extent) / (2 * extent) * FIELD, OFFSET_Y + (extent - b.y) / (2 * extent) * FIELD);
+    return startCompute({kind:'plot',expression:expression.expression,mode:expression.mode,parameters,extent,resolution:expression.mode==='complex'?FIELD:84},{
+      progress:setProgress,
+      error:message=>{setRenderError(message);setRendering(false);},
+      result:result=>{
+        if(result.kind==='contours'){
+          ctx.strokeStyle='#7dafff';ctx.lineWidth=1.7;ctx.beginPath();
+          for(const [a,b] of result.segments){
+            ctx.moveTo(OFFSET_X+(a.x+extent)/(2*extent)*FIELD,OFFSET_Y+(extent-a.y)/(2*extent)*FIELD);
+            ctx.lineTo(OFFSET_X+(b.x+extent)/(2*extent)*FIELD,OFFSET_Y+(extent-b.y)/(2*extent)*FIELD);
           }
-          ctx.stroke(); finish();
-        } catch { setRenderError('The contour could not be sampled. Try a simpler expression.'); setRendering(false); }
-      }, 20);
-    } else {
-      // A low-resolution raster, evaluated in short cancellable batches, keeps controls responsive.
-      const pixels = ctx.createImageData(FIELD, FIELD);
-      let row = 0;
-      const next = () => {
-        if (canceled) return;
-        const deadline = performance.now() + 10;
-        do {
-          for (let col = 0; col < FIELD; col++) {
-            const re = -extent + (col + 0.5) / FIELD * 2 * extent;
-            const im = extent - (row + 0.5) / FIELD * 2 * extent;
-            const color = domainColor(expression.evaluate(re, im, parameters));
-            const at = (row * FIELD + col) * 4;
-            pixels.data[at] = color[0]; pixels.data[at + 1] = color[1]; pixels.data[at + 2] = color[2]; pixels.data[at + 3] = color[3];
-          }
-          row++;
-        } while (row < FIELD && performance.now() < deadline);
-        if (row < FIELD) pending = window.setTimeout(next, 0);
-        else {
-          // Undefined values retain transparency over the checkerboard; zeros are valid, dark pixels.
-          const raster = document.createElement('canvas'); raster.width = FIELD; raster.height = FIELD;
-          const rasterCtx = raster.getContext('2d');
-          if (!rasterCtx) { setRenderError('Canvas rendering is unavailable in this browser.'); setRendering(false); return; }
-          rasterCtx.putImageData(pixels, 0, 0);
-          for (let cy = 0; cy < FIELD; cy += 8) for (let cx = 0; cx < FIELD; cx += 8) { ctx.fillStyle = (cx / 8 + cy / 8) % 2 ? '#1d2330' : '#303849'; ctx.fillRect(OFFSET_X + cx, OFFSET_Y + cy, 8, 8); }
-          ctx.drawImage(raster, OFFSET_X, OFFSET_Y); finish();
+          ctx.stroke();
+        }else if(result.kind==='raster'){
+          const raster=document.createElement('canvas');raster.width=result.size;raster.height=result.size;
+          const rasterCtx=raster.getContext('2d');
+          if(!rasterCtx){setRenderError('Canvas rendering is unavailable.');setRendering(false);return;}
+          const pixels=rasterCtx.createImageData(result.size,result.size);pixels.data.set(result.pixels);rasterCtx.putImageData(pixels,0,0);
+          for(let cy=0;cy<FIELD;cy+=8)for(let cx=0;cx<FIELD;cx+=8){ctx.fillStyle=(cx/8+cy/8)%2?'#1d2330':'#303849';ctx.fillRect(OFFSET_X+cx,OFFSET_Y+cy,8,8);}
+          ctx.drawImage(raster,OFFSET_X,OFFSET_Y);
         }
-      };
-      pending = window.setTimeout(next, 10);
-    }
-    return () => { canceled = true; window.clearTimeout(pending); };
+        base.current=offscreen;setGeneration(previous=>previous+1);setRendering(false);
+      }
+    });
   }, [expression, parameters, extent]);
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');
@@ -141,7 +116,7 @@ function PlotCanvas({ expression, parameters, extent, selected, onSelect, circle
       if (x < OFFSET_X || x > OFFSET_X + FIELD || y < OFFSET_Y || y > OFFSET_Y + FIELD) return;
       onSelect({ re: Number((-extent + (x - OFFSET_X) / FIELD * 2 * extent).toFixed(4)), im: Number((extent - (y - OFFSET_Y) / FIELD * 2 * extent).toFixed(4)) });
     }} />
-    {rendering && <span className="rp-render-status" role="status">Sampling the plane…</span>}
+    {rendering && <span className="rp-render-status" role="status">Sampling the plane… {progress}%</span>}
     {renderError && <p className="rp-render-error" role="alert">{renderError}</p>}
   </div>;
 }

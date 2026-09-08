@@ -78,7 +78,7 @@ npm run test:backend
 npm run build
 ```
 
-The suite currently contains 23 frontend tests and 25 backend tests. Production frontend output is written to `dist/`; building it does not package or deploy the Python service. OCR assets are prepared automatically before development and production builds.
+The suite currently contains 27 frontend tests and 25 backend tests. Production frontend output is written to `dist/`; building it does not package or deploy the Python service. OCR assets are prepared automatically before development and production builds.
 
 ```text
 src/             React interface, plots, maths helpers, frontend tests
@@ -98,3 +98,9 @@ An actively developed local prototype. Axioryn is a working identity; name avail
 In **Research → Complex & implicit plots**, choose a complex function and scroll to the contour panel. Set its center, radius, orientation, and base sample count. The dashed circle overlays the path. Estimates compare midpoint quadrature at N and 2N samples; the difference is a diagnostic, not a certified error bound. Sampled undefined points are rejected, but singularities between samples and branch discontinuities can still invalidate results. Contour settings and estimates are currently session-only and are not included in symbolic experiment exports.
 
 See [website and desktop strategy](docs/desktop-strategy.md) for the proposed shared-app approach and the distinction between packaging and computational performance.
+
+## Background calculations
+
+Research domain-coloring, implicit-curve sampling, and contour estimates run in browser workers. Plot progress is visible; changing plot inputs terminates the previous plot worker. Contour calculations provide a cancel button and stop when their inputs change or the contour panel unmounts. Workers also stop after 20 seconds and ignore late results after cancellation. These limits are separate from the Python service’s five-second budget.
+
+This keeps the numerical loops off the interface thread; it does not claim a measured speedup or introduce GPU acceleration. Workers must be available in the browser. Calculation results are not cached or checkpointed, and worker startup adds overhead for small jobs.
