@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Crosshair, Layers, Move, RotateCcw } from 'lucide-react';
 import { compileResearchExpression, domainColor, implicitContours, type ComplexValue, type PlotParameters, type ResearchExpression, type ResearchPlotMode } from './research-plot-math';
 import './research-plots.css';
+import {ContourExperiment} from './ContourExperiment';
+import type {CirclePath} from './contour';
 
 const SIZE = 400, OFFSET_X = 44, OFFSET_Y = 18, FIELD = 336;
 const format = (value: number) => Number.isFinite(value) ? Math.abs(value) > 1e6 || Math.abs(value) < 1e-5 && value !== 0 ? value.toExponential(4) : Number(value.toFixed(6)).toString() : 'undefined';
@@ -54,7 +56,7 @@ function drawAxes(ctx: CanvasRenderingContext2D, extent: number, mode: ResearchP
   ctx.restore();
 }
 
-function PlotCanvas({ expression, parameters, extent, selected, onSelect }: { expression: ResearchExpression; parameters: PlotParameters; extent: number; selected: { re: number; im: number }; onSelect: (point: { re: number; im: number }) => void }) {
+function PlotCanvas({ expression, parameters, extent, selected, onSelect, circle }: { circle?: CirclePath; expression: ResearchExpression; parameters: PlotParameters; extent: number; selected: { re: number; im: number }; onSelect: (point: { re: number; im: number }) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const base = useRef<HTMLCanvasElement | null>(null);
   const [rendering, setRendering] = useState(true);
@@ -125,7 +127,12 @@ function PlotCanvas({ expression, parameters, extent, selected, onSelect }: { ex
     if (!ctx || !base.current || rendering) return;
     ctx.clearRect(0, 0, SIZE, SIZE); ctx.drawImage(base.current, 0, 0);
     drawAxes(ctx, extent, expression.mode, selected);
-  }, [generation, selected, extent, expression.mode, rendering]);
+    if(circle && circle.radius>0 && circle.radius<=100){
+      const scale=FIELD/(2*extent),cx=OFFSET_X+(circle.re+extent)*scale,cy=OFFSET_Y+(extent-circle.im)*scale;
+      ctx.save();ctx.beginPath();ctx.rect(OFFSET_X,OFFSET_Y,FIELD,FIELD);ctx.clip();ctx.beginPath();ctx.arc(cx,cy,circle.radius*scale,0,2*Math.PI);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);
+      const px=cx+circle.radius*scale;ctx.beginPath();ctx.moveTo(px-5,cy+circle.direction*7);ctx.lineTo(px,cy);ctx.lineTo(px+5,cy+circle.direction*7);ctx.stroke();ctx.restore();
+    }
+  }, [generation, selected, extent, expression.mode, rendering, circle]);
   return <div className="rp-canvas-wrap" aria-busy={rendering}>
     <canvas ref={canvas} width={SIZE} height={SIZE} role="img" aria-label={expression.mode === 'complex' ? `Complex domain coloring of ${expression.expression}. Real and imaginary axes range from ${-extent} to ${extent}. Use the point inspector below to inspect exact coordinates.` : `Implicit contour of ${expression.expression}. Both axes range from ${-extent} to ${extent}.`} onClick={event => {
       if (rendering) return;
@@ -147,6 +154,7 @@ export function ResearchPlots({ initialMode = 'complex' }: { initialMode?: Resea
   const [parameters, setParameters] = useState<PlotParameters>({ a: 2, b: -1, c: 0 });
   const [selected, setSelected] = useState({ re: 1, im: 0 });
   const [error, setError] = useState('');
+  const [circle,setCircle]=useState<CirclePath>({re:0,im:0,radius:1,direction:1});
   const expression = useMemo(() => compileResearchExpression(formulas[mode], mode), [formulas, mode]);
   const preset = PRESETS[mode].find(item => item.expression === formulas[mode]);
   const value = expression.evaluate(selected.re, selected.im, parameters);
@@ -173,7 +181,7 @@ export function ResearchPlots({ initialMode = 'complex' }: { initialMode?: Resea
       <div className="rp-presets" aria-label="Example formulas">{PRESETS[mode].map(item => <button key={item.name} className={item.expression === formulas[mode] ? 'selected' : ''} onClick={() => { setDrafts(current => ({ ...current, [mode]: item.expression })); setFormulas(current => ({ ...current, [mode]: item.expression })); setExtent(item.extent); setError(''); }}>{item.name}</button>)}</div>
       <div className="rp-grid">
         <div className="rp-plot-card"><div className="rp-plot-heading"><span><span className="rp-live-dot" />{mode === 'complex' ? 'Domain coloring' : 'Zero-set contour'}</span><label>Window <select aria-label="Plot window extent" value={extent} onChange={event => setExtent(Number(event.target.value))}>{[0.5, 1, 2, 3, 4, 6, 10].map(option => <option key={option} value={option}>±{option}</option>)}</select></label></div>
-          <PlotCanvas expression={expression} parameters={parameters} extent={extent} selected={selected} onSelect={setSelected} />
+          <PlotCanvas expression={expression} parameters={parameters} extent={extent} selected={selected} onSelect={setSelected} circle={mode==='complex'?circle:undefined} />
           <div className="rp-plot-footer"><span><Crosshair size={13} /> Click a point to inspect its value</span><button onClick={() => { setExtent(mode === 'complex' ? 2 : 3); setSelected({ re: 1, im: 0 }); }}><RotateCcw size={12} /> Reset view</button></div>
         </div>
         <aside className="rp-inspector">
@@ -186,6 +194,7 @@ export function ResearchPlots({ initialMode = 'complex' }: { initialMode?: Resea
           <div className="rp-reading-card"><h3>{mode === 'complex' ? 'How to read the colors' : 'How to read the contour'}</h3>{mode === 'complex' ? <><div className="rp-phase-bar" aria-hidden="true" /><div className="rp-phase-labels"><span>0</span><span>π/2</span><span>π</span><span>3π/2</span><span>2π</span></div><p><strong>Hue → phase.</strong> Red is the positive real direction; the full spectrum is one counterclockwise turn.</p><p><strong>Lightness → magnitude.</strong> Dark approaches zero. Bright tends toward large values. Rings repeat when magnitude doubles; the pattern marks scale, not discontinuity.</p><p className="rp-undefined"><i /> Checkered pixels have no finite computed value.</p></> : <><p><strong>Blue → sampled zero set.</strong> The algorithm locates sign changes and refines them toward zero, rejecting apparent crossings at poles.</p><p>Axes have the same scale. Isolated zeros, tangencies, narrow components and fine topology may be missed.</p></>}</div>
         </aside>
       </div>
+      {mode==='complex'&&<ContourExperiment expression={expression} parameters={parameters} path={circle} onPath={setCircle}/>}
       <div className="rp-explanation"><span className="rp-kicker">WHAT THIS SIGNIFIES</span><h3>{preset?.meaning ?? (mode === 'complex' ? 'A view of your complex function across the plane' : 'The geometry of an equation, beyond a single-valued graph')}</h3><p>{preset?.detail ?? (mode === 'complex' ? 'Each input point represents a complex number. Its color records the argument and magnitude of the output. Study possible zeros, singularities and branch cuts with the inspector, then use symbolic methods or proofs to establish the pattern.' : 'The plot samples points where the two sides agree. Sign changes help trace regular curves, but a finite contour does not enumerate or prove the complete solution set.')}</p>{discriminant !== null && <p className="rp-discriminant">Discriminant Δ = {format(discriminant)} {discriminant === 0 ? '· Singular member of this family' : '· Nonsingular for these coefficients'}</p>}<div className="rp-evidence-note">Sampled visualization · Floating-point arithmetic · No proof certification</div></div>
     </div>
   </section>;

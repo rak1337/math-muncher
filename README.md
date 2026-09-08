@@ -31,7 +31,7 @@ For browser-only features, use `npm run prepare:ocr` followed by `npm run dev:fr
 | Calculus | Symbolic derivatives, moving tangents, signed numerical integration |
 | Linear algebra | 2D vectors, matrix transformations, determinant and transformed grids |
 | Research | Simplify, factor, expand, differentiate, integrate, solve, numerical evaluation |
-| Complex plots | Domain coloring, phase/magnitude inspection, zeros and poles |
+| Complex plots | Domain coloring, phase/magnitude inspection, zeros and poles, circular contour integration |
 | Implicit curves | Sampled zero sets, including elliptic-curve families |
 | Scan formula | Image upload, camera capture, crop/rotate, local printed-text OCR, manual review |
 | Reality lab | Analytical spring/projectile animations and a stylized black-hole illustration |
@@ -78,7 +78,7 @@ npm run test:backend
 npm run build
 ```
 
-The suite currently contains 19 frontend tests and 25 backend tests. Production frontend output is written to `dist/`; building it does not package or deploy the Python service. OCR assets are prepared automatically before development and production builds.
+The suite currently contains 23 frontend tests and 25 backend tests. Production frontend output is written to `dist/`; building it does not package or deploy the Python service. OCR assets are prepared automatically before development and production builds.
 
 ```text
 src/             React interface, plots, maths helpers, frontend tests
@@ -92,3 +92,9 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes. See [CHANGELOG.md
 ## Project status
 
 An actively developed local prototype. Axioryn is a working identity; name availability has not been checked. No project license has been selected yet; this repository does not currently grant an open-source license.
+
+## Circular contour experiments
+
+In **Research → Complex & implicit plots**, choose a complex function and scroll to the contour panel. Set its center, radius, orientation, and base sample count. The dashed circle overlays the path. Estimates compare midpoint quadrature at N and 2N samples; the difference is a diagnostic, not a certified error bound. Sampled undefined points are rejected, but singularities between samples and branch discontinuities can still invalidate results. Contour settings and estimates are currently session-only and are not included in symbolic experiment exports.
+
+See [website and desktop strategy](docs/desktop-strategy.md) for the proposed shared-app approach and the distinction between packaging and computational performance.
