@@ -34,7 +34,7 @@ npm test
 npm run test:backend
 ```
 
-The current suite contains 17 frontend maths/scanner tests and 25 backend mathematics, parser and request-boundary tests. The production bundle is in `dist/`.
+The current suite contains 19 frontend maths/scanner/import tests and 25 backend mathematics, parser and request-boundary tests. The production bundle is in `dist/`.
 
 ## Scope and limitations
 
@@ -74,3 +74,9 @@ The interface uses charcoal, white and electric-blue accents. Eleven automated t
 The backend uses a restricted mathematical parser and a separate worker for every request, with a five-second timeout and two concurrent jobs. Memory limits are best effort on macOS. This is a local personal tool, not a hardened public execution service; do not expose it to the internet. Formula photos remain in the browser; symbolic expressions go only to the local calculation service.
 
 This milestone is a foundation for exploration, not a PhD research system or a method for solving open problems. Arbitrary precision plot rendering, certified interval arithmetic, theorem proving, large symbolic jobs and advanced arithmetic geometry are not implemented. The black-hole scene has not been replaced with a simulation engine.
+
+## Identity and portable experiments
+
+Axioryn is the current working name. The SVG mark uses two crossing curves and their shared point; `public/axioryn-mark.svg` also serves as the favicon. Name availability and trademark clearance have not been checked.
+
+Use **Import experiment** in the research sidebar to reopen a JSON export. Both Axioryn and legacy Forma exports are accepted, up to 256 KB, with schema validation. Importing never evaluates an expression automatically. Saved results are unverified records; rerun the calculation to check them against the local engine. Existing Forma browser history remains available after the rename.
