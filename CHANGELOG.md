@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-09-09
 
+- Added experiment titles and research notes with browser persistence and backward-compatible JSON imports/exports.
+
 - Added Linux and macOS continuous checks for mathematics, worker lifecycle, backend request boundaries, and production builds.
 
 ## 2026-09-08

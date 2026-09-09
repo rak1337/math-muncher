@@ -18,5 +18,6 @@ export function parseExperiment(source: string) {
   || !strings(s.assumptions) || !strings(s.warnings) || !object(s.engine)
   || !text(s.engine.name,100) || !text(s.engine.version,100)
   || !Number.isFinite(s.durationMs) || s.durationMs<0) throw Error('This experiment is incomplete or contains unsupported fields.');
- return {id:item.id,at:item.at,request:r,response:s};
+ if ((item.title!==undefined&&!text(item.title,120))||(item.notes!==undefined&&!text(item.notes,8000))) throw Error('Experiment titles must be text up to 120 characters and notes up to 8000 characters.');
+ return {id:item.id,at:item.at,request:r,response:s,title:item.title??'',notes:item.notes??''};
 }

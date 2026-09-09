@@ -78,7 +78,7 @@ npm run test:backend
 npm run build
 ```
 
-The suite currently contains 27 frontend tests and 25 backend tests. Production frontend output is written to `dist/`; building it does not package or deploy the Python service. OCR assets are prepared automatically before development and production builds.
+The suite currently contains 29 frontend tests and 25 backend tests. Production frontend output is written to `dist/`; building it does not package or deploy the Python service. OCR assets are prepared automatically before development and production builds.
 
 ```text
 src/             React interface, plots, maths helpers, frontend tests
@@ -108,3 +108,7 @@ This keeps the numerical loops off the interface thread; it does not claim a mea
 ## Continuous checks
 
 GitHub Actions runs the frontend tests, backend tests, and production build on Linux and macOS for pushes to `main` and pull requests. Dependencies come from the npm lockfile and pinned Python requirements. The workflow has read-only repository permissions and does not deploy the app. See [workflow runs](https://github.com/rak1337/generic-math-muncher/actions/workflows/checks.yml).
+
+## Research notes
+
+Saved symbolic experiments support a title (120 characters) and plain-text notes (8000 characters). Edits save in browser storage and travel with JSON exports, while older records without notes still import. Notes do not change the calculation result or original timestamp. Export important work: browser storage can be cleared, and the history retains only the latest 20 records.
