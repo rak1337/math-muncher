@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-09-10
 
+- Added authenticated password-encrypted experiment exports/imports and documented plaintext workspace and scraping boundaries.
+
 - Added a generalized two-equation Chinese remainder solver with compatibility checks and exhaustive small-case tests.
 
 ## 2026-09-09
