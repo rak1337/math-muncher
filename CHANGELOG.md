@@ -2,6 +2,10 @@
 
 Dates below record repository milestones, not an inferred start date for development.
 
+## 2026-09-10
+
+- Added a generalized two-equation Chinese remainder solver with compatibility checks and exhaustive small-case tests.
+
 ## 2026-09-09
 
 - Added exact GCD/Bézout, modular inverse, and modular exponentiation tools with inspectable algorithm steps and 120-digit inputs.
