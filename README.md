@@ -104,3 +104,7 @@ See [website and desktop strategy](docs/desktop-strategy.md) for the proposed sh
 Research domain-coloring, implicit-curve sampling, and contour estimates run in browser workers. Plot progress is visible; changing plot inputs terminates the previous plot worker. Contour calculations provide a cancel button and stop when their inputs change or the contour panel unmounts. Workers also stop after 20 seconds and ignore late results after cancellation. These limits are separate from the Python service’s five-second budget.
 
 This keeps the numerical loops off the interface thread; it does not claim a measured speedup or introduce GPU acceleration. Workers must be available in the browser. Calculation results are not cached or checkpointed, and worker startup adds overhead for small jobs.
+
+## Continuous checks
+
+GitHub Actions runs the frontend tests, backend tests, and production build on Linux and macOS for pushes to `main` and pull requests. Dependencies come from the npm lockfile and pinned Python requirements. The workflow has read-only repository permissions and does not deploy the app. See [workflow runs](https://github.com/rak1337/generic-math-muncher/actions/workflows/checks.yml).

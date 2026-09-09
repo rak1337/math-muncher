@@ -2,6 +2,10 @@
 
 Dates below record repository milestones, not an inferred start date for development.
 
+## 2026-09-09
+
+- Added Linux and macOS continuous checks for mathematics, worker lifecycle, backend request boundaries, and production builds.
+
 ## 2026-09-08
 
 - Captured the existing local visualizer: functions, comparisons, calculus, vectors/matrices, photo scanning, and educational physics scenes.
