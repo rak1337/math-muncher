@@ -78,7 +78,7 @@ npm run test:backend
 npm run build
 ```
 
-The suite currently contains 29 frontend tests and 25 backend tests. Production frontend output is written to `dist/`; building it does not package or deploy the Python service. OCR assets are prepared automatically before development and production builds.
+The suite currently contains 33 frontend tests and 25 backend tests. Production frontend output is written to `dist/`; building it does not package or deploy the Python service. OCR assets are prepared automatically before development and production builds.
 
 ```text
 src/             React interface, plots, maths helpers, frontend tests
@@ -112,3 +112,7 @@ GitHub Actions runs the frontend tests, backend tests, and production build on L
 ## Research notes
 
 Saved symbolic experiments support a title (120 characters) and plain-text notes (8000 characters). Edits save in browser storage and travel with JSON exports, while older records without notes still import. Notes do not change the calculation result or original timestamp. Export important work: browser storage can be cleared, and the history retains only the latest 20 records.
+
+## Exact number theory
+
+Open **Research workbench → Number theory** for GCD and Bézout coefficients, modular inverses, and modular powers. Inputs are signed decimal integers up to 120 digits; moduli must be at least 2 and modular-power exponents nonnegative. Calculations use BigInt arithmetic and show Euclidean divisions or repeated-squaring steps. These bounded tools work without Python. Results are session-only and are not yet part of notebook exports.
