@@ -2,6 +2,12 @@
 
 Dates below record repository milestones, not an inferred start date for development.
 
+## 2026-09-12
+
+- Added synchronized 2D wave and projected 3D surface animation with a scrubbable timeline, speed, amplitude and viewing angle controls.
+- Added algorithm step playback for GCD/Bézout, modular inverse and modular powers.
+- Added a model-independent handoff tracker and repository continuation instructions.
+
 ## 2026-09-10
 
 - Added authenticated password-encrypted experiment exports/imports and documented plaintext workspace and scraping boundaries.

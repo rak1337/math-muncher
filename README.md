@@ -6,6 +6,8 @@ A local mathematics workspace for plotting, comparison, calculus, and experiment
 
 The repository retains the name `generic-math-muncher`; **Axioryn** is the app’s working name.
 
+For continuing development with any model, start with [HANDOFF.md](HANDOFF.md). It records the current checkpoint, validation evidence, constraints, and the next bounded tasks.
+
 ## Start locally
 
 Prerequisites: Node.js 22 and Python 3.11 or newer. The development launcher currently targets macOS/Linux.
@@ -34,6 +36,8 @@ For browser-only features, use `npm run prepare:ocr` followed by `npm run dev:fr
 | Complex plots | Domain coloring, phase/magnitude inspection, zeros and poles, circular contour integration |
 | Implicit curves | Sampled zero sets, including elliptic-curve families |
 | Scan formula | Image upload, camera capture, crop/rotate, local printed-text OCR, manual review |
+| Animation | Shared timeline for a 2D traveling wave and projected 3D radial wireframe; playback, scrubbing, amplitude and view controls |
+| Number theory | Exact GCD/Bézout, modular inverse, modular powers, generalized CRT; step playback for the first three |
 | Reality lab | Analytical spring/projectile animations and a stylized black-hole illustration |
 
 ### Try a few questions
