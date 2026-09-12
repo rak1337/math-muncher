@@ -4,6 +4,9 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-09-12
 
+- Added a 20-snapshot animation notebook with validated, reviewed plain/encrypted import and export. Restored animations start paused.
+- Verified narrow animation layout and pause when leaving the workspace; aligned curve clipping with the documented ±2 range.
+
 - Extended animation to editable restricted scalar formulas with time, amplitude, traveling/standing/decaying presets, invalid-input feedback and domain/timeline tests.
 
 - Added synchronized 2D wave and projected 3D surface animation with a scrubbable timeline, speed, amplitude and viewing angle controls.

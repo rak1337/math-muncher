@@ -5,11 +5,11 @@ Updated: 2026-09-12. This file is the model-independent checkpoint. Read it befo
 ## Current checkpoint
 
 - Branch: `main`; remote: `git@github.com:rak1337/generic-math-muncher.git`.
-- Latest milestone: editable restricted 2D/3D animation formulas with traveling, standing and decaying presets. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
-- Previous pushed checkpoint: `3702a53`, animation and handoff foundations.
+- Latest milestone: animation notebook with browser snapshots and reviewed plain/encrypted file imports and exports. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
+- Previous pushed checkpoint: `a19f2a7`, editable animations.
 - No partially implemented feature is intentionally left in progress at this checkpoint.
 - Local app was restarted on September 12: frontend 5177, Python service 5178. Processes can stop between sessions; check before starting duplicates.
-- Validation: 37 TypeScript tests and 25 Python tests passed; production build passed. Existing large-chunk warning remains. Browser verified synchronized playback and scrubbing at t=4, matching values 0.7568 and rendered 2D/3D canvases; GCD playback reached step 5 of 5 and stopped correctly. Full mobile and hidden-tab lifecycle regression remain follow-up checks.
+- Validation: 42 TypeScript tests and 25 Python tests passed; production build passed (existing large-chunk warning). Browser verified snapshot save/restore at t=4, narrow 390px layout, and pausing when leaving the workspace. Native hidden-tab and file-picker end-to-end checks are still unverified; schema and encryption behavior have automated coverage.
 - Remote CI: an earlier Linux/macOS run was verified successful; current milestone CI has not been verified. Do not equate local checks with remote CI success.
 
 ## Resume procedure
@@ -23,11 +23,11 @@ Updated: 2026-09-12. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
-Status: editable formula animation delivered; no partial code task remains. Files: `AnimationLab.tsx`, `animation-math.ts`, `animation-math.test.ts`, shared restricted compiler and animation styles.
+Status: animation notebook milestone complete. No partial implementation remains. Files: `AnimationNotebook.tsx`, `animation-record.ts`, `animation-record.test.ts`, `AnimationLab.tsx`.
 
-Validation: 40 TypeScript tests plus 25 Python tests pass; production build passes with the existing chunk warning. Browser checked custom cosine formulas at t=3.14 (both origin readouts −1.0000), assignment rejection, disabled playback, preset recovery and desktop layout. Full narrow-layout and hidden-tab lifecycle regression remain unverified.
+Next bounded task: browser-check encrypted animation export/import through the file picker and reloading saved history, then extend durable records to circular contour experiments. Preserve staged review, paused loading, legacy symbolic formats, and explicit plaintext storage messaging. Test round-trip data and malformed records; do not store derived numerical results as verified proofs.
 
-Next bounded task: complete those UI lifecycle checks, then persist animation experiments with validated import/export. Save formulas, time, amplitude, speed and viewing angle; imports must start paused and must not execute automatically. Preserve legacy symbolic experiment formats. Add round-trip and malformed-record tests before integrating storage.
+Known limitations: animation history is capped at 20 snapshots and is local to this browser. Corrupt history disables saving to avoid silently overwriting it. Multiple tabs do not synchronize edits. The native hidden-tab lifecycle still needs explicit browser verification.
 
 ## Delivered capabilities and source map
 
@@ -42,13 +42,13 @@ Next bounded task: complete those UI lifecycle checks, then persist animation ex
 | Number theory | BigInt GCD/Bézout, inverse, modular powers, generalized two-equation CRT | `src/number-theory.ts`, `src/NumberTheory.tsx`, `src/ChineseRemainder.tsx` |
 | Notebook | Last 20 symbolic experiments, titles/notes, validated legacy/current import | `src/ResearchWorkbench.tsx`, `src/experiment-import.ts` |
 | Encrypted export | PBKDF2 + AES-GCM files; browser history remains plaintext | `src/experiment-crypto.ts`, `docs/security-and-scraping.md` |
-| Animation | Editable scalar curve/surface formulas and three presets, shared timeline; integer algorithm step player | `src/AnimationLab.tsx`, `src/StepPlayer.tsx` |
+| Animation | Editable scalar curve/surface formulas and three presets, shared timeline and snapshot notebook; integer algorithm step player | `src/AnimationLab.tsx`, `src/StepPlayer.tsx` |
 | CI | Linux/macOS test/build matrix, manual trigger supported | `.github/workflows/checks.yml` |
 
 ## Prioritized follow-ups
 
-1. UI lifecycle checks and durable animation experiments (acceptance criteria above).
-2. Extend durable experiment records to contour, integer and animation workspaces; currently those are session-only. Preserve compatibility and do not autoexecute imports.
+1. Animation file-picker checks, then contour experiment persistence (criteria above).
+2. Extend durable experiment records to contour and integer workspaces; currently those are session-only. Preserve compatibility and do not autoexecute imports.
 3. Audit asynchronous import versus notebook edits and add a regression test if a lost-update race is confirmed.
 4. Design opt-in encryption at rest with explicit unlock, migration and recovery expectations. Encrypted exports do not encrypt browser storage or conceal shipped client code.
 5. Benchmark representative workloads before selecting GPU/native compute. Desktop strategy is a proposal in `docs/desktop-strategy.md`, not a delivered desktop app.
