@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-09-12
 
+- Extended animation to editable restricted scalar formulas with time, amplitude, traveling/standing/decaying presets, invalid-input feedback and domain/timeline tests.
+
 - Added synchronized 2D wave and projected 3D surface animation with a scrubbable timeline, speed, amplitude and viewing angle controls.
 - Added algorithm step playback for GCD/Bézout, modular inverse and modular powers.
 - Added a model-independent handoff tracker and repository continuation instructions.

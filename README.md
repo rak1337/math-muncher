@@ -36,7 +36,7 @@ For browser-only features, use `npm run prepare:ocr` followed by `npm run dev:fr
 | Complex plots | Domain coloring, phase/magnitude inspection, zeros and poles, circular contour integration |
 | Implicit curves | Sampled zero sets, including elliptic-curve families |
 | Scan formula | Image upload, camera capture, crop/rotate, local printed-text OCR, manual review |
-| Animation | Shared timeline for a 2D traveling wave and projected 3D radial wireframe; playback, scrubbing, amplitude and view controls |
+| Animation | Editable 2D curves and projected 3D surfaces using x/y/t and amplitude a; shared timeline, three presets, scrubbing and viewing controls |
 | Number theory | Exact GCD/Bézout, modular inverse, modular powers, generalized CRT; step playback for the first three |
 | Reality lab | Analytical spring/projectile animations and a stylized black-hole illustration |
 
@@ -126,3 +126,7 @@ The number-theory workspace also solves two simultaneous congruences, including 
 ## Encrypted exports
 
 Set a file passphrase in the research sidebar and choose **Export encrypted**. To reopen it, enter the passphrase and use Import experiment. AES-GCM protects the exported file; browser history and imported decrypted records remain plaintext. Plain JSON export is still available explicitly. See [privacy and scraping boundaries](docs/security-and-scraping.md) for the implemented protections and deployment requirements. Public client-side code cannot be kept secret by encryption.
+
+### Animation bounds
+
+In Research → 2D & 3D animation, enter scalar expressions such as `a*cos(x-t)` or `a*cos(x+y-t)`. Time spans 0–12 and amplitude 0–2. Inputs share the research compiler’s 220-character, 90-node and bounded-power restrictions. Only `a` is supported as a parameter here. Undefined/non-real samples and heights outside ±2 are omitted. Rendering is sampled Canvas geometry, not certified discontinuity detection or a physical simulation. Animation state is currently session-only.

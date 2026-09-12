@@ -5,11 +5,11 @@ export type ComplexValue = { re: number; im: number };
 export type PlotParameters = Record<string, number>;
 export type PlotPoint = { x: number; y: number };
 export type ContourSegment = [PlotPoint, PlotPoint];
-export type ResearchExpression = {
+export type ResearchExpression<M extends ResearchPlotMode | 'animation' = ResearchPlotMode> = {
   expression: string;
   parameters: string[];
-  mode: ResearchPlotMode;
-  evaluate: (x: number, y: number, parameters?: PlotParameters) => ComplexValue | null;
+  mode: M;
+  evaluate: (x: number, y: number, parameters?: PlotParameters, time?: number) => ComplexValue | null;
 };
 const FUNCTIONS = new Set(['sin', 'cos', 'tan', 'sinh', 'cosh', 'exp', 'log', 'sqrt', 'abs', 'conj', 're', 'im']);
 const PARAMETERS = new Set(['a', 'b', 'c']);
@@ -24,7 +24,7 @@ function exponentIsBounded(node: any): boolean {
 }
 
 /** Compile only scalar arithmetic; statements, assignment, indexing and imports never reach compilation. */
-export function compileResearchExpression(raw: string, mode: ResearchPlotMode): ResearchExpression {
+export function compileResearchExpression<M extends ResearchPlotMode | 'animation'>(raw: string, mode: M): ResearchExpression<M> {
   const source = raw.trim();
   if (!source || source.length > 220) throw new Error('Use an expression of 1–220 characters.');
   let expression = source;
@@ -32,7 +32,7 @@ export function compileResearchExpression(raw: string, mode: ResearchPlotMode): 
     const parts = source.split('=');
     if (parts.length > 2 || parts.some(part => !part.trim())) throw new Error('Enter one equation, such as x^2 + y^2 = 4.');
     if (parts.length === 2) expression = `(${parts[0]}) - (${parts[1]})`;
-  } else expression = source.replace(/^f\(z\)\s*=\s*/, '');
+  } else if (mode === 'complex') expression = source.replace(/^f\(z\)\s*=\s*/, '');
   let node: MathNode;
   try { node = parse(expression); } catch { throw new Error('Check the expression: use * for multiplication and ^ for powers.'); }
   const parameters = new Set<string>();
@@ -47,7 +47,7 @@ export function compileResearchExpression(raw: string, mode: ResearchPlotMode): 
       if (n.op === '^' && !exponentIsBounded(n.args[1])) throw new Error('Powers need a numeric exponent between −16 and 16, or a, b or c.');
     }
     if (n.type === 'SymbolNode') {
-      const variables = mode === 'complex' ? ['z', 'i', 'pi', 'e'] : ['x', 'y', 'pi', 'e'];
+      const variables = mode === 'complex' ? ['z', 'i', 'pi', 'e'] : mode === 'animation' ? ['x', 'y', 't', 'pi', 'e'] : ['x', 'y', 'pi', 'e'];
       if (PARAMETERS.has(n.name)) parameters.add(n.name);
       else if (!variables.includes(n.name) && !FUNCTIONS.has(n.name)) throw new Error(mode === 'complex' ? 'Use z as the variable, and a, b or c as parameters.' : 'Use x and y as variables, and a, b or c as parameters.');
     }
@@ -59,8 +59,8 @@ export function compileResearchExpression(raw: string, mode: ResearchPlotMode): 
     expression: source,
     parameters: [...parameters].sort(),
     mode,
-    evaluate(x, y, supplied = {}) {
-      if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    evaluate(x, y, supplied = {}, time = 0) {
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(time)) return null;
       const p: PlotParameters = {};
       for (const name of parameters) {
         const value = supplied[name] ?? 1;
@@ -68,10 +68,10 @@ export function compileResearchExpression(raw: string, mode: ResearchPlotMode): 
         p[name] = value;
       }
       try {
-        const result = code.evaluate(mode === 'complex' ? { ...p, z: complex(x, y) } : { ...p, x, y });
+        const result = code.evaluate(mode === 'complex' ? { ...p, z: complex(x, y) } : { ...p, x, y, t: time });
         const value = typeof result === 'number' ? { re: result, im: 0 } : result;
         if (!value || typeof value.re !== 'number' || typeof value.im !== 'number' || !Number.isFinite(value.re) || !Number.isFinite(value.im) || Math.abs(value.re) > MAX_VALUE || Math.abs(value.im) > MAX_VALUE) return null;
-        if (mode === 'implicit' && value.im !== 0) return null;
+        if (mode !== 'complex' && value.im !== 0) return null;
         return { re: value.re, im: value.im };
       } catch { return null; }
     },
