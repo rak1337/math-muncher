@@ -133,4 +133,4 @@ In Research → 2D & 3D animation, enter scalar expressions such as `a*cos(x-t)`
 
 ### Saved contour settings
 
-Complex plots include a Saved contours section for up to 20 named configurations: applied formula, parameters, circle center/radius/direction and sample count. Storage is plaintext and local to this browser. Restore clears the old estimate and requires an explicit new calculation. Contour file import/export is not yet implemented.
+Complex plots include a Saved contours section for up to 20 named configurations: applied formula, parameters, circle center/radius/direction and sample count. Storage is plaintext and local to this browser. Restore clears the old estimate and requires an explicit new calculation. Export plain or password-encrypted contour JSON files. Imports are validated and staged for review; applying settings redraws the plot without running the integral. Save explicitly to retain an imported configuration in browser history.

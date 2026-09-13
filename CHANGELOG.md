@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-09-14
 
+- Added versioned plain/encrypted contour files with bounded validation, review before application, and no imported numerical results. Verified encrypted file-picker loading in the browser.
+
 - Added 20 named contour configurations in browser storage, bounded record validation, and explicit restoration that clears stale integral results.
 
 ## 2026-09-12

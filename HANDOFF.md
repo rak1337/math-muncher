@@ -5,11 +5,11 @@ Updated: 2026-09-14. This file is the model-independent checkpoint. Read it befo
 ## Current checkpoint
 
 - Branch: `main`; remote: `git@github.com:rak1337/generic-math-muncher.git`.
-- Latest milestone: named local contour snapshots with explicit restore and stale-result clearing. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
-- Previous pushed checkpoint: `a6c95ed`, animation notebook.
+- Latest milestone: reviewed plain/encrypted contour file exchange. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
+- Previous pushed checkpoint: `c08b56e`, local contour snapshots.
 - No partially implemented feature is intentionally left in progress at this checkpoint.
 - Local app was restarted on September 14: frontend 5177, Python service 5178. Processes can stop between sessions; check before starting duplicates.
-- Validation: 44 TypeScript tests and 25 Python tests passed; production build passed with existing chunk warning. Browser saved a reciprocal contour, calculated another formula, then restored the reciprocal and confirmed the previous result was cleared without rerunning. Animation file-picker/native hidden-tab checks and contour narrow-layout/reload checks remain unverified.
+- Validation: 45 TypeScript tests and 25 Python tests passed; production build passed with existing chunk warning. Browser imported an encrypted contour through the file picker, verified staging before application, then explicitly restored 1/z, clockwise direction and 128 samples without running an integral. Animation file-picker/native hidden-tab and contour narrow-layout/reload checks remain unverified.
 - Remote CI: an earlier Linux/macOS run was verified successful; current milestone CI has not been verified. Do not equate local checks with remote CI success.
 
 ## Resume procedure
@@ -23,11 +23,11 @@ Updated: 2026-09-14. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
-Status: local contour snapshot milestone complete. Files: `contour-record.ts`, `contour-record.test.ts`, `ContourExperiment.tsx`, `ResearchPlots.tsx`. No partial code remains.
+Status: contour file exchange complete. Files: `ContourFiles.tsx`, `contour-record.ts/tests`, `ContourExperiment.tsx`. No partial implementation remains.
 
-Next bounded task: finish animation file-picker/native hidden-tab and history reload checks, then add reviewed plain/encrypted contour file exchange. Reuse encryption, stage imported settings, validate before explicit application, and never restore numerical estimates as verified results.
+Next bounded task: finish outstanding animation file-picker/native hidden-tab and persisted history reload checks before adding more notebook features. Then audit multi-tab saved-history overwrite behavior and asynchronous symbolic import versus edits; write regressions for confirmed races.
 
-Known limitations: animation and contour histories each retain 20 snapshots in plaintext browser storage, without multi-tab synchronization. Corrupt history disables saving rather than silently overwriting it. Contour settings currently have no file import/export. Restoring applies the formula and redraws the plot, but does not run the integral.
+Known limitations: animation and contour histories each retain 20 snapshots in plaintext browser storage without multi-tab synchronization. Corrupt history disables saving. Contour files contain settings only; applying redraws the plot but does not run the integral. Full browser download round-trip still needs verification; encrypted file upload and review/application were verified.
 
 ## Delivered capabilities and source map
 
@@ -47,7 +47,7 @@ Known limitations: animation and contour histories each retain 20 snapshots in p
 
 ## Prioritized follow-ups
 
-1. Outstanding browser checks and contour file exchange (criteria above).
+1. Outstanding browser checks and notebook race audit (criteria above).
 2. Extend durable experiment records to integer workspaces; currently those are session-only. Preserve compatibility and do not autoexecute imports.
 3. Audit asynchronous import versus notebook edits and add a regression test if a lost-update race is confirmed.
 4. Design opt-in encryption at rest with explicit unlock, migration and recovery expectations. Encrypted exports do not encrypt browser storage or conceal shipped client code.

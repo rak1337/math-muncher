@@ -18,3 +18,12 @@ export function readContourHistory(source:string):ContourRecord[]{
  const rows=JSON.parse(source);if(!Array.isArray(rows)||rows.length>20)throw Error('Invalid contour history.');
  return rows.map(validateContourRecord);
 }
+export function exportContourRecord(record:ContourRecord):string {
+ return JSON.stringify({format:'axioryn-contour-v1',settings:validateContourRecord(record)},null,2);
+}
+export function importContourRecord(source:string):ContourRecord {
+ if(new TextEncoder().encode(source).length>8192)throw Error('Contour file exceeds 8 KB.');
+ const data=JSON.parse(source);
+ if(data?.format!=='axioryn-contour-v1')throw Error('Expected an Axioryn contour file.');
+ return validateContourRecord(data.settings);
+}
