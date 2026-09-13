@@ -2,6 +2,10 @@
 
 Dates below record repository milestones, not an inferred start date for development.
 
+## 2026-09-14
+
+- Added 20 named contour configurations in browser storage, bounded record validation, and explicit restoration that clears stale integral results.
+
 ## 2026-09-12
 
 - Added a 20-snapshot animation notebook with validated, reviewed plain/encrypted import and export. Restored animations start paused.

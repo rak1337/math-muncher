@@ -130,3 +130,7 @@ Set a file passphrase in the research sidebar and choose **Export encrypted**. T
 ### Animation bounds
 
 In Research → 2D & 3D animation, enter scalar expressions such as `a*cos(x-t)` or `a*cos(x+y-t)`. Time spans 0–12 and amplitude 0–2. Inputs share the research compiler’s 220-character, 90-node and bounded-power restrictions. Only `a` is supported as a parameter here. Undefined/non-real samples and heights outside ±2 are omitted. Rendering is sampled Canvas geometry, not certified discontinuity detection or a physical simulation. The Animation notebook saves up to 20 named snapshots in plaintext browser storage. Plain or password-encrypted JSON exports preserve formulas, time, amplitude, speed and viewing angle. Imported files are validated as data and shown for review before loading paused; save explicitly to retain an imported snapshot.
+
+### Saved contour settings
+
+Complex plots include a Saved contours section for up to 20 named configurations: applied formula, parameters, circle center/radius/direction and sample count. Storage is plaintext and local to this browser. Restore clears the old estimate and requires an explicit new calculation. Contour file import/export is not yet implemented.
