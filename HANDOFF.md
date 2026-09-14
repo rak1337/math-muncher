@@ -5,11 +5,11 @@ Updated: 2026-09-14. This file is the model-independent checkpoint. Read it befo
 ## Current checkpoint
 
 - Branch: `main`; remote: `git@github.com:rak1337/generic-math-muncher.git`.
-- Latest milestone: fixed stale-history overwrites from asynchronous symbolic imports and calculations. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
-- Previous pushed checkpoint: `338aee5`, reviewed contour files.
+- Latest milestone: animation and contour saves read current storage before appending, preserving prior completed saves from stale tabs. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
+- Previous pushed checkpoint: `64454ff`, symbolic history race fix.
 - No partially implemented feature is intentionally left in progress at this checkpoint.
 - Local app was restarted on September 14: frontend 5177, Python service 5178. Processes can stop between sessions; check before starting duplicates.
-- Validation: 47 TypeScript tests and 25 Python tests passed; production build passed with existing chunk warning. Browser imported an encrypted contour through the file picker, verified staging before application, then explicitly restored 1/z, clockwise direction and 128 samples without running an integral. Animation file-picker/native hidden-tab and contour narrow-layout/reload checks remain unverified.
+- Validation: 49 TypeScript tests and 25 Python tests passed; production build passed with existing chunk warning. Browser imported an encrypted contour through the file picker, verified staging before application, then explicitly restored 1/z, clockwise direction and 128 samples without running an integral. Animation file-picker/native hidden-tab and contour narrow-layout/reload checks remain unverified.
 - Remote CI: an earlier Linux/macOS run was verified successful; current milestone CI has not been verified. Do not equate local checks with remote CI success.
 
 ## Resume procedure
@@ -23,11 +23,11 @@ Updated: 2026-09-14. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
-Status: symbolic history race fix complete. Files: `history-state.ts`, `history-state.test.ts`, `ResearchWorkbench.tsx`. Import and calculation completions merge against the latest in-tab history. Deferred-import regression confirms concurrent note edits survive; overlapping completion test confirms both records remain within the 20-entry cap. No UI layout changed in this milestone.
+Status: sequential stale-tab snapshot overwrite fix complete. Files: `snapshot-storage.ts/tests`, `AnimationNotebook.tsx`, `ContourExperiment.tsx`. Regression checks cover sequential saves from different tabs and malformed/quota-failing storage. Existing histories are revalidated at save time. No layout changes; browser workflows were not rerun for this storage-only milestone.
 
-Next bounded task: finish outstanding animation file-picker/native hidden-tab and persisted-history reload checks. Then audit multi-tab saved-history overwrites separately: the in-tab fix does not synchronize different browser tabs.
+Next bounded task: add cross-tab serialization for truly simultaneous snapshot writes and test lock contention; consider Web Locks on localhost with a clear unsupported-browser fallback. Do not claim sequential read-before-write is atomic. Complete the outstanding browser checks afterward.
 
-Known limitations: animation and contour histories each retain 20 snapshots in plaintext browser storage without multi-tab synchronization. Corrupt history disables saving. Contour files contain settings only; applying redraws the plot but does not run the integral. Full browser download round-trip still needs verification; encrypted file upload and review/application were verified.
+Known limitations: animation and contour histories each retain 20 snapshots in plaintext browser storage without live multi-tab synchronization. Sequential saves preserve completed writes from other tabs; simultaneous writes are not yet serialized. Corrupt history disables saving. Contour files contain settings only; applying redraws the plot but does not run the integral. Full browser download round-trip still needs verification; encrypted file upload and review/application were verified.
 
 ## Delivered capabilities and source map
 

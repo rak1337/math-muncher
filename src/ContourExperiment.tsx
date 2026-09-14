@@ -1,3 +1,4 @@
+import {appendStoredSnapshot} from './snapshot-storage';
 import {useEffect,useRef,useState} from 'react';
 import {ContourFiles} from './ContourFiles';
 import type {CirclePath} from './contour';
@@ -10,7 +11,7 @@ export function ContourExperiment({expression,parameters,path,onPath,onRestore}:
  const [samples,setSamples]=useState(256);
  const [initial]=useState(()=>{try{return {rows:readContourHistory(localStorage.getItem(CONTOUR_STORAGE_KEY)??'[]'),error:''};}catch{return {rows:[],error:'Saved contours could not be read. Storage has not been changed.'};}});
  const [saved,setSaved]=useState(initial.rows),[title,setTitle]=useState(''),[storageMessage,setStorageMessage]=useState(initial.error);
- const save=()=>{try{const row=validateContourRecord({title,expression:expression.expression,parameters,path,samples});const rows=[row,...saved].slice(0,20);localStorage.setItem(CONTOUR_STORAGE_KEY,JSON.stringify(rows));setSaved(rows);setStorageMessage('Contour settings saved in this browser.');}catch(e){setStorageMessage(String(e));}};
+ const save=()=>{try{const row=validateContourRecord({title,expression:expression.expression,parameters,path,samples});const rows=appendStoredSnapshot(localStorage,CONTOUR_STORAGE_KEY,row,readContourHistory);setSaved(rows);setStorageMessage('Contour settings saved in this browser.');}catch(e){setStorageMessage(String(e));}};
  const restore=(row:ContourRecord)=>{try{onRestore(row);stop.current?.();stop.current=null;setBusy(false);setResult(null);setSamples(row.samples);setTitle(row.title);setStorageMessage('Settings restored. Estimate again to obtain a fresh result.');}catch(e){setStorageMessage(String(e));throw e;}};
  const [result,setResult]=useState<{key:string;fine:{re:number;im:number};coarse:{re:number;im:number}}|null>(null);
  const [error,setError]=useState('');
