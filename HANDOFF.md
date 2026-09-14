@@ -5,11 +5,11 @@ Updated: 2026-09-14. This file is the model-independent checkpoint. Read it befo
 ## Current checkpoint
 
 - Branch: `main`; remote: `git@github.com:rak1337/generic-math-muncher.git`.
-- Latest milestone: reviewed plain/encrypted contour file exchange. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
-- Previous pushed checkpoint: `c08b56e`, local contour snapshots.
+- Latest milestone: fixed stale-history overwrites from asynchronous symbolic imports and calculations. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
+- Previous pushed checkpoint: `338aee5`, reviewed contour files.
 - No partially implemented feature is intentionally left in progress at this checkpoint.
 - Local app was restarted on September 14: frontend 5177, Python service 5178. Processes can stop between sessions; check before starting duplicates.
-- Validation: 45 TypeScript tests and 25 Python tests passed; production build passed with existing chunk warning. Browser imported an encrypted contour through the file picker, verified staging before application, then explicitly restored 1/z, clockwise direction and 128 samples without running an integral. Animation file-picker/native hidden-tab and contour narrow-layout/reload checks remain unverified.
+- Validation: 47 TypeScript tests and 25 Python tests passed; production build passed with existing chunk warning. Browser imported an encrypted contour through the file picker, verified staging before application, then explicitly restored 1/z, clockwise direction and 128 samples without running an integral. Animation file-picker/native hidden-tab and contour narrow-layout/reload checks remain unverified.
 - Remote CI: an earlier Linux/macOS run was verified successful; current milestone CI has not been verified. Do not equate local checks with remote CI success.
 
 ## Resume procedure
@@ -23,9 +23,9 @@ Updated: 2026-09-14. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
-Status: contour file exchange complete. Files: `ContourFiles.tsx`, `contour-record.ts/tests`, `ContourExperiment.tsx`. No partial implementation remains.
+Status: symbolic history race fix complete. Files: `history-state.ts`, `history-state.test.ts`, `ResearchWorkbench.tsx`. Import and calculation completions merge against the latest in-tab history. Deferred-import regression confirms concurrent note edits survive; overlapping completion test confirms both records remain within the 20-entry cap. No UI layout changed in this milestone.
 
-Next bounded task: finish outstanding animation file-picker/native hidden-tab and persisted history reload checks before adding more notebook features. Then audit multi-tab saved-history overwrite behavior and asynchronous symbolic import versus edits; write regressions for confirmed races.
+Next bounded task: finish outstanding animation file-picker/native hidden-tab and persisted-history reload checks. Then audit multi-tab saved-history overwrites separately: the in-tab fix does not synchronize different browser tabs.
 
 Known limitations: animation and contour histories each retain 20 snapshots in plaintext browser storage without multi-tab synchronization. Corrupt history disables saving. Contour files contain settings only; applying redraws the plot but does not run the integral. Full browser download round-trip still needs verification; encrypted file upload and review/application were verified.
 

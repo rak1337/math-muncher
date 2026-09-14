@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-09-14
 
+- Fixed symbolic imports and calculation completions overwriting history edits made while asynchronous work was pending; added deferred-completion regressions.
+
 - Added versioned plain/encrypted contour files with bounded validation, review before application, and no imported numerical results. Verified encrypted file-picker loading in the browser.
 
 - Added 20 named contour configurations in browser storage, bounded record validation, and explicit restoration that clears stale integral results.
