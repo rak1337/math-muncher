@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-09-14
 
+- Serialized animation and contour snapshot saves with Web Locks, a five-second wait limit, and an explicit file-export fallback when locks are unavailable.
+
 - Animation and contour snapshots now read current storage before saving, preserving completed saves from other tabs and refusing to overwrite malformed history.
 
 - Fixed symbolic imports and calculation completions overwriting history edits made while asynchronous work was pending; added deferred-completion regressions.
