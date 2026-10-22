@@ -140,3 +140,7 @@ Animation and contour browser saves use Web Locks to serialize writes across tab
 ### Residue interpretation
 
 After estimating a circular contour integral, the result panel shows its orientation-normalized value, integral / (direction × 2πi), and the normalized two-resolution difference. Under the residue theorem’s hypotheses this estimates the sum of enclosed residues, not the number of poles. The app does not certify meromorphicity, branch-cut avoidance, or error bounds. Cancelling residues can give zero even with poles inside.
+
+### Radius sweeps
+
+Complex plots can compare normalized integrals across 2–12 increasing circle radii, from 0.01 to 100, around the current center. Each circle uses 128/256 samples in a cancellable worker; failures remain visible per radius. Changing the formula, parameters, center, direction or sweep controls clears results. This is sampled evidence, not pole detection or certified error estimation. Results are session-only.

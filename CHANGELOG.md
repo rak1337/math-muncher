@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-22
 
+- Added bounded radius sweeps with sequential workers, cancellation, per-radius errors and normalized integral diagnostics. Tested a circle expanding across a pole in both orientations.
+
 - Added orientation-normalized contour results with conditional residue-sum interpretation and convergence diagnostics. Tests cover complex residues, clockwise traversal, multiple poles, cancellation, and non-holomorphic counterexamples.
 
 ## 2026-09-14

@@ -5,11 +5,11 @@ Updated: 2026-10-22. This file is the model-independent checkpoint. Read it befo
 ## Current checkpoint
 
 - Branch: `main`; remote: `git@github.com:rak1337/generic-math-muncher.git`.
-- Latest milestone: orientation-aware residue interpretation for circular contour results. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
-- Previous pushed checkpoint: `e8a718b`, cross-tab snapshot locking.
+- Latest milestone: bounded radius sweep for circular contour experiments. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
+- Previous pushed checkpoint: `1cf2a3b`, residue interpretation.
 - No partially implemented feature is intentionally left in progress at this checkpoint.
 - Local app was restarted on September 14: frontend 5177, Python service 5178. Processes can stop between sessions; check before starting duplicates.
-- Validation: 54 TypeScript tests and 25 Python tests passed; production build passed with existing chunk warning. Browser imported an encrypted contour through the file picker, verified staging before application, then explicitly restored 1/z, clockwise direction and 128 samples without running an integral. Animation file-picker/native hidden-tab and contour narrow-layout/reload checks remain unverified.
+- Validation: 56 TypeScript tests and 25 Python tests passed; production build passed with existing chunk warning. Browser imported an encrypted contour through the file picker, verified staging before application, then explicitly restored 1/z, clockwise direction and 128 samples without running an integral. Animation file-picker/native hidden-tab and contour narrow-layout/reload checks remain unverified.
 - Remote CI: an earlier Linux/macOS run was verified successful; current milestone CI has not been verified. Do not equate local checks with remote CI success.
 
 ## Resume procedure
@@ -23,9 +23,9 @@ Updated: 2026-10-22. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
-Status: residue interpretation milestone complete. Circular integral results now include orientation-normalized values and normalized N/2N differences, with explicit unchecked theorem hypotheses. Tests cover complex residues in both orientations, multiple poles and cancellation, exterior poles, and a non-holomorphic counterexample. Browser verified reciprocal calculation and the new panel. All 79 tests and production build pass. No partial implementation remains.
+Status: radius sweep complete. Files: `RadiusSweep.tsx`, `radius-sweep.ts/tests`, `ContourExperiment.tsx`. Up to 12 circles run sequentially using existing bounded workers, retaining per-radius failures and supporting cancellation. Input changes invalidate old results. Browser verified eight reciprocal circles completed with normalized values approximately one. All 81 tests and production build pass. Tests cover outside/on-path/inside pole transitions in both directions. No partial implementation remains.
 
-Next bounded task: add a controlled radius sweep to compare residue sums as the circle includes or excludes poles; preserve worker budgets, cancellation, undefined-path warnings, and diagnostic-only language. Outstanding notebook browser checks remain separate follow-ups.
+Next bounded task: verify cancellation and per-radius failures through the browser, then add a visual radius-versus-normalized-value chart with an explicit selected-circle overlay. Sweep results remain session-only and fixed at 128/256 samples. Do not infer pole counts or certify analyticity.
 
 Known limitations: animation and contour histories each retain 20 snapshots in plaintext browser storage without live multi-tab synchronization. Cooperating tabs running this version serialize snapshot writes; older already-open versions must be reloaded to participate. Symbolic history still lacks cross-tab locking. Corrupt history disables saving. Contour files contain settings only; applying redraws the plot but does not run the integral. Full browser download round-trip still needs verification; encrypted file upload and review/application were verified.
 
