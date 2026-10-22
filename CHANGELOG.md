@@ -4,6 +4,9 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-22
 
+- Added Math explorer with searchable topics, level filters, prerequisites, working-tool navigation and planned-capability labels.
+- Added an exact fraction lab with simplification, addition, multiplication and signed visual magnitude bars.
+
 - Added real/imaginary radius-sweep scatter charts with failed-circle markers and accessible radius selection linked to the complex-plot circle.
 
 - Added bounded radius sweeps with sequential workers, cancellation, per-radius errors and normalized integral diagnostics. Tested a circle expanding across a pole in both orientations.

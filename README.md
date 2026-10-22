@@ -146,3 +146,7 @@ After estimating a circular contour integral, the result panel shows its orienta
 Complex plots can compare normalized integrals across 2–12 increasing circle radii, from 0.01 to 100, around the current center. Each circle uses 128/256 samples in a cancellable worker; failures remain visible per radius. Changing the formula, parameters, center, direction or sweep controls clears results. This is sampled evidence, not pole detection or certified error estimation. Results are session-only.
 
 The sweep chart shows real and imaginary components as independent points, marks failed circles, and links each table row to the contour radius. It does not interpolate across possible singularities. Circles larger than the current plot window may be clipped.
+
+### Mathematical learning path
+
+Math explorer provides searchable topics, level filters, prerequisites and links into working tools. Its fraction lab simplifies and adds/multiplies bounded rational inputs exactly, with signed magnitude bars. Topics without an implemented workspace are explicitly marked Planned; the subject map is not a claim of full curriculum or PhD-level solver coverage.

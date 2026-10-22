@@ -5,7 +5,7 @@ Updated: 2026-10-22. This file is the model-independent checkpoint. Read it befo
 ## Current checkpoint
 
 - Branch: `main`; remote: `git@github.com:rak1337/generic-math-muncher.git`.
-- Latest milestone: real/imaginary sweep scatter chart with selectable contour radius. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
+- Latest milestone: searchable Math explorer with prerequisite/level map, existing-tool navigation and exact fraction lab. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
 - Previous pushed checkpoint: `1cf2a3b`, residue interpretation.
 - No partially implemented feature is intentionally left in progress at this checkpoint.
 - Local app was restarted on September 14: frontend 5177, Python service 5178. Processes can stop between sessions; check before starting duplicates.
@@ -23,9 +23,9 @@ Updated: 2026-10-22. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
-Status: sampled sweep chart and radius selection complete. Browser verified selection updates the contour radius to 0.25 while retaining sweep results. All 81 tests and production build pass. Files: `RadiusSweep.tsx`, `radius-sweep.ts/tests`, `ContourExperiment.tsx`. Up to 12 circles run sequentially using existing bounded workers, retaining per-radius failures and supporting cancellation. Input changes invalidate old results. Browser verified eight reciprocal circles completed with normalized values approximately one. All 81 tests and production build pass. Tests cover outside/on-path/inside pole transitions in both directions. No partial implementation remains.
+Status: first curriculum expansion complete. Added `MathExplorer.tsx`, `fractions.ts/tests` and styles; integrated sidebar navigation. Exact fraction operations and invalid-input tests pass. Browser confirms planned labels and default 1/3 + 1/6 result of 1/2. All 83 tests and production build pass. This does not implement every subject in the curriculum.
 
-Next bounded task: verify cancellation and per-radius failures through the browser, then add selectable resolution budgets for the sweep. Sweep results remain session-only and fixed at 128/256 samples. Do not infer pole counts or certify analyticity.
+Next bounded task: probability lab with exact finite sample spaces, conditional probability and visual distributions; then geometry/trigonometry foundations and proof exercises. Keep planned capability labels accurate. Outstanding sweep cancellation and notebook checks remain follow-ups.
 
 Known limitations: animation and contour histories each retain 20 snapshots in plaintext browser storage without live multi-tab synchronization. Cooperating tabs running this version serialize snapshot writes; older already-open versions must be reloaded to participate. Symbolic history still lacks cross-tab locking. Corrupt history disables saving. Contour files contain settings only; applying redraws the plot but does not run the integral. Full browser download round-trip still needs verification; encrypted file upload and review/application were verified.
 
