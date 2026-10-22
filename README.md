@@ -149,4 +149,4 @@ The sweep chart shows real and imaginary components as independent points, marks
 
 ### Mathematical learning path
 
-Math explorer provides searchable topics, level filters, prerequisites and links into working tools. Its fraction lab simplifies and adds/multiplies bounded rational inputs exactly, with signed magnitude bars. Topics without an implemented workspace are explicitly marked Planned; the subject map is not a claim of full curriculum or PhD-level solver coverage.
+Math explorer provides searchable topics, level filters, prerequisites and links into working tools. Its fraction lab simplifies and adds/multiplies bounded rational inputs exactly, with signed magnitude bars. The probability lab visualizes all 36 ordered outcomes of two independent fair dice, with exact event counts, conditioning, independence and undefined zero-probability conditions. Statistical inference remains planned. Topics without an implemented workspace are explicitly marked Planned; the subject map is not a claim of full curriculum or PhD-level solver coverage.

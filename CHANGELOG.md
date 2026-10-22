@@ -4,6 +4,9 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-22
 
+- Added a two-dice probability lab with exact conditional probabilities, event intersections and independence explanations.
+- Removed redundant sequential snapshot coverage and internal lock-name coupling; documented a high-signal-only testing policy.
+
 - Added Math explorer with searchable topics, level filters, prerequisites, working-tool navigation and planned-capability labels.
 - Added an exact fraction lab with simplification, addition, multiplication and signed visual magnitude bars.
 

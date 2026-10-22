@@ -10,6 +10,8 @@ Keep each commit focused on a working milestone. Use descriptive commit messages
 
 Run `npm test`, `npm run test:backend`, and `npm run build` before submitting code changes. For interface changes, also check the affected browser workflow and narrow layouts. Documentation-only edits need link and command review rather than a full test rerun.
 
+Add tests only when they protect a meaningful mathematical invariant, security boundary, data-loss scenario, or observed regression. Remove redundant coverage and avoid assertions tied to incidental implementation details. Test counts are not a quality target.
+
 Mathematical changes need meaningful checks against known identities or independent results. Preserve domain restrictions and distinguish exact symbolic answers, numerical approximations, and unresolved computations. A plot or sampled value is not proof.
 
 ## Boundaries
