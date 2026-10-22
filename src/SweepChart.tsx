@@ -1,0 +1,10 @@
+export type SweepPoint={radius:number;re?:number;im?:number;error?:string};
+/** Plot independent samples, deliberately avoiding lines across unresolved singularities. */
+export function SweepChart({rows,selected,onSelect}:{rows:SweepPoint[];selected:number;onSelect:(radius:number)=>void}){
+ const valid=rows.filter(r=>!r.error&&Number.isFinite(r.re)&&Number.isFinite(r.im));
+ if(!valid.length)return <p>No finite samples to chart yet.</p>;
+ const lo=Math.min(...rows.map(r=>r.radius)),hi=Math.max(...rows.map(r=>r.radius));
+ const scale=Math.max(1,...valid.flatMap(r=>[Math.abs(r.re!),Math.abs(r.im!)]));
+ const x=(r:number)=>60+(r-lo)/(hi-lo||1)*480,y=(v:number)=>140-v/scale*95;
+ return <><svg viewBox="0 0 600 290" role="img" aria-label="Radius sweep: real values in blue and imaginary values in orange. Select a radius using the table buttons." style={{width:'100%',background:'#101621',borderRadius:8}}><path d="M60 35V240H540 M60 140H540" fill="none" stroke="#708098"/><text x="8" y="45" fill="#dce6f7" fontSize="12">{scale.toPrecision(3)}</text><text x="8" y="240" fill="#dce6f7" fontSize="12">{(-scale).toPrecision(3)}</text><text x="60" y="265" fill="#dce6f7">{lo.toPrecision(3)}</text><text x="500" y="265" fill="#dce6f7">{hi.toPrecision(3)}</text><text x="260" y="285" fill="#dce6f7">Radius</text>{rows.map((r,i)=><g key={i}>{r.radius===selected&&<path d={`M${x(r.radius)} 35V240`} stroke="#fff" strokeDasharray="4 4"/>}{r.error?<text x={x(r.radius)-4} y="150" fill="#ff8585">×</text>:<>{(['re','im'] as const).map((part,j)=>Number.isFinite(r[part])&&<circle key={part} cx={x(r.radius)} cy={y(r[part]!)} r={5} fill={j?'#ffb86b':'#73a5ff'} onClick={()=>onSelect(r.radius)}><title>{part}: {r[part]} at radius {r.radius}</title></circle>)}</>}</g>)}</svg><p>Blue: real part · orange: imaginary part · ×: failed circle. Points are independent samples, not an interpolated curve. Select a radius below to update the dashed circle on the complex plot; circles outside its window may be clipped.</p></>;
+}
