@@ -136,3 +136,7 @@ In Research → 2D & 3D animation, enter scalar expressions such as `a*cos(x-t)`
 Complex plots include a Saved contours section for up to 20 named configurations: applied formula, parameters, circle center/radius/direction and sample count. Storage is plaintext and local to this browser. Restore clears the old estimate and requires an explicit new calculation. Export plain or password-encrypted contour JSON files. Imports are validated and staged for review; applying settings redraws the plot without running the integral. Save explicitly to retain an imported configuration in browser history.
 
 Animation and contour browser saves use Web Locks to serialize writes across tabs running this version. Reload older tabs after upgrading. If locks are unavailable or a lock wait times out, saving reports an error and file export remains available. Lists in other tabs do not yet refresh automatically.
+
+### Residue interpretation
+
+After estimating a circular contour integral, the result panel shows its orientation-normalized value, integral / (direction × 2πi), and the normalized two-resolution difference. Under the residue theorem’s hypotheses this estimates the sum of enclosed residues, not the number of poles. The app does not certify meromorphicity, branch-cut avoidance, or error bounds. Cancelling residues can give zero even with poles inside.

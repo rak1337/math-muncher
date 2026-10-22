@@ -23,3 +23,10 @@ export function circleIntegral(evaluate:(re:number,im:number)=>ComplexValue|null
  if(!Number.isFinite(re)||!Number.isFinite(im))throw Error('The integral exceeded floating-point range.');
  return {re,im};
 }
+
+/** Orientation-normalized integral. Interpretable as a residue sum only under the residue theorem's hypotheses. */
+export function normalizedContourIntegral(integral:ComplexValue,direction:1|-1):ComplexValue {
+ if(![1,-1].includes(direction)||!Number.isFinite(integral.re)||!Number.isFinite(integral.im))throw Error('A finite integral and valid direction are required.');
+ const divisor=direction*2*Math.PI;
+ return {re:integral.im/divisor,im:-integral.re/divisor};
+}

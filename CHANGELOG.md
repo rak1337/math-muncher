@@ -2,6 +2,10 @@
 
 Dates below record repository milestones, not an inferred start date for development.
 
+## 2026-10-22
+
+- Added orientation-normalized contour results with conditional residue-sum interpretation and convergence diagnostics. Tests cover complex residues, clockwise traversal, multiple poles, cancellation, and non-holomorphic counterexamples.
+
 ## 2026-09-14
 
 - Serialized animation and contour snapshot saves with Web Locks, a five-second wait limit, and an explicit file-export fallback when locks are unavailable.

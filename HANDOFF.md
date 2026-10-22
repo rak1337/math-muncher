@@ -1,15 +1,15 @@
 # Axioryn continuation tracker
 
-Updated: 2026-09-14. This file is the model-independent checkpoint. Read it before implementing; verify live Git and process state rather than assuming this snapshot is current. It does not automatically switch models or bypass account limits.
+Updated: 2026-10-22. This file is the model-independent checkpoint. Read it before implementing; verify live Git and process state rather than assuming this snapshot is current. It does not automatically switch models or bypass account limits.
 
 ## Current checkpoint
 
 - Branch: `main`; remote: `git@github.com:rak1337/generic-math-muncher.git`.
-- Latest milestone: animation and contour snapshot writes serialized through origin-scoped Web Locks. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
-- Previous pushed checkpoint: `cae8d3a`, sequential snapshot save fix.
+- Latest milestone: orientation-aware residue interpretation for circular contour results. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
+- Previous pushed checkpoint: `e8a718b`, cross-tab snapshot locking.
 - No partially implemented feature is intentionally left in progress at this checkpoint.
 - Local app was restarted on September 14: frontend 5177, Python service 5178. Processes can stop between sessions; check before starting duplicates.
-- Validation: 51 TypeScript tests and 25 Python tests passed; production build passed with existing chunk warning. Browser imported an encrypted contour through the file picker, verified staging before application, then explicitly restored 1/z, clockwise direction and 128 samples without running an integral. Animation file-picker/native hidden-tab and contour narrow-layout/reload checks remain unverified.
+- Validation: 54 TypeScript tests and 25 Python tests passed; production build passed with existing chunk warning. Browser imported an encrypted contour through the file picker, verified staging before application, then explicitly restored 1/z, clockwise direction and 128 samples without running an integral. Animation file-picker/native hidden-tab and contour narrow-layout/reload checks remain unverified.
 - Remote CI: an earlier Linux/macOS run was verified successful; current milestone CI has not been verified. Do not equate local checks with remote CI success.
 
 ## Resume procedure
@@ -23,9 +23,9 @@ Updated: 2026-09-14. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
-Status: cross-tab snapshot lock milestone complete. Files: `snapshot-storage.ts/tests`, `AnimationNotebook.tsx`, `ContourExperiment.tsx`. Saves take the same exclusive lock per storage key before reading and writing. Waiting aborts after five seconds; unsupported browsers receive an export fallback message. Contention and missing-lock tests pass; full test suite and build pass. Native browser multi-tab contention has not yet been exercised.
+Status: residue interpretation milestone complete. Circular integral results now include orientation-normalized values and normalized N/2N differences, with explicit unchecked theorem hypotheses. Tests cover complex residues in both orientations, multiple poles and cancellation, exterior poles, and a non-holomorphic counterexample. Browser verified reciprocal calculation and the new panel. All 79 tests and production build pass. No partial implementation remains.
 
-Next bounded task: browser-check native Web Locks across two tabs and confirm snapshot history after reload, followed by the outstanding animation file-picker/hidden-tab checks. Consider live storage-event refresh separately; lock protection does not refresh another tab's visible list.
+Next bounded task: add a controlled radius sweep to compare residue sums as the circle includes or excludes poles; preserve worker budgets, cancellation, undefined-path warnings, and diagnostic-only language. Outstanding notebook browser checks remain separate follow-ups.
 
 Known limitations: animation and contour histories each retain 20 snapshots in plaintext browser storage without live multi-tab synchronization. Cooperating tabs running this version serialize snapshot writes; older already-open versions must be reloaded to participate. Symbolic history still lacks cross-tab locking. Corrupt history disables saving. Contour files contain settings only; applying redraws the plot but does not run the integral. Full browser download round-trip still needs verification; encrypted file upload and review/application were verified.
 
