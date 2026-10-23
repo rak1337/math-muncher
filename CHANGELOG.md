@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-23
 
+- Replaced the boxed workbench theme with the observatory interface: dimensional wireframe identity, compact expandable tool dock, expressive mathematical titles, connected plot/editor, collapsible explanations and sampled formula previews. Restyled the shared research, comparison, scanning and learning tools; retained mathematical behavior and saved-data compatibility. Verified all nine workspaces at mobile and desktop widths and exercised key browser flows.
+
 - Renamed the app, npm package, Rust crate and repository to One More Dimension; moved the checkout to its own local folder. Updated branding, export filenames, setup links and continuation guidance while preserving legacy file formats and browser storage.
 
 - Redesigned the app shell and shared workspace presentation with grouped navigation, direct workspace URLs, compact mathematical editors, consistent dark surfaces, stronger typography and responsive controls.

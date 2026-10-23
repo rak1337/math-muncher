@@ -154,7 +154,7 @@ Math explorer provides searchable topics, level filters, prerequisites and links
 
 ## Workbench interface and design skills
 
-The charcoal/blue workbench groups tools into Visualize, Investigate and Discover. Workspace links support reload, back/forward and opening in another tab through the `workspace` query parameter. Mathematical controls remain beside plots on wide screens and stack on narrow screens; navigation becomes a horizontal tool strip on phones. Keyboard focus and a skip link are available, and decorative transitions respect reduced motion.
+The observatory interface puts the coordinate plane and equation editor on one connected surface. A compact mathematical dock expands to named tools; phones use a horizontal strip with visible labels. Workspace links support reload, back/forward and opening in another tab through the `workspace` query parameter. Parameters sit beside plots on wide screens and stack on narrow screens. Formula explanations expand below the instrument, and example buttons preview their curves. Keyboard focus, a skip link and reduced-motion support are included. See [interface design](docs/interface-design.md) for the visual system.
 
 `tools/skills/frontend-design/` and `tools/skills/web-design-guidelines/` were copied from Azmuth HLD with their attribution and license retained. `AGENTS.md` adapts its concise workflow to this repository's mathematical, privacy and continuation requirements. The source layout/engine-specific Azmuth instructions do not apply here.
 

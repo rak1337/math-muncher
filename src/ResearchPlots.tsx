@@ -144,7 +144,7 @@ export function ResearchPlots({ initialMode = 'complex' }: { initialMode?: Resea
   };
   const setTab = (next: ResearchPlotMode) => { setMode(next); setError(''); setExtent(next === 'complex' ? 2 : 3); };
   return <section className="research-plots" aria-label="Research plots">
-    <div className="rp-intro"><div><h2>Complex & implicit plots</h2><p>Inspect phase, singularities and zero sets.</p></div><span className="rp-numeric-badge">Numerical exploration</span></div>
+    <div className="rp-intro"><div><h2>Complex & implicit plots</h2></div><span className="rp-numeric-badge">Numerical exploration</span></div>
     <div className="rp-tabs" role="tablist" aria-label="Plot type">
       <button id="rp-tab-complex" role="tab" aria-selected={mode === 'complex'} aria-controls="rp-panel" onClick={() => setTab('complex')}><span>ℂ</span> Complex plane</button>
       <button id="rp-tab-implicit" role="tab" aria-selected={mode === 'implicit'} aria-controls="rp-panel" onClick={() => setTab('implicit')}><Layers size={15} /> Implicit curves</button>

@@ -9,6 +9,8 @@ import {
   ZoomOut,
   Layers,
   Check,
+  Menu,
+  X,
 } from "lucide-react";
 import { compileFormula, integrate, transform, fmt } from "./math";
 import "./style.css";
@@ -96,6 +98,7 @@ const presets = [
 ];
 const colors = ["#edb867", "#b89afa", "#63cccf"];
 function App() {
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [mode, setMode] = useState<Mode>(readMode),
     [input, setInput] = useState(presets[0].expression),
     [expression, setExpression] = useState(input),
@@ -186,6 +189,7 @@ function App() {
   }, []);
   const openWorkspace = (next: Mode) => {
     setMode(next);
+    setToolsOpen(false);
     const url = new URL(location.href);
     url.searchParams.set("workspace", next);
     url.hash = "";
@@ -193,12 +197,12 @@ function App() {
     window.scrollTo({ top: 0 });
   };
   return (
-    <div className="app">
+    <div className={`app${toolsOpen ? " tools-open" : ""}`}>
       <a className="skip-link" href="#workspace-content">
         Skip to workspace
       </a>
-      <aside className="sidebar">
-        <a className="brand" href="?workspace=Functions">
+      <aside className="sidebar" onKeyDown={(e) => { if (e.key === "Escape") setToolsOpen(false); }}>
+        <a className="brand" href="?workspace=Functions" aria-label="One More Dimension home">
           <img
             className="brand-mark"
             src="/one-more-dimension-mark.svg"
@@ -206,17 +210,18 @@ function App() {
             width="32"
             height="32"
           />
-          <span translate="no">
-            One More<br />Dimension
-          </span>
         </a>
-        <nav aria-label="Workspaces">
+        <button className="tool-toggle" aria-label={toolsOpen ? "Collapse tools" : "Expand tools"} aria-expanded={toolsOpen} aria-controls="tool-navigation" onClick={() => setToolsOpen(!toolsOpen)}>
+          {toolsOpen ? <X size={20} /> : <Menu size={20} />}<span>Tools</span>
+        </button>
+        <nav id="tool-navigation" aria-label="Workspaces">
           {navigation.map((group) => (
             <div className="nav-group" key={group.label}>
               <div className="nav-group-label">{group.label}</div>
               {group.items.map((item) => (
                 <a
                   key={item.mode}
+                  aria-label={item.mode}
                   href={`?workspace=${encodeURIComponent(item.mode)}`}
                   aria-current={mode === item.mode ? "page" : undefined}
                   className={mode === item.mode ? "active" : ""}
@@ -230,7 +235,7 @@ function App() {
                   <span className="nav-symbol" aria-hidden="true">
                     {item.symbol}
                   </span>
-                  <span>{item.mode}</span>
+                  <span className="nav-name">{item.mode}</span>
                 </a>
               ))}
             </div>
@@ -238,6 +243,10 @@ function App() {
         </nav>
       </aside>
       <main id="workspace-content" tabIndex={-1}>
+        <header className="masthead">
+          <a href="?workspace=Functions" className="wordmark" translate="no">One More Dimension<span aria-hidden="true">↗</span></a>
+          <a href="?workspace=Math%20explorer" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openWorkspace("Math explorer"); }}>Explore mathematics <ArrowUpRight size={15} /></a>
+        </header>
         <section className="heading">
           <h1>{mode}</h1>
         </section>
@@ -280,43 +289,11 @@ function App() {
           mode !== "Research workbench" && (
             <>
               <div className="workspace">
-                <div className="main-column">
-                  {!linear && (
-                    <form
-                      className="equation-card"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        apply();
-                      }}
-                    >
-                      <label htmlFor="equation">Expression</label>
-                      <div className="equation-entry">
-                        <span>ƒ(x) =</span>
-                        <input
-                          id="equation"
-                          name="equation"
-                          autoComplete="off"
-                          aria-label="Equation"
-                          value={input}
-                          onChange={(e) => setInput(e.target.value)}
-                          spellCheck={false}
-                        />
-                        <button className="plot-button" type="submit">
-                          Plot function <ArrowUpRight size={17} />
-                        </button>
-                      </div>
-                      {error && (
-                        <p className="error" role="alert">
-                          {error}
-                        </p>
-                      )}
-                    </form>
-                  )}
+                <div className={`main-column${linear ? " vector-plane" : ""}`}>
                   <section className="graph-card">
                     <div className="panel-title">
                       <div>
-                        <span className="live-dot" />{" "}
-                        {linear ? "Transformation plane" : "Interactive graph"}
+                        {linear ? "Transformation plane" : "Coordinate plane"}
                       </div>
                       <div className="graph-tools">
                         <button
@@ -543,35 +520,41 @@ function App() {
                         ) : null}
                       </span>
                       <span>
-                        Cartesian plane · {fmt(extent * 2)} units wide
+                        {fmt(extent * 2)} units wide
                       </span>
                     </div>
                   </section>
-                  <section className="insight">
-                    <div className="insight-icon">
-                      <Layers size={20} />
-                    </div>
-                    <div>
-                      <div className="tiny-label">
-                        {linear
-                          ? "Geometric meaning"
-                          : mode === "Functions"
-                            ? "Reading the graph"
-                            : mode === "Derivatives"
-                              ? "Instantaneous slope"
-                              : "Signed accumulation"}
+                  {!linear && (
+                    <form
+                      className="equation-card"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        apply();
+                      }}
+                    >
+                      <label htmlFor="equation" className="sr-only">Expression</label>
+                      <div className="equation-entry">
+                        <span>ƒ(x) =</span>
+                        <input
+                          id="equation"
+                          name="equation"
+                          autoComplete="off"
+                          aria-label="Equation"
+                          value={input}
+                          onChange={(e) => setInput(e.target.value)}
+                          spellCheck={false}
+                        />
+                        <button className="plot-button" type="submit" aria-label="Plot function">
+                          Plot <ArrowUpRight size={17} />
+                        </button>
                       </div>
-                      <p>
-                        {linear
-                          ? `The matrix maps v = (${vector.join(", ")}) to Av = (${out.map(fmt).join(", ")}). Its determinant is ${fmt(det)}: ${det === 0 ? "the plane collapses to a line or point." : `areas scale by ${fmt(Math.abs(det))}${det < 0 ? " and orientation reverses" : ""}.`}`
-                          : mode === "Functions"
-                            ? "The solid curve is the sum of its components. At every x, add the heights of the dashed curves to find the result."
-                            : mode === "Derivatives"
-                              ? `At x = ${fmt(point)}, the curve has slope ${fmt(slope)}. The tangent captures its local direction; the purple curve traces the derivative.`
-                              : "Each rectangle estimates a small slice of signed area. Increase the count to see the midpoint approximation approach the numerical integral."}
-                      </p>
-                    </div>
-                  </section>
+                      {error && (
+                        <p className="error" role="alert">
+                          {error}
+                        </p>
+                      )}
+                    </form>
+                  )}
                 </div>
                 <aside className="controls">
                   <section className="control-card">
@@ -785,14 +768,42 @@ function App() {
                   )}
                 </aside>
               </div>
-              {!linear && <Explanation formula={formula} params={params} />}
+              <details className="formula-notes">
+                <summary>{linear ? "Understand the transformation" : "Explore this formula"}<span aria-hidden="true">+</span></summary>
+                  <section className="insight">
+                    <div className="insight-icon">
+                      <Layers size={20} />
+                    </div>
+                    <div>
+                      <div className="tiny-label">
+                        {linear
+                          ? "Geometric meaning"
+                          : mode === "Functions"
+                            ? "Reading the graph"
+                            : mode === "Derivatives"
+                              ? "Instantaneous slope"
+                              : "Signed accumulation"}
+                      </div>
+                      <p>
+                        {linear
+                          ? `The matrix maps v = (${vector.join(", ")}) to Av = (${out.map(fmt).join(", ")}). Its determinant is ${fmt(det)}: ${det === 0 ? "the plane collapses to a line or point." : `areas scale by ${fmt(Math.abs(det))}${det < 0 ? " and orientation reverses" : ""}.`}`
+                          : mode === "Functions"
+                            ? "The solid curve is the sum of its components. At every x, add the heights of the dashed curves to find the result."
+                            : mode === "Derivatives"
+                              ? `At x = ${fmt(point)}, the curve has slope ${fmt(slope)}. The tangent captures its local direction; the purple curve traces the derivative.`
+                              : "Each rectangle estimates a small slice of signed area. Increase the count to see the midpoint approximation approach the numerical integral."}
+                      </p>
+                    </div>
+                  </section>
+                {!linear && <Explanation formula={formula} params={params} />}
+              </details>
               {!linear && (
                 <section className="presets">
                   <div className="preset-heading">
                     <h2>Examples</h2>
                   </div>
                   <div className="preset-grid">
-                    {presets.map((p, i) => (
+                    {presets.map((p) => (
                       <button
                         key={p.name}
                         className={
@@ -805,9 +816,7 @@ function App() {
                           setError("");
                         }}
                       >
-                        <span className="preset-glyph">
-                          {["∿", "∪", "↗", "≈"][i]}
-                        </span>
+                        <PresetCurve expression={p.expression} params={p.params} />
                         <div>
                           <strong>{p.name}</strong>
                           <code>{p.expression}</code>
@@ -827,6 +836,17 @@ function App() {
       </main>
     </div>
   );
+}
+function PresetCurve({ expression, params }: { expression: string; params: Record<string, number> }) {
+  const points = useMemo(() => {
+    const curve = compileFormula(expression);
+    const values = Array.from({ length: 81 }, (_, i) =>
+      curve.evaluate(-3 + i * 6 / 80, { ...params, d: 0 }),
+    );
+    const scale = 32 / Math.max(1, ...values.map(Math.abs));
+    return values.map((y, i) => `${i * 2},${40 - y * scale}`).join(" ");
+  }, [expression, params]);
+  return <svg className="preset-curve" viewBox="0 0 160 80" aria-hidden="true"><path d="M0 40H160M80 0V80" className="preview-axis" /><polyline points={points} fill="none" stroke="currentColor" strokeWidth="2" /></svg>;
 }
 function describe(e: string, p: string) {
   if (e.includes(`${p} sin`) || e.includes(`${p} cos`)) return "Amplitude";
