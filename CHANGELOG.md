@@ -2,6 +2,14 @@
 
 Dates below record repository milestones, not an inferred start date for development.
 
+## 2026-10-23
+
+- Redesigned the app shell and shared workspace presentation with grouped navigation, direct workspace URLs, compact mathematical editors, consistent dark surfaces, stronger typography and responsive controls.
+- Removed decorative shell copy and redundant secondary labels; recorded the UX/DX/AX and copy-reduction rules verbatim in AGENTS.md.
+- Imported Azmuth HLD's frontend-design and web-design-guidelines skills with attribution/license, and adapted agent guidance to Axioryn.
+- Added a small Rust/WASM domain-colour kernel in disposable plot workers, with bounded loading and JavaScript fallback. Added one high-signal compiled-artifact parity test covering numerical boundaries and full raster output.
+- Added pinned Rust rebuild and benchmark commands, and a CI rebuild step. Local warmed raster measurements show a modest improvement; startup cost and cross-device performance remain explicit limitations.
+
 ## 2026-10-22
 
 - Added a two-dice probability lab with exact conditional probabilities, event intersections and independence explanations.

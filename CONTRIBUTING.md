@@ -20,7 +20,7 @@ Mathematical changes need meaningful checks against known identities or independ
 - Keep photo recognition local and require review before using recognized input.
 - Do not expose the local calculation service as a public execution endpoint.
 - Do not add a black-hole simulation engine as incidental work.
-- Skills integration is deferred while the project owner collects the intended skills.
-- The broader UI redesign is deferred pending visual references.
+- Use the two imported design skills under `tools/skills/` for UI work.
+- The UI direction is charcoal, white and electric blue; prioritize legible mathematics, workspace hierarchy and responsive controls.
 
 Report bugs with the expression, workspace, operation, assumptions, expected result, and actual result. Remove private information from any attached experiment.

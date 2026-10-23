@@ -68,6 +68,7 @@ function PlotCanvas({ expression, parameters, extent, selected, onSelect, circle
     const element = canvas.current;
     if (!element) return;
     setRendering(true); setRenderError('');setProgress(0);
+    delete element.dataset.colorEngine;
     base.current=null;
     element.getContext('2d')?.clearRect(0,0,SIZE,SIZE);
     const offscreen = document.createElement('canvas'); offscreen.width = SIZE; offscreen.height = SIZE;
@@ -86,6 +87,7 @@ function PlotCanvas({ expression, parameters, extent, selected, onSelect, circle
           }
           ctx.stroke();
         }else if(result.kind==='raster'){
+          element.dataset.colorEngine=result.colorEngine;
           const raster=document.createElement('canvas');raster.width=result.size;raster.height=result.size;
           const rasterCtx=raster.getContext('2d');
           if(!rasterCtx){setRenderError('Canvas rendering is unavailable.');setRendering(false);return;}
@@ -142,14 +144,14 @@ export function ResearchPlots({ initialMode = 'complex' }: { initialMode?: Resea
   };
   const setTab = (next: ResearchPlotMode) => { setMode(next); setError(''); setExtent(next === 'complex' ? 2 : 3); };
   return <section className="research-plots" aria-label="Research plots">
-    <div className="rp-intro"><div><span className="rp-kicker">VISUAL EXPERIMENTS</span><h2>See the structure of a function.</h2><p>Follow phase, inspect singularities, and explore the geometry behind an equation.</p></div><span className="rp-numeric-badge">Numerical exploration</span></div>
+    <div className="rp-intro"><div><h2>Complex & implicit plots</h2><p>Inspect phase, singularities and zero sets.</p></div><span className="rp-numeric-badge">Numerical exploration</span></div>
     <div className="rp-tabs" role="tablist" aria-label="Plot type">
       <button id="rp-tab-complex" role="tab" aria-selected={mode === 'complex'} aria-controls="rp-panel" onClick={() => setTab('complex')}><span>ℂ</span> Complex plane</button>
       <button id="rp-tab-implicit" role="tab" aria-selected={mode === 'implicit'} aria-controls="rp-panel" onClick={() => setTab('implicit')}><Layers size={15} /> Implicit curves</button>
     </div>
     <div id="rp-panel" role="tabpanel" aria-labelledby={`rp-tab-${mode}`}>
       <form className="rp-form" onSubmit={event => { event.preventDefault(); apply(); }}>
-        <label htmlFor="rp-expression">{mode === 'complex' ? 'COMPLEX FUNCTION' : 'IMPLICIT EQUATION'}<span>{mode === 'complex' ? 'Variable z · parameters a, b, c' : 'Variables x, y · parameters a, b, c'}</span></label>
+        <label htmlFor="rp-expression">{mode === 'complex' ? 'Complex function' : 'Implicit equation'}<span>{mode === 'complex' ? 'Variable z · parameters a, b, c' : 'Variables x, y · parameters a, b, c'}</span></label>
         <div className="rp-entry"><span>{mode === 'complex' ? 'f(z) =' : '𝒞'}</span><input id="rp-expression" value={drafts[mode]} onChange={event => setDrafts(current => ({ ...current, [mode]: event.target.value }))} autoComplete="off" spellCheck={false} aria-describedby={error ? 'rp-input-error' : 'rp-input-help'} /><button className="rp-primary" type="submit">Apply <ArrowUpRight size={15} /></button></div>
         {error ? <p id="rp-input-error" className="rp-error" role="alert">{error}</p> : <p id="rp-input-help" className="rp-input-help">Use * for multiplication, ^ for powers, and sin, cos, exp, log or sqrt. {mode === 'complex' ? 'Complex log, sqrt and fractional powers use principal branches.' : 'An expression without = is treated as equal to zero.'}</p>}
       </form>
@@ -170,7 +172,7 @@ export function ResearchPlots({ initialMode = 'complex' }: { initialMode?: Resea
         </aside>
       </div>
       {mode==='complex'&&<ContourExperiment expression={expression} parameters={parameters} path={circle} onPath={setCircle} onRestore={r=>{compileResearchExpression(r.expression,'complex');setDrafts(d=>({...d,complex:r.expression}));setFormulas(f=>({...f,complex:r.expression}));setParameters({a:1,b:1,c:1,...r.parameters});setCircle(r.path);setError('');}}/>}
-      <div className="rp-explanation"><span className="rp-kicker">WHAT THIS SIGNIFIES</span><h3>{preset?.meaning ?? (mode === 'complex' ? 'A view of your complex function across the plane' : 'The geometry of an equation, beyond a single-valued graph')}</h3><p>{preset?.detail ?? (mode === 'complex' ? 'Each input point represents a complex number. Its color records the argument and magnitude of the output. Study possible zeros, singularities and branch cuts with the inspector, then use symbolic methods or proofs to establish the pattern.' : 'The plot samples points where the two sides agree. Sign changes help trace regular curves, but a finite contour does not enumerate or prove the complete solution set.')}</p>{discriminant !== null && <p className="rp-discriminant">Discriminant Δ = {format(discriminant)} {discriminant === 0 ? '· Singular member of this family' : '· Nonsingular for these coefficients'}</p>}<div className="rp-evidence-note">Sampled visualization · Floating-point arithmetic · No proof certification</div></div>
+      <div className="rp-explanation"><span className="rp-kicker">Interpretation</span><h3>{preset?.meaning ?? (mode === 'complex' ? 'A view of your complex function across the plane' : 'The geometry of an equation, beyond a single-valued graph')}</h3><p>{preset?.detail ?? (mode === 'complex' ? 'Each input point represents a complex number. Its color records the argument and magnitude of the output. Study possible zeros, singularities and branch cuts with the inspector, then use symbolic methods or proofs to establish the pattern.' : 'The plot samples points where the two sides agree. Sign changes help trace regular curves, but a finite contour does not enumerate or prove the complete solution set.')}</p>{discriminant !== null && <p className="rp-discriminant">Discriminant Δ = {format(discriminant)} {discriminant === 0 ? '· Singular member of this family' : '· Nonsingular for these coefficients'}</p>}<div className="rp-evidence-note">Sampled visualization · Floating-point arithmetic · No proof certification</div></div>
     </div>
   </section>;
 }

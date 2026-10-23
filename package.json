@@ -12,7 +12,9 @@
     "prebuild": "npm run prepare:ocr",
     "dev:frontend": "vite",
     "setup:backend": "node scripts/setup-backend.mjs",
-    "test:backend": "backend/.venv/bin/python -m unittest discover -s backend -p \"test*.py\""
+    "test:backend": "backend/.venv/bin/python -m unittest discover -s backend -p \"test*.py\"",
+    "build:engine": "node scripts/build-engine.mjs",
+    "benchmark:engine": "tsx scripts/benchmark-engine.ts"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",

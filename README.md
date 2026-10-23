@@ -2,7 +2,7 @@
 <h1 align="center">Axioryn</h1>
 <p align="center">Explore the shape, structure, and meaning of mathematics.</p>
 
-A local mathematics workspace for plotting, comparison, calculus, and experiments in complex analysis and number theory. Built with React, TypeScript, MathJS, and a local SymPy service. No account required.
+A local mathematics workspace for plotting, comparison, calculus, and experiments in complex analysis and number theory. Built with React, TypeScript, MathJS, a small Rust/WebAssembly numerical kernel, and a local SymPy service. No account required.
 
 The repository retains the name `generic-math-muncher`; **Axioryn** is the app’s working name.
 
@@ -150,3 +150,28 @@ The sweep chart shows real and imaginary components as independent points, marks
 ### Mathematical learning path
 
 Math explorer provides searchable topics, level filters, prerequisites and links into working tools. Its fraction lab simplifies and adds/multiplies bounded rational inputs exactly, with signed magnitude bars. The probability lab visualizes all 36 ordered outcomes of two independent fair dice, with exact event counts, conditioning, independence and undefined zero-probability conditions. Statistical inference remains planned. Topics without an implemented workspace are explicitly marked Planned; the subject map is not a claim of full curriculum or PhD-level solver coverage.
+
+
+## Workbench interface and design skills
+
+The charcoal/blue workbench groups tools into Visualize, Investigate and Discover. Workspace links support reload, back/forward and opening in another tab through the `workspace` query parameter. Mathematical controls remain beside plots on wide screens and stack on narrow screens; navigation becomes a horizontal tool strip on phones. Keyboard focus and a skip link are available, and decorative transitions respect reduced motion.
+
+`tools/skills/frontend-design/` and `tools/skills/web-design-guidelines/` were copied from Azmuth HLD with their attribution and license retained. `AGENTS.md` adapts its concise workflow to this repository's mathematical, privacy and continuation requirements. The source layout/engine-specific Azmuth instructions do not apply here.
+
+## Rust / WebAssembly foundation
+
+Complex domain coloring now uses the 11 KB Rust kernel in `engine/` inside the existing disposable Web Worker. The restricted MathJS parser/evaluator, contour integrals and symbolic Python service retain their existing semantics. The WASM ABI takes two floating-point components and returns a packed RGBA pixel; no pointers or shared mutable buffers cross the boundary. Invalid values remain transparent. Near the zero-colour threshold the reference JavaScript implementation avoids platform rounding disagreement. Each colour channel is checked against the reference with a tolerance of one byte.
+
+The committed `src/engine/numerics.wasm` means normal frontend development does not require Rust. To change the kernel, install Rust through rustup, then use the pinned toolchain:
+
+```sh
+npm run build:engine
+npm test
+npm run benchmark:engine
+```
+
+CI rebuilds the kernel from Rust source before checking mathematical parity. Keep the generated binary and source in the same commit. A 1.5-second load timeout, unsupported WebAssembly or a failed asset request falls back to JavaScript; the existing worker cancellation and 20-second job limit still apply. Static hosts must serve the bundled `.wasm` asset. No new server or public API is introduced.
+
+On the development machine, a warmed Node benchmark of complete 256×256 rasters measured JS/WASM medians of 39.17/35.43 ms (`z^2`), 30.56/27.42 ms (`sin(z)`) and 40.31/35.81 ms (`1/z`). These are local measurements, not a cross-device or browser speed guarantee. File read plus instantiation was 7.26 ms in that run and is excluded from warmed medians; cold jobs may gain nothing or be slower. The benchmark script alternates engines, discards warmups and reports medians.
+
+This is a bounded foundation, not a new computer algebra system. The next meaningful Rust investment would be a carefully specified expression IR and batched numerical evaluation, benchmarked with singularities, principal branches and cancellation preserved. A desktop shell can reuse the kernel, but does not itself improve asymptotic complexity, precision or solvability. See [desktop strategy](docs/desktop-strategy.md).

@@ -1,9 +1,17 @@
-# Axioryn agent instructions
+# Working on Axioryn
 
-Read `HANDOFF.md` and `CONTRIBUTING.md` before changing this repository. The handoff tracker is the shared continuation state for every model; verify it against Git and current source rather than treating old process or CI status as live evidence.
+Read README.md, CONTRIBUTING.md and HANDOFF.md; verify Git and source before relying on recorded status. Current user instructions define the task. This guidance adapts Azmuth HLD's agent workflow, not its architecture-specific rules.
 
-Update the tracker when starting a bounded milestone and before committing or stopping. Record current work, touched files, validation outcomes, limitations and the next concrete action. Record incomplete work explicitly if interrupted; do not call it complete. Never store credentials or private experiment data in the tracker.
+- Use `tools/skills/frontend-design/SKILL.md` for interface work and `tools/skills/web-design-guidelines/SKILL.md` for interface review. Preserve their attribution and license. Do not create duplicate agent adapters.
+- React owns interaction and presentation. Pure numerical functions belong outside components; bounded heavy jobs run in disposable workers. Symbolic semantics remain in the restricted Python kernel.
+- Preserve mathematical domains and distinguish exact answers, numerical evidence and proof. Never present a sampled plot as a certificate.
+- Preserve local OCR review, legacy export compatibility, bounded computation and localhost-only services. Do not expose APIs or add a black-hole engine incidentally.
+- Preserve unrelated edits. Keep scratch artifacts outside the checkout. Use actual commit dates and never force-push or fabricate history.
+- Run meaningful checks and verify browser journeys after major UI work. Add tests only for important invariants, security/data-loss boundaries or real regressions; avoid duplicated implementation checks.
+- Maintain the user-requested HANDOFF.md continuation checkpoint and changelog. Record unrun checks and partial work honestly. Commit and push working milestones to the authorized existing remote.
 
-Preserve mathematical domain restrictions, bounded computation, local OCR review, legacy experiment compatibility and localhost-only backend binding. Distinguish exact results, numerical evidence and proof. Do not implement the deferred UI revamp, skills integration or black-hole engine without the relevant user direction.
+## Product and implementation decisions
 
-Work within this repository. Parent synced `sources/` are read-only. Preserve unrelated changes. Use meaningful commits with actual timestamps; update README/changelog for delivered behavior. Run the checks in CONTRIBUTING.md and report any checks not performed. User authorization to commit and push existing milestones is recorded in HANDOFF.md; do not force-push or rewrite history as incidental work.
+Cut taglines, helper text and secondary labels. If a screen needs them to make sense, fix the layout.
+
+Make the best decision that will elevate all three: the user experience (UX), developer experience (DX), and agent experience (AX) always, without breaking anything.

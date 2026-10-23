@@ -35,6 +35,8 @@ jobs:
         run: npm ci
       - name: Prepare local mathematics runtime
         run: npm run setup:backend
+      - name: Rebuild the pinned Rust numerical kernel
+        run: npm run build:engine
       - name: Check frontend mathematics and worker lifecycle
         run: npm test
       - name: Check symbolic mathematics and request boundaries

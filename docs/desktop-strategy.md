@@ -53,3 +53,8 @@ The proposed product architecture and sequence are engineering recommendations, 
 ## Implemented foundation
 
 Research raster plots, implicit contours, and circular integrals now use browser workers. Each job owns its worker; replacing inputs terminates obsolete work, and contour jobs expose cancellation. A 20-second limit bounds browser jobs. This implements part of step 2 above; broad performance benchmarks, durable jobs, GPU kernels, and desktop packaging remain future work.
+
+
+## October 23 update: first shared numerical kernel
+
+A small Rust/WASM domain-colour kernel now runs in the existing plot worker, with a JavaScript fallback and compiled-artifact numerical parity checks. React remains the UI, MathJS remains the restricted expression evaluator, and SymPy remains the symbolic service. The measured warmed raster improvement is modest; see the README for reproducible commands and startup-cost limits. No desktop shell, GPU backend or general Rust expression engine has been implemented.

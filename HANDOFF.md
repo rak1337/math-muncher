@@ -1,15 +1,15 @@
 # Axioryn continuation tracker
 
-Updated: 2026-10-22. This file is the model-independent checkpoint. Read it before implementing; verify live Git and process state rather than assuming this snapshot is current. It does not automatically switch models or bypass account limits.
+Updated: 2026-10-23. This file is the model-independent checkpoint. Read it before implementing; verify live Git and process state rather than assuming this snapshot is current. It does not automatically switch models or bypass account limits.
 
 ## Current checkpoint
 
 - Branch: `main`; remote: `git@github.com:rak1337/generic-math-muncher.git`.
-- Latest milestone: exact two-dice probability lab and focused test cleanup. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
-- Previous pushed checkpoint: `1cf2a3b`, residue interpretation.
+- Latest milestone: workbench redesign, imported Azmuth design skills, and bounded Rust/WASM domain colouring. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
+- Previous pushed checkpoint: `6e6f042`, probability lab.
 - No partially implemented feature is intentionally left in progress at this checkpoint.
-- Local app was restarted on September 14: frontend 5177, Python service 5178. Processes can stop between sessions; check before starting duplicates.
-- Validation: 56 TypeScript tests and 25 Python tests passed; production build passed with existing chunk warning. Browser imported an encrypted contour through the file picker, verified staging before application, then explicitly restored 1/z, clockwise direction and 128 samples without running an integral. Animation file-picker/native hidden-tab and contour narrow-layout/reload checks remain unverified.
+- Local app was restarted on October 23: frontend 5177, Python service 5178. Processes can stop between sessions; check before starting duplicates.
+- Validation: 60 TypeScript tests, 25 Python tests, production build and Rust clippy passed. Production browser confirmed the WASM renderer, with no console errors. Development browser verified calculus, matrix rotation, symbolic output, exact integers, animation playback, probability zero-conditioning and local sample OCR through reviewed plotting. All nine workspaces fit a 390 CSS-pixel viewport without document overflow. Existing bundle-size warning remains.
 - Remote CI: an earlier Linux/macOS run was verified successful; current milestone CI has not been verified. Do not equate local checks with remote CI success.
 
 ## Resume procedure
@@ -23,9 +23,9 @@ Updated: 2026-10-22. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
-Status: probability lab complete in Math explorer. Added `probability.ts`, `ProbabilityLab.tsx` and two invariant-focused tests covering independence, dependence, impossible conditioning and event identities across every preset pair. Removed a redundant snapshot test and implementation-specific lock-name assertion. All 59 TypeScript and 25 Python tests pass; production build passes with the existing chunk warning. Browser verified 3/18 conditional probability and undefined conditioning on an impossible event. Narrow-layout verification remains outstanding.
+Status: redesign and Rust/WASM foundation complete and validated. Verify publication with `git status -sb` and `git log -1` when resuming. Both user-requested product decision rules are recorded verbatim in AGENTS.md. The final copy pass removed shell taglines, redundant headers, badges and navigation subtitles. Imported skills are under `tools/skills/`; shell is in `src/main.tsx`, theme in `src/workbench-theme.css`, Rust source in `engine/`, and loader/parity check in `src/wasm-color.ts` and `.test.ts`. `npm run build:engine` regenerates the committed binary; ordinary frontend development uses that artifact without requiring Rust.
 
-Next bounded task: geometry/trigonometry foundations with an interactive unit circle, then proof exercises. Statistical inference and general probability distributions remain planned. Add tests only for meaningful invariants, failure boundaries or regressions; avoid redundant or implementation-mirroring cases. Outstanding sweep cancellation and notebook checks remain follow-ups.
+Next bounded task: interactive unit-circle/trigonometry foundations, or further visual refinement from user feedback. For heavier Rust work, specify and benchmark a restricted expression IR before porting semantics; the current kernel only computes pixel colours. Startup cost can outweigh its modest warmed speedup. Do not claim desktop packaging, a general Rust CAS, GPU acceleration or proof certification. Physical camera, browser file-download round trips, and older sweep-cancellation checks were not repeated in this redesign.
 
 Known limitations: animation and contour histories each retain 20 snapshots in plaintext browser storage without live multi-tab synchronization. Cooperating tabs running this version serialize snapshot writes; older already-open versions must be reloaded to participate. Symbolic history still lacks cross-tab locking. Corrupt history disables saving. Contour files contain settings only; applying redraws the plot but does not run the integral. Full browser download round-trip still needs verification; encrypted file upload and review/application were verified.
 
