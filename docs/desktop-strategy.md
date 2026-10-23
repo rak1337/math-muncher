@@ -27,7 +27,7 @@ A faster GPU is not a general accelerator for symbolic algebra. More memory can 
 
 ## Candidate desktop approach
 
-Evaluate Tauri with a bundled calculation sidecar. Tauri supports shipping external executables, including packaged Python applications, but each operating system and CPU architecture needs appropriate builds. This is a packaging option, not an established performance advantage for Axioryn.
+Evaluate Tauri with a bundled calculation sidecar. Tauri supports shipping external executables, including packaged Python applications, but each operating system and CPU architecture needs appropriate builds. This is a packaging option, not an established performance advantage for One More Dimension.
 
 Before choosing it, prototype startup/shutdown, sidecar communication, offline plotting, camera support, and one representative long job on the target platforms. Compare against keeping the browser plus a local service. Account for installer signing, macOS notarization, updates, crash recovery, kernel dependency licenses, and release testing.
 

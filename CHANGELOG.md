@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-23
 
+- Renamed the app, npm package, Rust crate and repository to One More Dimension; moved the checkout to its own local folder. Updated branding, export filenames, setup links and continuation guidance while preserving legacy file formats and browser storage.
+
 - Redesigned the app shell and shared workspace presentation with grouped navigation, direct workspace URLs, compact mathematical editors, consistent dark surfaces, stronger typography and responsive controls.
 - Removed decorative shell copy and redundant secondary labels; recorded the UX/DX/AX and copy-reduction rules verbatim in AGENTS.md.
 - Imported Azmuth HLD's frontend-design and web-design-guidelines skills with attribution/license, and adapted agent guidance to Axioryn.

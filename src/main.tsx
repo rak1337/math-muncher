@@ -200,13 +200,15 @@ function App() {
       <aside className="sidebar">
         <a className="brand" href="?workspace=Functions">
           <img
-            className="axioryn-mark"
-            src="/axioryn-mark.svg"
+            className="brand-mark"
+            src="/one-more-dimension-mark.svg"
             alt=""
             width="32"
             height="32"
           />
-          axioryn
+          <span translate="no">
+            One More<br />Dimension
+          </span>
         </a>
         <nav aria-label="Workspaces">
           {navigation.map((group) => (

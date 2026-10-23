@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "axioryn-numerics"
+name = "one-more-dimension-numerics"
 version = "0.1.0"

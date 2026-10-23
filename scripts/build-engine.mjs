@@ -14,7 +14,7 @@ execFileSync(
   { stdio: "inherit" },
 );
 copyFileSync(
-  "engine/target/wasm32-unknown-unknown/release/axioryn_numerics.wasm",
+  "engine/target/wasm32-unknown-unknown/release/one_more_dimension_numerics.wasm",
   "src/engine/numerics.wasm",
 );
 console.log(

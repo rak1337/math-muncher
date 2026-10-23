@@ -1,11 +1,12 @@
-# Axioryn continuation tracker
+# One More Dimension continuation tracker
 
 Updated: 2026-10-23. This file is the model-independent checkpoint. Read it before implementing; verify live Git and process state rather than assuming this snapshot is current. It does not automatically switch models or bypass account limits.
 
 ## Current checkpoint
 
-- Branch: `main`; remote: `git@github.com:rak1337/generic-math-muncher.git`.
-- Latest milestone: workbench redesign, imported Azmuth design skills, and bounded Rust/WASM domain colouring. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
+- Branch: `main`; remote: `git@github.com:rak1337/one-more-dimension.git`.
+- Local checkout: `/Users/5thdimension/Documents/ChatGPT/one-more-dimension`. The chat was detached from Sentry and still needs a dedicated Codex project assigned to this folder; project creation and source-folder access require a user sidebar action. Do not use the Sentry vault as the source workspace.
+- Latest milestone: One More Dimension rename and independent local checkout. Prior milestone: workbench redesign, imported Azmuth design skills, and bounded Rust/WASM domain colouring. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
 - Previous pushed checkpoint: `6e6f042`, probability lab.
 - No partially implemented feature is intentionally left in progress at this checkpoint.
 - Local app was restarted on October 23: frontend 5177, Python service 5178. Processes can stop between sessions; check before starting duplicates.
@@ -23,7 +24,9 @@ Updated: 2026-10-23. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
-Status: redesign and Rust/WASM foundation complete and validated. Verify publication with `git status -sb` and `git log -1` when resuming. Both user-requested product decision rules are recorded verbatim in AGENTS.md. The final copy pass removed shell taglines, redundant headers, badges and navigation subtitles. Imported skills are under `tools/skills/`; shell is in `src/main.tsx`, theme in `src/workbench-theme.css`, Rust source in `engine/`, and loader/parity check in `src/wasm-color.ts` and `.test.ts`. `npm run build:engine` regenerates the committed binary; ordinary frontend development uses that artifact without requiring Rust.
+Status: One More Dimension rename complete locally, repository renamed on GitHub, and checkout moved to the independent folder above. Codex project creation and assigning the chat to this folder remain a user sidebar action; native control of Codex is blocked and the available project tool only supports existing projects. Rename validation: Rust rebuild/clippy, frontend/backend tests and production build passed; the live browser shows the new title, logo asset and two-line navigation name. Development services were restarted from the new folder. Legacy format, storage and lock identifiers remain unchanged.
+
+Previous milestone: redesign and Rust/WASM foundation complete and validated. Verify publication with `git status -sb` and `git log -1` when resuming. Both user-requested product decision rules are recorded verbatim in AGENTS.md. The final copy pass removed shell taglines, redundant headers, badges and navigation subtitles. Imported skills are under `tools/skills/`; shell is in `src/main.tsx`, theme in `src/workbench-theme.css`, Rust source in `engine/`, and loader/parity check in `src/wasm-color.ts` and `.test.ts`. `npm run build:engine` regenerates the committed binary; ordinary frontend development uses that artifact without requiring Rust.
 
 Next bounded task: interactive unit-circle/trigonometry foundations, or further visual refinement from user feedback. For heavier Rust work, specify and benchmark a restricted expression IR before porting semantics; the current kernel only computes pixel colours. Startup cost can outweigh its modest warmed speedup. Do not claim desktop packaging, a general Rust CAS, GPU acceleration or proof certification. Physical camera, browser file-download round trips, and older sweep-cancellation checks were not repeated in this redesign.
 
@@ -55,7 +58,7 @@ Known limitations: animation and contour histories each retain 20 snapshots in p
 
 ## Decisions and limits to preserve
 
-- Product working name: Axioryn; repository name stays generic-math-muncher. Dark charcoal, white, electric blue. Major UI revamp waits for user samples; skill integration waits for supplied skills.
+- Product name: One More Dimension; repository: `rak1337/one-more-dimension`. Dark charcoal, white, electric blue. Imported design skills and the workbench redesign are delivered. Preserve Axioryn/Forma serialization, storage and lock identifiers for compatibility.
 - Research focus: complex analysis and number theory. This is an exploratory workspace, not a theorem prover or a promise to solve open problems.
 - Do not build a black-hole simulation engine without a new explicit request. Current 3D animation is a projected wireframe on Canvas2D, not a GPU or relativistic simulation.
 - Keep symbolic service loopback-only, AST restrictions, input/time/process budgets, original domain exclusions, and explicit approximation warnings.
@@ -67,4 +70,4 @@ Known limitations: animation and contour histories each retain 20 snapshots in p
 
 ## Prompt for another model
 
-> Continue Axioryn in this repository. Read AGENTS.md and HANDOFF.md, verify the working tree and latest commits, and resume the active task or the next bounded milestone. Preserve the recorded constraints, validate your changes, update the tracker, and commit/push working milestones using actual dates. If interrupted, record the precise remaining work before stopping.
+> Continue One More Dimension in this repository. Read AGENTS.md and HANDOFF.md, verify the working tree and latest commits, and resume the active task or the next bounded milestone. Preserve the recorded constraints, validate your changes, update the tracker, and commit/push working milestones using actual dates. If interrupted, record the precise remaining work before stopping.

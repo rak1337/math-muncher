@@ -24,6 +24,6 @@ export function exportContourRecord(record:ContourRecord):string {
 export function importContourRecord(source:string):ContourRecord {
  if(new TextEncoder().encode(source).length>8192)throw Error('Contour file exceeds 8 KB.');
  const data=JSON.parse(source);
- if(data?.format!=='axioryn-contour-v1')throw Error('Expected an Axioryn contour file.');
+ if(data?.format!=='axioryn-contour-v1')throw Error('Expected a One More Dimension contour file.');
  return validateContourRecord(data.settings);
 }

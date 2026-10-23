@@ -1,4 +1,4 @@
-/* Axioryn workbench: neutral chrome, a generous mathematical canvas, blue for action. */
+/* One More Dimension workbench: neutral chrome, a generous mathematical canvas, blue for action. */
 :root {
   font-family: "DM Sans", sans-serif;
   --bg: #17191d;
@@ -107,12 +107,13 @@ a {
   z-index: 10;
 }
 .brand {
-  font-size: 25px;
-  letter-spacing: -1.2px;
+  font-size: 18px;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
   padding: 0 12px;
   gap: 4px;
 }
-.axioryn-mark {
+.brand-mark {
   width: 30px;
   height: 30px;
   margin-right: 8px;

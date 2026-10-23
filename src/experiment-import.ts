@@ -6,7 +6,7 @@ const strings = (value: unknown) => Array.isArray(value) && value.length <= 100 
 export function parseExperiment(source: string) {
  if (source.length > 262144) throw Error('Experiment files must be smaller than 256 KB.');
  let item: unknown; try { item = JSON.parse(source); } catch { throw Error('This file is not valid JSON.'); }
- if (!object(item) || !['forma-experiment-v1','axioryn-experiment-v1'].includes(item.format)) throw Error('Choose an exported Axioryn or Forma experiment.');
+ if (!object(item) || !['forma-experiment-v1','axioryn-experiment-v1'].includes(item.format)) throw Error('Choose an exported One More Dimension, Axioryn or Forma experiment.');
  const r=item.request, s=item.response;
  if (!text(item.id,100) || !text(item.at,100) || !Number.isFinite(Date.parse(item.at)) || !object(r) || !object(s)
   || !text(r.expression,400) || !r.expression.trim() || !operations.includes(r.operation)

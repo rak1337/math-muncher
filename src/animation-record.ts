@@ -5,7 +5,7 @@ export const ANIMATION_STORAGE_KEY='axioryn.animation.history.v1';
 export function parseAnimationRecord(source:string):AnimationRecord {
  if(new TextEncoder().encode(source).length>8192)throw Error('Animation record exceeds 8 KB.');
  const v=JSON.parse(source);
- if(!v||typeof v!=='object'||Array.isArray(v)||v.format!=='axioryn-animation-v1')throw Error('Expected an Axioryn animation record.');
+ if(!v||typeof v!=='object'||Array.isArray(v)||v.format!=='axioryn-animation-v1')throw Error('Expected a One More Dimension animation record.');
  for(const key of ['curve','formula'])if(typeof v[key]!=='string'||!v[key].trim()||v[key].length>220)throw Error('Formulas must contain 1–220 characters.');
  if(typeof v.title!=='string'||v.title.length>120)throw Error('Title must contain at most 120 characters.');
  for(const [key,min,max] of [['time',0,12],['amplitude',0,2],['angle',0,6.28]] as const)if(typeof v[key]!=='number'||!Number.isFinite(v[key])||v[key]<min||v[key]>max)throw Error(`Invalid ${key}.`);

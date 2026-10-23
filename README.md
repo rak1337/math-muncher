@@ -1,10 +1,10 @@
-<p align="center"><img src="public/axioryn-mark.svg" width="80" alt="Axioryn logo"></p>
-<h1 align="center">Axioryn</h1>
+<p align="center"><img src="public/one-more-dimension-mark.svg" width="80" alt="One More Dimension logo"></p>
+<h1 align="center">One More Dimension</h1>
 <p align="center">Explore the shape, structure, and meaning of mathematics.</p>
 
 A local mathematics workspace for plotting, comparison, calculus, and experiments in complex analysis and number theory. Built with React, TypeScript, MathJS, a small Rust/WebAssembly numerical kernel, and a local SymPy service. No account required.
 
-The repository retains the name `generic-math-muncher`; **Axioryn** is the app’s working name.
+Previously named Axioryn. Saved browser data and earlier Axioryn/Forma exports remain compatible; their internal format and storage identifiers are intentionally unchanged.
 
 For continuing development with any model, start with [HANDOFF.md](HANDOFF.md). It records the current checkpoint, validation evidence, constraints, and the next bounded tasks.
 
@@ -13,8 +13,8 @@ For continuing development with any model, start with [HANDOFF.md](HANDOFF.md). 
 Prerequisites: Node.js 22 and Python 3.11 or newer. The development launcher currently targets macOS/Linux.
 
 ```sh
-git clone git@github.com:rak1337/generic-math-muncher.git
-cd generic-math-muncher
+git clone git@github.com:rak1337/one-more-dimension.git
+cd one-more-dimension
 npm ci
 npm run setup:backend
 npm run dev
@@ -55,7 +55,7 @@ The Functions parser accepts implicit multiplication. Research expressions use e
 
 The research workbench stores the last 20 successful calculations in this browser. Records contain the submitted expression, operation, domain, assumptions, result, engine version, and timestamp. Copy LaTeX or export a JSON record to keep it elsewhere.
 
-**Import experiment** accepts Axioryn and legacy Forma exports up to 256 KB. Imports are validated and never execute automatically. Imported outputs remain unverified records; run the calculation again to check them. Existing Forma browser history remains available after the rename.
+**Import experiment** accepts One More Dimension, Axioryn and legacy Forma exports up to 256 KB. Imports are validated and never execute automatically. Imported outputs remain unverified records; run the calculation again to check them. Existing Forma browser history remains available after the rename.
 
 ## Local data and computation
 
@@ -82,24 +82,24 @@ npm run test:backend
 npm run build
 ```
 
-The suite currently contains 37 frontend tests and 25 backend tests. Production frontend output is written to `dist/`; building it does not package or deploy the Python service. OCR assets are prepared automatically before development and production builds.
+Production frontend output is written to `dist/`; building it does not package or deploy the Python service. OCR assets are prepared automatically before development and production builds.
 
 ```text
 src/             React interface, plots, maths helpers, frontend tests
 backend/         Restricted parser, SymPy workers, HTTP service, backend tests
 scripts/         Local startup, Python setup, OCR asset preparation
-public/          Axioryn logo and generated local OCR assets
+public/          One More Dimension logo and generated local OCR assets
 ```
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes. See [CHANGELOG.md](CHANGELOG.md) for recorded milestones. Skills integration and a broader visual redesign are deferred until their inputs are ready.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes. See [CHANGELOG.md](CHANGELOG.md) for recorded milestones.
 
 ## Project status
 
-An actively developed local prototype. Axioryn is a working identity; name availability has not been checked. No project license has been selected yet; this repository does not currently grant an open-source license.
+An actively developed local prototype. One More Dimension is a working identity; name availability has not been checked. No project license has been selected yet; this repository does not currently grant an open-source license.
 
 ## Circular contour experiments
 
-In **Research → Complex & implicit plots**, choose a complex function and scroll to the contour panel. Set its center, radius, orientation, and base sample count. The dashed circle overlays the path. Estimates compare midpoint quadrature at N and 2N samples; the difference is a diagnostic, not a certified error bound. Sampled undefined points are rejected, but singularities between samples and branch discontinuities can still invalidate results. Contour settings and estimates are currently session-only and are not included in symbolic experiment exports.
+In **Research → Complex & implicit plots**, choose a complex function and scroll to the contour panel. Set its center, radius, orientation, and base sample count. The dashed circle overlays the path. Estimates compare midpoint quadrature at N and 2N samples; the difference is a diagnostic, not a certified error bound. Sampled undefined points are rejected, but singularities between samples and branch discontinuities can still invalidate results. Contour settings have their own notebook and exports; estimates remain session-only and are not included in symbolic experiment exports.
 
 See [website and desktop strategy](docs/desktop-strategy.md) for the proposed shared-app approach and the distinction between packaging and computational performance.
 
@@ -111,7 +111,7 @@ This keeps the numerical loops off the interface thread; it does not claim a mea
 
 ## Continuous checks
 
-GitHub Actions runs the frontend tests, backend tests, and production build on Linux and macOS for pushes to `main` and pull requests. Dependencies come from the npm lockfile and pinned Python requirements. The workflow has read-only repository permissions and does not deploy the app. See [workflow runs](https://github.com/rak1337/generic-math-muncher/actions/workflows/checks.yml).
+GitHub Actions runs the frontend tests, backend tests, and production build on Linux and macOS for pushes to `main` and pull requests. Dependencies come from the npm lockfile and pinned Python requirements. The workflow has read-only repository permissions and does not deploy the app. See [workflow runs](https://github.com/rak1337/one-more-dimension/actions/workflows/checks.yml).
 
 ## Research notes
 

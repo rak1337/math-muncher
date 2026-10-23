@@ -1,4 +1,4 @@
-# Working on Axioryn
+# Working on One More Dimension
 
 Read README.md, CONTRIBUTING.md and HANDOFF.md; verify Git and source before relying on recorded status. Current user instructions define the task. This guidance adapts Azmuth HLD's agent workflow, not its architecture-specific rules.
 
