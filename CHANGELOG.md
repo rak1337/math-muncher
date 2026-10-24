@@ -4,6 +4,9 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-25
 
+- Integrated real-function editing into the dimensional stage, with sampling intervals, scaled axes, zoom, direct/keyboard camera rotation and retained applied formulas across representation/dimension switches. Refocused delivery on Functions, then Derivatives and Integrals; physics deferred.
+
+
 - Added a numerical physics studio with driven/damped oscillator, nonlinear pendulum and normalized central orbit, linked phase/energy views, playback and model limits. Preserved earlier analytic lessons.
 - Added equation-family coverage and expansion tracker; recorded the user's minimum 9/10 design acceptance target.
 

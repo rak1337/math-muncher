@@ -23,3 +23,8 @@ This is the first reviewable construction, not a universal visualization engine 
 ## Dimensional studio — iteration 2
 
 The first Fold received 3/10: the equation and graph were liked, but the large handoff button and separate editor were rejected. Coordinate expressions now live on the same stage. Horizontal dimension selection supports 1–12 coordinates, with rotation restricted to selectable x1–xj planes and a labelled orthographic view. Stars are a static, sparse backdrop; motion comes from the mathematical controls and remains opt-in. This is a bounded parametric-curve tool, not a claim to display higher dimensions directly.
+
+
+## Functions first
+
+User priority is Functions, Derivatives, Integrals, then physics/rest. The real-function form now shares the dimensional construction stage. Equation-kind and dimension controls occupy one desktop row; editable bounds and labelled axes establish the mathematical domain. Keep applied expressions when switching representations. Camera gestures have keyboard/slider alternatives. Overall acceptance requires the user's 9/10; no implementation milestone alone satisfies that.

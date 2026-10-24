@@ -24,6 +24,11 @@ Updated: 2026-10-25. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 25 Functions-first milestone: user rejected the physics direction and explicitly ordered Functions → Derivatives → Integrals → Physics/rest. Physics is deferred. Overall redesign remains 6/10 with minimum user acceptance 9/10. Integrated y=f(x) into the dimensional stage, added editable sampling intervals, labelled equal-scale real-function axes, zoom and direct/keyboard 3D camera rotation. Applied function/parametric formulas and intervals are retained separately during representation changes; hidden coordinate formulas survive lowering/restoring dimension. Existing Cartesian calculus remains reachable.
+
+Validation: production build, 66 TypeScript tests and 25 Python tests pass. Browser checked x²−1 on [-2,2] at x=.5 gives y=−.75, undefined-domain feedback, coordinate retention, function retention, keyboard camera rotation and 390 CSS-pixel layout without overflow. No presentation-only tests added. Finite sampling and jump suppression are heuristic; poles can still distort auto-fit and missed discontinuities are not certified. Next action: obtain the user's Functions rating. Do not move to physics; Derivatives follows Functions review.
+
+
 October 25 physics overhaul milestone: overall design is still rated 6/10; user now requires at least 9/10, superseding the previous above-7 target. Added PhysicsStudio with damped/driven spring, nonlinear pendulum and normalized central orbit; bounded fixed-step RK4, shared playback, phase portrait and energy diagnostic. Existing analytic and black-hole lessons remain under Analytic lessons; no relativistic renderer was added. Equation-family coverage and ordered expansion plan: docs/equation-coverage.md.
 
 Validation: 66 TypeScript tests (three additional physics invariant tests), 25 Python tests and production build. Browser verified numerical orbit playback/pause, parameter restart, close-approach stopping, pendulum scrubbing to 20 seconds, and 390 CSS-pixel layout without document overflow. Numerical checks compare spring against analytic motion, damping against energy decrease, circular orbit radius/energy, and large-angle pendulum energy conservation. Fixed-step energy drift is not a guaranteed error bound. User visual acceptance remains pending; remote CI not checked.
