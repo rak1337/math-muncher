@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Activity,
@@ -9,8 +9,6 @@ import {
   ZoomOut,
   Layers,
   Check,
-  Menu,
-  X,
 } from "lucide-react";
 import { compileFormula, integrate, transform, fmt } from "./math";
 import "./style.css";
@@ -98,7 +96,10 @@ const presets = [
 ];
 const colors = ["#edb867", "#b89afa", "#63cccf"];
 function App() {
-  const [toolsOpen, setToolsOpen] = useState(false);
+  const canvasRef = useRef<SVGSVGElement>(null);
+  const drag = useRef<{ x: number; y: number; center: [number, number] } | null>(null);
+  const [center, setCenter] = useState<[number, number]>([0, 0]);
+  const [dimensions, setDimensions] = useState([900, 600]);
   const [mode, setMode] = useState<Mode>(readMode),
     [input, setInput] = useState(presets[0].expression),
     [expression, setExpression] = useState(input),
@@ -128,18 +129,30 @@ function App() {
   const linear = mode === "Vectors & matrices";
   const out = transform(matrix, vector),
     det = matrix[0] * matrix[3] - matrix[1] * matrix[2];
-  const W = 900,
-    H = 530,
+  const plotMode = ["Functions", "Derivatives", "Integrals", "Vectors & matrices"].includes(mode);
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (width > 0 && height > 0) setDimensions([width, height]);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [plotMode]);
+  const pan = (x: number, y: number) => setCenter([Math.max(-1000, Math.min(1000, x)), Math.max(-1000, Math.min(1000, y))]);
+  const W = dimensions[0],
+    H = dimensions[1],
     scale = W / (extent * 2),
-    sx = (x: number) => W / 2 + x * scale,
-    sy = (y: number) => H / 2 - y * scale;
+    sx = (x: number) => W / 2 + (x - center[0]) * scale,
+    sy = (y: number) => H / 2 - (y - center[1]) * scale;
   const path = (fn: (x: number) => number) => {
     let s = "",
       last: number | undefined;
     for (let i = 0; i <= 1200; i++) {
-      const x = -extent + (i * extent * 2) / 1200,
+      const x = center[0] - extent + (i * extent * 2) / 1200,
         y = fn(x);
-      if (!Number.isFinite(y) || Math.abs(y) > extent * 8) {
+      if (!Number.isFinite(y) || Math.abs(y - center[1]) > extent * 8) {
         last = undefined;
         continue;
       }
@@ -161,10 +174,12 @@ function App() {
       setError((e as Error).message);
     }
   };
-  const gridStep = extent > 12 ? 4 : extent > 6 ? 2 : 1,
-    ticks = Array.from({ length: 41 }, (_, i) => (i - 20) * gridStep).filter(
-      (x) => Math.abs(x) <= extent,
-    );
+  const gridStep = extent > 12 ? 4 : extent > 6 ? 2 : 1;
+  const ticks = Array.from({ length: Math.ceil(2 * extent / gridStep) + 1 }, (_, i) =>
+    (Math.ceil((center[0] - extent) / gridStep) + i) * gridStep);
+  const halfHeight = H / (2 * scale);
+  const yTicks = Array.from({ length: Math.ceil(2 * halfHeight / gridStep) + 1 }, (_, i) =>
+    (Math.ceil((center[1] - halfHeight) / gridStep) + i) * gridStep);
   const line = (v: number[], color: string, label: string) => (
     <g>
       <line
@@ -189,7 +204,7 @@ function App() {
   }, []);
   const openWorkspace = (next: Mode) => {
     setMode(next);
-    setToolsOpen(false);
+
     const url = new URL(location.href);
     url.searchParams.set("workspace", next);
     url.hash = "";
@@ -197,59 +212,28 @@ function App() {
     window.scrollTo({ top: 0 });
   };
   return (
-    <div className={`app${toolsOpen ? " tools-open" : ""}`}>
+    <div className={`app${plotMode ? " canvas-workbench" : " document-workbench"}`}>
       <a className="skip-link" href="#workspace-content">
         Skip to workspace
       </a>
-      <aside className="sidebar" onKeyDown={(e) => { if (e.key === "Escape") setToolsOpen(false); }}>
-        <a className="brand" href="?workspace=Functions" aria-label="One More Dimension home">
-          <img
-            className="brand-mark"
-            src="/one-more-dimension-mark.svg"
-            alt=""
-            width="32"
-            height="32"
-          />
+      <header className="appbar">
+        <a className="brand" href="?workspace=Functions" aria-label="One More Dimension home" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openWorkspace("Functions"); }}>
+          <img src="/one-more-dimension-mark.svg" alt="" width="30" height="30" />
+          <span translate="no">One More<br />Dimension</span>
         </a>
-        <button className="tool-toggle" aria-label={toolsOpen ? "Collapse tools" : "Expand tools"} aria-expanded={toolsOpen} aria-controls="tool-navigation" onClick={() => setToolsOpen(!toolsOpen)}>
-          {toolsOpen ? <X size={20} /> : <Menu size={20} />}<span>Tools</span>
-        </button>
-        <nav id="tool-navigation" aria-label="Workspaces">
-          {navigation.map((group) => (
-            <div className="nav-group" key={group.label}>
-              <div className="nav-group-label">{group.label}</div>
-              {group.items.map((item) => (
-                <a
-                  key={item.mode}
-                  aria-label={item.mode}
-                  href={`?workspace=${encodeURIComponent(item.mode)}`}
-                  aria-current={mode === item.mode ? "page" : undefined}
-                  className={mode === item.mode ? "active" : ""}
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
-                      return;
-                    e.preventDefault();
-                    openWorkspace(item.mode);
-                  }}
-                >
-                  <span className="nav-symbol" aria-hidden="true">
-                    {item.symbol}
-                  </span>
-                  <span className="nav-name">{item.mode}</span>
-                </a>
-              ))}
-            </div>
+        <nav aria-label="Workspaces">
+          {navigation.flatMap(group => group.items).map(item => (
+            <a key={item.mode} href={`?workspace=${encodeURIComponent(item.mode)}`}
+              aria-label={item.mode} aria-current={mode === item.mode ? "page" : undefined}
+              className={mode === item.mode ? "active" : ""}
+              onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openWorkspace(item.mode); }}>
+              {{"Functions":"Functions", "Derivatives":"Derivatives", "Integrals":"Integrals", "Vectors & matrices":"Vectors", "Compare formulas":"Compare", "Research workbench":"Research", "Reality lab":"Physics", "Scan formula":"Scan", "Math explorer":"Learn"}[item.mode] ?? item.mode}
+            </a>
           ))}
         </nav>
-      </aside>
+      </header>
       <main id="workspace-content" tabIndex={-1}>
-        <header className="masthead">
-          <a href="?workspace=Functions" className="wordmark" translate="no">One More Dimension<span aria-hidden="true">↗</span></a>
-          <a href="?workspace=Math%20explorer" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openWorkspace("Math explorer"); }}>Explore mathematics <ArrowUpRight size={15} /></a>
-        </header>
-        <section className="heading">
-          <h1>{mode}</h1>
-        </section>
+        <section className="heading"><h1>{mode}</h1></section>
         {mode === "Math explorer" && (
           <MathExplorer
             onOpen={(target, formula) => {
@@ -310,13 +294,35 @@ function App() {
                         </button>
                         <button
                           aria-label="Reset zoom"
-                          onClick={() => setExtent(8)}
+                          onClick={() => { setExtent(8); setCenter([0, 0]); }}
                         >
                           <RotateCcw size={15} />
                         </button>
                       </div>
                     </div>
                     <svg
+                      ref={canvasRef}
+                      tabIndex={0}
+                      aria-describedby="canvas-keys"
+                      onKeyDown={e => {
+                        const shifts: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+                        if (shifts[e.key]) { e.preventDefault(); const [x, y] = shifts[e.key]; pan(center[0] + x * extent / 5, center[1] + y * extent / 5); }
+                        if (e.key === "Home") { e.preventDefault(); setCenter([0, 0]); }
+                      }}
+                      onPointerDown={e => {
+                        if (e.button !== 0) return;
+                        drag.current = { x: e.clientX, y: e.clientY, center: [...center] };
+                        e.currentTarget.setPointerCapture(e.pointerId);
+                      }}
+                      onPointerMove={e => {
+                        if (!drag.current) return;
+                        const bounds = e.currentTarget.getBoundingClientRect();
+                        pan(drag.current.center[0] - (e.clientX - drag.current.x) * W / bounds.width / scale,
+                          drag.current.center[1] + (e.clientY - drag.current.y) * H / bounds.height / scale);
+                      }}
+                      onPointerUp={() => { drag.current = null; }}
+                      onPointerCancel={() => { drag.current = null; }}
+                      onLostPointerCapture={() => { drag.current = null; }}
                       className="plot"
                       viewBox={`0 0 ${W} ${H}`}
                       role="img"
@@ -349,44 +355,14 @@ function App() {
                         ))}
                       </defs>
                       <g clipPath="url(#clip)">
-                        {ticks.map((t) => (
-                          <g key={t}>
-                            <line
-                              x1={sx(t)}
-                              x2={sx(t)}
-                              y1="0"
-                              y2={H}
-                              className={t === 0 ? "axis" : "grid"}
-                            />
-                            <line
-                              x1="0"
-                              x2={W}
-                              y1={sy(t)}
-                              y2={sy(t)}
-                              className={t === 0 ? "axis" : "grid"}
-                            />
-                            {t !== 0 && (
-                              <>
-                                <text
-                                  x={sx(t)}
-                                  y={sy(0) + 23}
-                                  className="tick"
-                                  textAnchor="middle"
-                                >
-                                  {t}
-                                </text>
-                                <text
-                                  x={sx(0) - 13}
-                                  y={sy(t) + 4}
-                                  className="tick"
-                                  textAnchor="end"
-                                >
-                                  {t}
-                                </text>
-                              </>
-                            )}
-                          </g>
-                        ))}
+                        {ticks.map(t => <g key={`x-${t}`}>
+                          <line x1={sx(t)} x2={sx(t)} y1="0" y2={H} className={t === 0 ? "axis" : "grid"} />
+                          {t !== 0 && <text x={sx(t)} y={Math.max(22, Math.min(H - 60, sy(0) + 23))} className="tick" textAnchor="middle">{t}</text>}
+                        </g>)}
+                        {yTicks.map(t => <g key={`y-${t}`}>
+                          <line x1="0" x2={W} y1={sy(t)} y2={sy(t)} className={t === 0 ? "axis" : "grid"} />
+                          {t !== 0 && <text x={Math.max(28, Math.min(W - 20, sx(0) - 13))} y={sy(t) + 4} className="tick" textAnchor="end">{t}</text>}
+                        </g>)}
                         <text x={W - 20} y={sy(0) - 12} className="tick">
                           x
                         </text>
@@ -395,7 +371,7 @@ function App() {
                         </text>
                         {linear ? (
                           <>
-                            {ticks.map((t) => {
+                            {Array.from({ length: Math.floor(2 * extent / gridStep) + 1 }, (_, i) => -extent + i * gridStep).map((t) => {
                               const a = transform(matrix, [t, -extent]),
                                 b = transform(matrix, [t, extent]),
                                 c = transform(matrix, [-extent, t]),
@@ -497,6 +473,7 @@ function App() {
                         )}
                       </g>
                     </svg>
+                    <span id="canvas-keys" className="sr-only">Drag to pan. When focused, use arrow keys to pan and Home to center the axes.</span>
                     <div className="graph-footer">
                       <span>
                         <i className="legend green" />
@@ -545,7 +522,7 @@ function App() {
                           spellCheck={false}
                         />
                         <button className="plot-button" type="submit" aria-label="Plot function">
-                          Plot <ArrowUpRight size={17} />
+                          <ArrowUpRight size={18} />
                         </button>
                       </div>
                       {error && (
@@ -799,9 +776,7 @@ function App() {
               </details>
               {!linear && (
                 <section className="presets">
-                  <div className="preset-heading">
-                    <h2>Examples</h2>
-                  </div>
+                  <div className="preset-heading"><h2>Start from a shape</h2></div>
                   <div className="preset-grid">
                     {presets.map((p) => (
                       <button

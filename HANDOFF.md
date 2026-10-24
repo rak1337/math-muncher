@@ -6,7 +6,7 @@ Updated: 2026-10-24. This file is the model-independent checkpoint. Read it befo
 
 - Branch: `main`; remote: `git@github.com:rak1337/one-more-dimension.git`.
 - Local checkout: `/Users/5thdimension/Documents/ChatGPT/one-more-dimension`. The chat was detached from Sentry and still needs a dedicated Codex project assigned to this folder; project creation and source-folder access require a user sidebar action. Do not use the Sentry vault as the source workspace.
-- Latest milestone: observatory interface redesign. Prior milestones: One More Dimension rename, independent checkout, imported Azmuth design skills, and bounded Rust/WASM domain colouring. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
+- Latest milestone: full-canvas plotting interface revision. Prior milestones: One More Dimension rename, independent checkout, imported Azmuth design skills, and bounded Rust/WASM domain colouring. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
 - Previous pushed checkpoint: `6e6f042`, probability lab.
 - No partially implemented feature is intentionally left in progress at this checkpoint.
 - Local app was restarted on October 23: frontend 5177, Python service 5178. Processes can stop between sessions; check before starting duplicates.
@@ -24,9 +24,13 @@ Updated: 2026-10-24. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 24 canvas revision implemented after the user rejected the observatory design. The plot now fills its workspace, with a floating equation editor, named top navigation and a compact parameter inspector. Removed the icon dock and oversized titles. Added responsive equal-scale axes, pointer/keyboard panning and center reset. Design acceptance remains the user's judgment.
+
+Validation for this revision: 61 TypeScript tests, 25 backend tests and production build passed. Browser verified equation submission, keyboard pan/reset, integral of x² on [-2,2] ≈ 5.333, and all nine workspace links at 390 CSS pixels without document overflow. Visually reviewed desktop and narrow layouts. No presentation-only tests added. Existing bundle-size warning remains; remote CI and detailed flows in other workspaces were not repeated. Local services restarted on ports 5177/5178.
+
 October 24 checkpoint: unit-circle implementation is complete in `src/UnitCircle.tsx`, `src/unit-circle.ts` and `src/unit-circle.css`, linked from Trigonometry in Math explorer. 61 TypeScript tests, 25 backend tests and production build passed. Browser validation is pending: the local server was stopped, restarted successfully, but acquiring the existing browser error page was blocked by browser security policy. User was asked to reopen http://127.0.0.1:5177/. Next action: verify 90°/270° undefined tangent, 45° exact values, playback/pause/full-turn stop, leaving the workspace, and mobile layout; save a screenshot. Do not report this feature as visually verified yet.
 
-Status: observatory redesign complete locally. New dimensional SVG identity, compact expandable tool dock, italic workspace titles, connected coordinate-plane/editor surface, open parameter controls, collapsible formula explanations and sampled preset previews. The shared theme was replaced rather than stacking another override file. Numerical engines and saved-data identifiers are unchanged.
+Previous revision (superseded visually): observatory redesign completed locally. New dimensional SVG identity, compact expandable tool dock, italic workspace titles, connected coordinate-plane/editor surface, open parameter controls, collapsible formula explanations and sampled preset previews. The shared theme was replaced rather than stacking another override file. Numerical engines and saved-data identifiers are unchanged.
 
 Validation: 60 TypeScript tests, 25 Python tests and production build passed. All nine workspaces were checked at actual 390 and 1440 CSS-pixel widths without document overflow. Browser verified equation submission, parameter adjustment, derivative output, integral of x² on [-2,2] ≈ 5.333, 90° matrix rotation, symbolic ζ(2) = π²/6, animation playback/pause, sample OCR through explicit review into Functions, and keyboard dock expansion/Escape. No browser console errors were recorded. No presentation-only tests were added. Existing bundle-size warning remains. Physical camera and encrypted download round-trips were not repeated. Remote CI for this milestone has not been checked.
 
