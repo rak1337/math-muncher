@@ -1,6 +1,6 @@
 # One More Dimension continuation tracker
 
-Updated: 2026-10-24. This file is the model-independent checkpoint. Read it before implementing; verify live Git and process state rather than assuming this snapshot is current. It does not automatically switch models or bypass account limits.
+Updated: 2026-10-25. This file is the model-independent checkpoint. Read it before implementing; verify live Git and process state rather than assuming this snapshot is current. It does not automatically switch models or bypass account limits.
 
 ## Current checkpoint
 
@@ -23,6 +23,11 @@ Updated: 2026-10-24. This file is the model-independent checkpoint. Read it befo
 6. Before stopping for a limit or interruption, record partial files, commands still running, failures and the very next action. Never store passwords or private experiment contents here.
 
 ## Active work
+
+October 25 — dimensional studio iteration: replaced the fixed Euler demonstration with an editable parametric-curve workspace. Supports 1–5D buttons and 6–12D selection, coordinate expressions in t, circle/helix/trefoil/4D presets, traversal, rotation in x1–xj planes, camera yaw and an explicit orthographic projection label. Removed the large plot-your-own button; a quiet Cartesian link preserves existing calculus access. This is bounded n-dimensional curve exploration, not arbitrary-dimensional surfaces, slicing or a complete general geometry engine. User rating pending (previous Fold rating 3/10); keep horizontal navigation and continue iterating until the user rates above 7.
+
+Validation: 63 TypeScript tests, 25 Python tests and production build pass. Two new high-signal tests protect norm/reversibility/hidden-coordinate rotation and formula/domain boundaries. Browser exercised trefoil, 4D automatic rotation, 12D editing, undefined coordinate readouts, and narrow layout at 300 CSS pixels without document overflow. Desktop screenshot reviewed. Animation remains opt-in and stops when hidden/unmounted. Existing bundle-size warning persists; remote CI not checked. Sources: src/Fold.tsx, src/dimensions.ts, src/fold.css. Next: obtain the user's visual rating; do not infer aesthetic acceptance from checks.
+
 
 October 24 — The Fold, iteration 1: user rated the previous interface 1.5/10 and asked for iterations until they rate it above 7/10. Keep horizontal navigation. Added an interactive complex-exponential entry scene to Functions: angle playback/scrubbing, circle-to-helix unfolding, linked real/imaginary projections, numerical coordinates and expandable mathematical explanation. Existing plotting remains one click away; scanner and learning handoffs bypass the scene. This is a focused design prototype, not a completed redesign of every workspace. Await the user's rating before selecting the next aesthetic iteration; never infer acceptance from tests.
 

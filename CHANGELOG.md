@@ -2,6 +2,11 @@
 
 Dates below record repository milestones, not an inferred start date for development.
 
+## 2026-10-25
+
+- Turned The Fold into an editable 1–12 dimensional parametric-curve studio, with circle/helix/trefoil/4D presets, coordinate-plane rotations, traversal and camera controls. Higher dimensions use explicitly labelled projections. Replaced the oversized handoff button with an integrated coordinate editor.
+- Added focused rotation-invariant and formula-domain tests; preserved undefined coordinates and bounded sampling.
+
 ## 2026-10-24
 
 - Added The Fold design prototype to Functions: interactive complex-exponential geometry, circle-to-helix unfolding, linked projections and opt-in playback. Preserved horizontal navigation and direct access to existing plotting/import workflows. User aesthetic rating pending.
