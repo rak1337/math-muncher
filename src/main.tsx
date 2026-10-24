@@ -219,11 +219,10 @@ function App() {
         Skip to workspace
       </a>
       <header className="appbar">
-        <a className="brand" href="?workspace=Functions" aria-label="One More Dimension home" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openWorkspace("Functions"); }}>
-          <img src="/one-more-dimension-mark.svg" alt="" width="30" height="30" />
-          <span translate="no">One More<br />Dimension</span>
-        </a>
         <nav aria-label="Workspaces">
+        <a className="brand" href="?workspace=Functions" aria-label="One More Dimension home" title="One More Dimension" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openWorkspace("Functions"); }}>
+          <img src="/one-more-dimension-mark.svg" alt="" width="30" height="30" />
+        </a>
           {navigation.flatMap(group => group.items).map(item => (
             <a key={item.mode} href={`?workspace=${encodeURIComponent(item.mode)}`}
               aria-label={item.mode} aria-current={mode === item.mode ? "page" : undefined}

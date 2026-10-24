@@ -24,6 +24,8 @@ Updated: 2026-10-25. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 25 menu refinement: user rated the dimensional studio 6/10 and specifically approved the dimension feature. Moved the logo into the horizontal navigation, removed the separate wordmark row, and reduced the header to 60px. Keep this direction; above-7 acceptance remains pending. Build and existing test suites pass; desktop reviewed visually.
+
 October 25 — dimensional studio iteration: replaced the fixed Euler demonstration with an editable parametric-curve workspace. Supports 1–5D buttons and 6–12D selection, coordinate expressions in t, circle/helix/trefoil/4D presets, traversal, rotation in x1–xj planes, camera yaw and an explicit orthographic projection label. Removed the large plot-your-own button; a quiet Cartesian link preserves existing calculus access. This is bounded n-dimensional curve exploration, not arbitrary-dimensional surfaces, slicing or a complete general geometry engine. User rating pending (previous Fold rating 3/10); keep horizontal navigation and continue iterating until the user rates above 7.
 
 Validation: 63 TypeScript tests, 25 Python tests and production build pass. Two new high-signal tests protect norm/reversibility/hidden-coordinate rotation and formula/domain boundaries. Browser exercised trefoil, 4D automatic rotation, 12D editing, undefined coordinate readouts, and narrow layout at 300 CSS pixels without document overflow. Desktop screenshot reviewed. Animation remains opt-in and stops when hidden/unmounted. Existing bundle-size warning persists; remote CI not checked. Sources: src/Fold.tsx, src/dimensions.ts, src/fold.css. Next: obtain the user's visual rating; do not infer aesthetic acceptance from checks.

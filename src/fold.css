@@ -1,4 +1,4 @@
-.fold { position:relative; display:grid; grid-template-columns: 320px minmax(0,1fr); grid-template-rows:1fr auto; min-height:calc(100svh - 76px); padding:60px 6vw 24px; background:#0c1019; overflow:hidden; isolation:isolate; }
+.fold { position:relative; display:grid; grid-template-columns: 320px minmax(0,1fr); grid-template-rows:1fr auto; min-height:calc(100svh - 60px); padding:60px 6vw 24px; background:#0c1019; overflow:hidden; isolation:isolate; }
 .fold::before { content:""; position:absolute; z-index:-1; inset:0; background:radial-gradient(ellipse at 72% 45%,#1a2e514d,transparent 56%); pointer-events:none; }
 .fold-copy { padding-top:34px; z-index:1; }
 .fold-title { color:#a9b8ce; font-size:14px; }

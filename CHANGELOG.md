@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-25
 
+- Integrated the logo into a single compact horizontal menu, reclaiming the separate brand row for the visualization.
+
 - Turned The Fold into an editable 1–12 dimensional parametric-curve studio, with circle/helix/trefoil/4D presets, coordinate-plane rotations, traversal and camera controls. Higher dimensions use explicitly labelled projections. Replaced the oversized handoff button with an integrated coordinate editor.
 - Added focused rotation-invariant and formula-domain tests; preserved undefined coordinates and bounded sampling.
 
