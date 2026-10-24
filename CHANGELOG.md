@@ -2,6 +2,10 @@
 
 Dates below record repository milestones, not an inferred start date for development.
 
+## 2026-10-24
+
+- Added a unit-circle lab to Math explorer with linked sine/cosine traces, degree/radian readouts, exact common angles, tangent singularities, keyboard controls and paused-by-default playback. Added one regression test for tangent-pole neighborhoods and exact full-turn closure.
+
 ## 2026-10-23
 
 - Replaced the boxed workbench theme with the observatory interface: dimensional wireframe identity, compact expandable tool dock, expressive mathematical titles, connected plot/editor, collapsible explanations and sampled formula previews. Restyled the shared research, comparison, scanning and learning tools; retained mathematical behavior and saved-data compatibility. Verified all nine workspaces at mobile and desktop widths and exercised key browser flows.

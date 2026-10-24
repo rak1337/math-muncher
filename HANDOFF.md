@@ -1,6 +1,6 @@
 # One More Dimension continuation tracker
 
-Updated: 2026-10-23. This file is the model-independent checkpoint. Read it before implementing; verify live Git and process state rather than assuming this snapshot is current. It does not automatically switch models or bypass account limits.
+Updated: 2026-10-24. This file is the model-independent checkpoint. Read it before implementing; verify live Git and process state rather than assuming this snapshot is current. It does not automatically switch models or bypass account limits.
 
 ## Current checkpoint
 
@@ -24,13 +24,15 @@ Updated: 2026-10-23. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 24 checkpoint: unit-circle implementation is complete in `src/UnitCircle.tsx`, `src/unit-circle.ts` and `src/unit-circle.css`, linked from Trigonometry in Math explorer. 61 TypeScript tests, 25 backend tests and production build passed. Browser validation is pending: the local server was stopped, restarted successfully, but acquiring the existing browser error page was blocked by browser security policy. User was asked to reopen http://127.0.0.1:5177/. Next action: verify 90°/270° undefined tangent, 45° exact values, playback/pause/full-turn stop, leaving the workspace, and mobile layout; save a screenshot. Do not report this feature as visually verified yet.
+
 Status: observatory redesign complete locally. New dimensional SVG identity, compact expandable tool dock, italic workspace titles, connected coordinate-plane/editor surface, open parameter controls, collapsible formula explanations and sampled preset previews. The shared theme was replaced rather than stacking another override file. Numerical engines and saved-data identifiers are unchanged.
 
 Validation: 60 TypeScript tests, 25 Python tests and production build passed. All nine workspaces were checked at actual 390 and 1440 CSS-pixel widths without document overflow. Browser verified equation submission, parameter adjustment, derivative output, integral of x² on [-2,2] ≈ 5.333, 90° matrix rotation, symbolic ζ(2) = π²/6, animation playback/pause, sample OCR through explicit review into Functions, and keyboard dock expansion/Escape. No browser console errors were recorded. No presentation-only tests were added. Existing bundle-size warning remains. Physical camera and encrypted download round-trips were not repeated. Remote CI for this milestone has not been checked.
 
 Design decisions: `docs/interface-design.md`; shared theme: `src/workbench-theme.css`; composition: `src/main.tsx`. Development app remains on port 5177 and local symbolic service on 5178. Check process health before restarting.
 
-Next bounded task: interactive unit-circle/trigonometry foundations, using this visual system. For heavier Rust work, specify and benchmark a restricted expression IR before porting semantics; the current kernel only computes pixel colours. Do not claim desktop packaging, a general Rust CAS, GPU acceleration or proof certification. The dedicated Codex project/folder assignment remains a user sidebar action unless the live app project state says otherwise.
+Next bounded task: finish unit-circle browser verification above, then extend durable experiment records to the integer workspaces. For heavier Rust work, specify and benchmark a restricted expression IR before porting semantics; the current kernel only computes pixel colours. Do not claim desktop packaging, a general Rust CAS, GPU acceleration or proof certification. The dedicated Codex project/folder assignment remains a user sidebar action unless the live app project state says otherwise.
 
 Known limitations: animation and contour histories each retain 20 snapshots in plaintext browser storage without live multi-tab synchronization. Cooperating tabs running this version serialize snapshot writes; older already-open versions must be reloaded to participate. Symbolic history still lacks cross-tab locking. Corrupt history disables saving. Contour files contain settings only; applying redraws the plot but does not run the integral. Full browser download round-trip still needs verification; encrypted file upload and review/application were verified.
 

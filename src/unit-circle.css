@@ -1,0 +1,26 @@
+.unit-circle-lab { margin-top: 36px; scroll-margin-top: 24px; border: 1px solid var(--border); border-radius: 22px; background: #141a24; padding: 24px; }
+.unit-circle-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.unit-circle-heading h2 { margin: 0; font: italic 34px Georgia, serif; }
+.unit-circle-playback { display: flex; gap: 8px; }
+.unit-circle-playback button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; justify-content: center; border: 1px solid #526785; border-radius: 30px; padding: 8px 14px; }
+.unit-circle-playback button:hover { background: #293b59; }
+.unit-circle-views { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 20px; align-items: center; }
+.unit-circle-views svg { width: 100%; display: block; }
+.unit-circle-views text { fill: #b2c2da; font: 13px 'DM Sans', sans-serif; }
+.unit-circle-trace { min-width: 0; }
+.unit-circle-values { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 12px 0; }
+.unit-circle-values dt { font-size: 12px; color: #b2c2da; }
+.unit-circle-values dd { margin: 8px 0 0; font: 22px Georgia, serif; overflow-wrap: anywhere; }
+.unit-circle-values > div:first-child { color: #9dbbff; }
+.unit-circle-values > div:nth-child(2) { color: #edb867; }
+.unit-circle-angle { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 16px; font-size: 13px; }
+.unit-circle-angle output { font-variant-numeric: tabular-nums; }
+.unit-circle-angle input { width: 100%; }
+.unit-circle-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
+.unit-circle-presets button { min-height: 40px; padding: 7px 14px; border: 1px solid #4c5d77; border-radius: 24px; }
+.unit-circle-presets button[aria-pressed=true] { color: #101a30; background: #9dbbff; }
+.unit-circle-presets button:hover { border-color: #c3d5ff; }
+.unit-circle-lab details { border-top: 1px solid var(--border); padding-top: 16px; }
+.unit-circle-lab details p { font-size: 13px; color: #b2c2da; line-height: 1.8; }
+@media(max-width:900px) { .unit-circle-views { grid-template-columns: 1fr; gap: 0; } .unit-circle-views > svg { max-width: 360px; justify-self: center; } }
+@media(max-width:480px) { .unit-circle-lab { padding: 16px; } .unit-circle-heading h2 { font-size: 28px; } .unit-circle-values dd { font-size: 18px; } }
