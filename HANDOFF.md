@@ -24,6 +24,11 @@ Updated: 2026-10-24. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 24 — The Fold, iteration 1: user rated the previous interface 1.5/10 and asked for iterations until they rate it above 7/10. Keep horizontal navigation. Added an interactive complex-exponential entry scene to Functions: angle playback/scrubbing, circle-to-helix unfolding, linked real/imaginary projections, numerical coordinates and expandable mathematical explanation. Existing plotting remains one click away; scanner and learning handoffs bypass the scene. This is a focused design prototype, not a completed redesign of every workspace. Await the user's rating before selecting the next aesthetic iteration; never infer acceptance from tests.
+
+Validation: 61 TypeScript and 25 Python tests passed; production build passed with the existing chunk-size warning. Browser verified zero angle gives (1,0), circle endpoint, playback/pause/reset, entry/return to the plotting workspace and no document overflow at 390 CSS pixels. Animation is opt-in and stops on hidden document/unmount. Remote CI not checked. Sources: src/Fold.tsx and src/fold.css.
+
+
 October 24 canvas revision implemented after the user rejected the observatory design. The plot now fills its workspace, with a floating equation editor, named top navigation and a compact parameter inspector. Removed the icon dock and oversized titles. Added responsive equal-scale axes, pointer/keyboard panning and center reset. Design acceptance remains the user's judgment.
 
 Validation for this revision: 61 TypeScript tests, 25 backend tests and production build passed. Browser verified equation submission, keyboard pan/reset, integral of x² on [-2,2] ≈ 5.333, and all nine workspace links at 390 CSS pixels without document overflow. Visually reviewed desktop and narrow layouts. No presentation-only tests added. Existing bundle-size warning remains; remote CI and detailed flows in other workspaces were not repeated. Local services restarted on ports 5177/5178.

@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-24
 
+- Added The Fold design prototype to Functions: interactive complex-exponential geometry, circle-to-helix unfolding, linked projections and opt-in playback. Preserved horizontal navigation and direct access to existing plotting/import workflows. User aesthetic rating pending.
+
 - Rebuilt the plotting workspace around a full-size coordinate canvas, inset equation editor, named navigation and edge inspector. Removed the icon dock and oversized titles. Added pointer/keyboard panning, center reset and responsive equal-scale axes; preserved the other workspaces and saved-data formats.
 
 - Added a unit-circle lab to Math explorer with linked sine/cosine traces, degree/radian readouts, exact common angles, tangent singularities, keyboard controls and paused-by-default playback. Added one regression test for tangent-pole neighborhoods and exact full-turn closure.

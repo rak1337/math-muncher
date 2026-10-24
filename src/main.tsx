@@ -17,6 +17,7 @@ import { Scanner } from "./Scanner";
 import { MathExplorer } from "./MathExplorer";
 import { ResearchWorkbench } from "./ResearchWorkbench";
 import "./workbench-theme.css";
+import { Fold } from "./Fold";
 type Mode =
   | "Math explorer"
   | "Functions"
@@ -96,6 +97,7 @@ const presets = [
 ];
 const colors = ["#edb867", "#b89afa", "#63cccf"];
 function App() {
+  const [showFold, setShowFold] = useState(true);
   const canvasRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ x: number; y: number; center: [number, number] } | null>(null);
   const [center, setCenter] = useState<[number, number]>([0, 0]);
@@ -234,9 +236,12 @@ function App() {
       </header>
       <main id="workspace-content" tabIndex={-1}>
         <section className="heading"><h1>{mode}</h1></section>
+        {mode === "Functions" && showFold && <Fold onPlot={() => setShowFold(false)} />}
+        {mode === "Functions" && !showFold && <button className="fold-return" onClick={() => setShowFold(true)}>eⁱθ · Open the Fold</button>}
         {mode === "Math explorer" && (
           <MathExplorer
             onOpen={(target, formula) => {
+              setShowFold(false);
               if (formula) {
                 setInput(formula);
                 setExpression(formula);
@@ -253,6 +258,7 @@ function App() {
           <Scanner
             active={mode === "Scan formula"}
             onPlot={(value) => {
+              setShowFold(false);
               setInput(value);
               setExpression(value);
               setError("");
@@ -272,7 +278,7 @@ function App() {
           mode !== "Scan formula" &&
           mode !== "Research workbench" && (
             <>
-              <div className="workspace">
+              <div className="workspace" hidden={mode === "Functions" && showFold}>
                 <div className={`main-column${linear ? " vector-plane" : ""}`}>
                   <section className="graph-card">
                     <div className="panel-title">

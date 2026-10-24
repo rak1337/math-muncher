@@ -11,3 +11,10 @@ The user rejected the previous observatory treatment. This revision puts the coo
 The distinctive element should be the mathematics under direct manipulation. Avoid restoring large decorative headings, an icon-only rail or explanatory taglines around it. Aesthetic acceptance is not inferred from passing checks.
 
 The shared theme remains in src/workbench-theme.css; component styles retain mathematical layout. Keep mathematical warnings, assumptions and import/security guidance: these communicate actual limitations.
+
+
+## The Fold — iteration 1
+
+The canvas revision received 1.5/10; horizontal navigation was the retained element. The next composition uses an oversized typeset complex exponential opposite a luminous orthographic construction. Colour connects the real and imaginary components to their projected traces. An unfolding slider interpolates the θ coordinate from a circle to a helix; playback is opt-in. The palette is midnight #0c1019, white #f5f5f0, cyan #8be8ff, violet #acaaff and blue #729eff.
+
+This is the first reviewable construction, not a universal visualization engine or a redesign of every tool. The ordinary equation editor is immediately available. User approval requires their own rating above 7/10.
