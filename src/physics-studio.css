@@ -1,0 +1,25 @@
+.physics-studio{background:#0e1420;margin:0 -36px -48px;padding:24px 36px 40px;color:#dae7fa;}
+.ps-tabs{display:flex;gap:8px;border-bottom:1px solid #29374c;padding-bottom:20px;flex-wrap:wrap;}
+.ps-tabs button{background:transparent;border:1px solid transparent;color:#9aafcc;border-radius:6px;padding:10px 18px;}
+.ps-tabs button[aria-pressed=true]{background:#d2e0fc;color:#172641;}
+.ps-tabs button:hover{border-color:#789ac8;}
+.ps-workspace{display:grid;grid-template-columns:290px minmax(0,1fr);gap:40px;padding:36px 0;}
+.ps-editor h2{font:48px Georgia,serif;letter-spacing:-2px;margin:0 0 22px;}
+.ps-equation{font:italic 20px/1.6 Georgia,serif;color:#afc8f2;margin-bottom:32px;}
+.ps-control{display:block;margin:22px 0;color:#9cb1ce;font-size:12px;}
+.ps-control>span{display:flex;justify-content:space-between;gap:10px;}
+.ps-control output{font-variant-numeric:tabular-nums;color:#edf3ff;}
+.ps-control input{width:100%;margin-top:10px;accent-color:#b1ccff;}
+.ps-readings{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:30px 0;}
+.ps-readings div{display:grid;gap:7px;}.ps-readings span{font-size:11px;color:#8ea3bf;}.ps-readings output{font:22px Georgia,serif;font-variant-numeric:tabular-nums;}
+.ps-editor details{font-size:12px;color:#9eb1cd;line-height:1.7;}.ps-editor summary{cursor:pointer;border-bottom:1px solid #33425a;padding:12px 0;}
+.ps-stage{min-width:0;align-self:center;}.ps-stage>svg{width:100%;display:block;max-height:590px;}
+.ps-grid{fill:none;stroke:#455b7d;stroke-width:.7;opacity:.4;}
+.ps-playback{display:flex;align-items:center;gap:20px;max-width:480px;margin:0 auto;background:#192539;border:1px solid #34445e;border-radius:40px;padding:12px 20px;}
+.ps-playback button{display:grid;place-items:center;width:34px;height:34px;background:transparent;border:0;color:#d1e4ff;flex-shrink:0;}.ps-playback input{width:100%;min-width:0;accent-color:#b2d4ff;}
+.ps-analysis{display:grid;grid-template-columns:1fr 1.8fr;gap:36px;border-top:1px solid #2c3b52;padding-top:24px;}
+.ps-analysis h3{font-size:14px;font-weight:400;}.ps-analysis h3 span{font-size:12px;color:#869cba;margin-left:12px;}.ps-analysis svg{width:100%;height:190px;display:block;}
+.ps-warning{font-size:12px;color:#e5bf91;text-align:center;}
+@media(max-width:900px){.ps-workspace{grid-template-columns:240px minmax(0,1fr);gap:20px;}.ps-editor h2{font-size:38px;}.ps-equation{font-size:17px;}}
+@media(max-width:700px){.physics-studio{margin:0 -18px -48px;padding:18px;}.ps-workspace{grid-template-columns:1fr;padding-top:24px;}.ps-editor h2{font-size:36px;}.ps-readings{grid-template-columns:repeat(4,1fr);gap:10px;}.ps-readings output{font-size:17px;}.ps-analysis{grid-template-columns:1fr;}.ps-tabs{gap:2px;}.ps-tabs button{padding:9px 11px;font-size:12px;}}
+.physics-workbench .heading {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);}

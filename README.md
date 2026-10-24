@@ -24,6 +24,8 @@ Open [localhost:5177](http://127.0.0.1:5177/). The launcher starts both Vite on 
 
 For browser-only features, use `npm run prepare:ocr` followed by `npm run dev:frontend`. Symbolic calculations require the Python service.
 
+Equation-family support and expansion priorities: [coverage tracker](docs/equation-coverage.md).
+
 ## What you can explore
 
 | Workspace | Capabilities |

@@ -12,12 +12,13 @@ import {
 } from "lucide-react";
 import { compileFormula, integrate, transform, fmt } from "./math";
 import "./style.css";
-import { Compare, PhysicsLab, Explanation } from "./Explore";
+import { Compare, Explanation } from "./Explore";
 import { Scanner } from "./Scanner";
 import { MathExplorer } from "./MathExplorer";
 import { ResearchWorkbench } from "./ResearchWorkbench";
 import "./workbench-theme.css";
 import { Fold } from "./Fold";
+import { PhysicsStudio as PhysicsLab } from "./PhysicsStudio";
 type Mode =
   | "Math explorer"
   | "Functions"
@@ -214,7 +215,7 @@ function App() {
     window.scrollTo({ top: 0 });
   };
   return (
-    <div className={`app${plotMode ? " canvas-workbench" : " document-workbench"}`}>
+    <div className={`app${plotMode ? " canvas-workbench" : " document-workbench"}${mode === "Reality lab" ? " physics-workbench" : ""}`}>
       <a className="skip-link" href="#workspace-content">
         Skip to workspace
       </a>

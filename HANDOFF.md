@@ -24,6 +24,11 @@ Updated: 2026-10-25. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 25 physics overhaul milestone: overall design is still rated 6/10; user now requires at least 9/10, superseding the previous above-7 target. Added PhysicsStudio with damped/driven spring, nonlinear pendulum and normalized central orbit; bounded fixed-step RK4, shared playback, phase portrait and energy diagnostic. Existing analytic and black-hole lessons remain under Analytic lessons; no relativistic renderer was added. Equation-family coverage and ordered expansion plan: docs/equation-coverage.md.
+
+Validation: 66 TypeScript tests (three additional physics invariant tests), 25 Python tests and production build. Browser verified numerical orbit playback/pause, parameter restart, close-approach stopping, pendulum scrubbing to 20 seconds, and 390 CSS-pixel layout without document overflow. Numerical checks compare spring against analytic motion, damping against energy decrease, circular orbit radius/energy, and large-angle pendulum energy conservation. Fixed-step energy drift is not a guaranteed error bound. User visual acceptance remains pending; remote CI not checked.
+
+
 October 25 menu refinement: user rated the dimensional studio 6/10 and specifically approved the dimension feature. Moved the logo into the horizontal navigation, removed the separate wordmark row, and reduced the header to 60px. Keep this direction; above-7 acceptance remains pending. Build and existing test suites pass; desktop reviewed visually.
 
 October 25 — dimensional studio iteration: replaced the fixed Euler demonstration with an editable parametric-curve workspace. Supports 1–5D buttons and 6–12D selection, coordinate expressions in t, circle/helix/trefoil/4D presets, traversal, rotation in x1–xj planes, camera yaw and an explicit orthographic projection label. Removed the large plot-your-own button; a quiet Cartesian link preserves existing calculus access. This is bounded n-dimensional curve exploration, not arbitrary-dimensional surfaces, slicing or a complete general geometry engine. User rating pending (previous Fold rating 3/10); keep horizontal navigation and continue iterating until the user rates above 7.

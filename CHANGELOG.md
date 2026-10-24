@@ -4,6 +4,10 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-25
 
+- Added a numerical physics studio with driven/damped oscillator, nonlinear pendulum and normalized central orbit, linked phase/energy views, playback and model limits. Preserved earlier analytic lessons.
+- Added equation-family coverage and expansion tracker; recorded the user's minimum 9/10 design acceptance target.
+
+
 - Integrated the logo into a single compact horizontal menu, reclaiming the separate brand row for the visualization.
 
 - Turned The Fold into an editable 1–12 dimensional parametric-curve studio, with circle/helix/trefoil/4D presets, coordinate-plane rotations, traversal and camera controls. Higher dimensions use explicitly labelled projections. Replaced the oversized handoff button with an integrated coordinate editor.
