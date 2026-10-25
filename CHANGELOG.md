@@ -2,6 +2,11 @@
 
 Dates below record repository milestones, not an inferred start date for development.
 
+## 2026-10-26
+
+- Refined the reference-led landing with native readable text, responsive cards, real equation controls, inline validation, focus states and an accessible About dialog. Preserved the chosen cosmic artwork and existing mathematical workspace.
+- Consolidated project skills into six pinned copies under `.agents/skills/`, with scope, upstream provenance and licenses; removed the duplicate tools/skills copies.
+
 ## 2026-10-25
 
 - Replaced design-study selection with the user-selected galaxy landing-page composition: split hero, animated wave illustration, six dimension cards and working entry into the mathematical workspace. Added a generated background asset, responsive layout and pause/reduced-motion handling.

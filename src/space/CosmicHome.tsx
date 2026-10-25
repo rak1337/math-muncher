@@ -1,40 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { SpaceWorkspace } from "./SpaceWorkspace";
 import { detectDimension, scalar } from "./engine";
-import "./cosmic-home.css";
+import { ReferenceHome } from "./ReferenceHome";
 
-const dimensions=[1,2,3,4,5,8];
-const descriptions=[['Number line','Function mappings','Prime gaps'],['Function plots','Rose curves','Lissajous figures'],['Surfaces z = f(x,y)','Torus & saddle','Orbit controls'],['Tesseract projections','Clifford torus','Sphere slices'],['Penteract','Simplex projections','Two hidden axes'],['n-cube & simplex','Unit-ball samples','Parallel coordinates']];
-function Preview({n}:{n:number}){
- const paths:string[]=[];
- if(n===8)return <svg viewBox="0 0 180 150" aria-hidden="true">{Array.from({length:100},(_,i)=>{const y=1-2*(i+.5)/100,r=Math.sqrt(1-y*y),t=i*2.39996;return <circle key={i} cx={90+55*r*Math.cos(t)} cy={75+55*y} r={1.2} fill={i<35?"#47dbff":i<70?"#a48af6":"#eebda1"}/>;})}</svg>;
- if(n===4){for(const r of [35,58]){paths.push(`M${90-r} ${75-r*.6}l${r} ${-r*.35} ${r} ${r*.35}v${r}l-${r} ${r*.35}-${r}-${r*.35}Z M90 ${75-r*.95}v${r}m-${r} ${-r*.65} ${r} ${r*.65} ${r} ${-r*.65} M90 ${75+r*.35}v${-r*.3}`);}}
- else for(let k=0;k<(n===3?24:n===5?5:1);k++){let p='';for(let i=0;i<=160;i++){const t=i/160*Math.PI*2;let x=0,y=0;if(n===1){x=(t/Math.PI-1)*72;y=-Math.sin(t)*30;}else if(n===5){const a=k*Math.PI/5;x=55*Math.cos(t)*Math.cos(a)-19*Math.sin(t)*Math.sin(a);y=55*Math.cos(t)*Math.sin(a)+19*Math.sin(t)*Math.cos(a);}else if(n===2){const r=58*Math.cos(5*t);x=r*Math.cos(t);y=r*Math.sin(t);}else{const r=40+19*Math.cos(k/24*Math.PI*2);x=r*Math.cos(t);y=r*Math.sin(t)*.55+19*Math.sin(k/24*Math.PI*2);}p+=`${i?'L':'M'}${90+x},${75+y} `;}paths.push(p);}
- return <svg viewBox="0 0 180 150" aria-hidden="true"><defs><linearGradient id={`spectrum-${n}`}><stop stopColor="#2ae5ff"/><stop offset=".53" stopColor="#9c84f8"/><stop offset="1" stopColor="#ffd094"/></linearGradient></defs>{paths.map((d,i)=><path key={i} d={d} fill="none" stroke={`url(#spectrum-${n})`} strokeWidth={n===1||n===2?1.6:.7}/>)}</svg>;
-}
-function Wave({paused}:{paused:boolean}){
- const ref=useRef<HTMLCanvasElement>(null);
- useEffect(()=>{const el=ref.current;if(!el)return;const ctx=el.getContext('2d');if(!ctx)return;let frame=0,phase=0,last=0;let width=600,height=360;
- const resize=new ResizeObserver(([e])=>{width=e.contentRect.width;height=e.contentRect.height;const d=Math.min(devicePixelRatio,2);el.width=width*d;el.height=height*d;ctx.setTransform(d,0,0,d,0,0);});resize.observe(el);
- const draw=(now:number)=>{frame=requestAnimationFrame(draw);if(document.hidden)return;if(!paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches)phase+=last?Math.min(now-last,50)*.00012:0;last=now;ctx.clearRect(0,0,width,height);const y0=height*.49,amp=height*.18;
- const gradient=ctx.createLinearGradient(0,0,width,0);gradient.addColorStop(0,'#2fcaff');gradient.addColorStop(.48,'#ad89ff');gradient.addColorStop(1,'#ffd196');
- ctx.strokeStyle='#507caa60';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(15,y0);ctx.lineTo(width-10,y0);ctx.stroke();for(let i=0;i<15;i++){const x=20+i*(width-40)/14;ctx.beginPath();ctx.moveTo(x,y0-3);ctx.lineTo(x,y0+3);ctx.stroke();}
- for(let band=0;band<23;band++){ctx.beginPath();for(let i=0;i<=180;i++){const t=i/180,x=20+t*(width-40),y=y0-Math.sin(t*Math.PI*2.4+phase)*amp+(band-11)*2*Math.sin(t*Math.PI);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.strokeStyle=gradient;ctx.globalAlpha=band===11?.95:.1;ctx.lineWidth=band===11?1.8:.5;ctx.shadowColor='#488cff';ctx.shadowBlur=band===11?12:0;ctx.stroke();}ctx.globalAlpha=1;ctx.shadowBlur=0;
- for(let i=0;i<480;i++){const t=(i*.61803398875)%1,x=20+t*(width-40),jitter=Math.sin(i*39.3)*Math.sin(t*Math.PI)*28,y=y0-Math.sin(t*Math.PI*2.4+phase)*amp+jitter;ctx.fillStyle=i%4?'#93b9ff80':'#e8ebff';ctx.fillRect(x,y,i%9?1:2,i%9?1:2);}
- ctx.strokeStyle='#8b7ce533';for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(width*.52,height*.78,width*(.32+i*.025),height*(.04+i*.012),-.03,0,Math.PI*2);ctx.stroke();}
- };frame=requestAnimationFrame(draw);return()=>{cancelAnimationFrame(frame);resize.disconnect();};},[paused]);
- return <canvas ref={ref} aria-label="Animated sine-wave illustration"/>;
-}
 export function CosmicHome({onWorkbench}:{onWorkbench:()=>void}){
- const [selection,setSelection]=useState(1),[input,setInput]=useState(''),[error,setError]=useState(''),[paused,setPaused]=useState(false),[workspace,setWorkspace]=useState<{n:number;expression:string}|null>(null);
+ const selection=1;
+ const [workspace,setWorkspace]=useState<{n:number;expression:string}|null>(null);
  const open=(n:number,expression='')=>{setWorkspace({n,expression});window.scrollTo({top:0});};
  if(workspace)return <><button className="cosmic-back" onClick={()=>setWorkspace(null)}>← Explore dimensions</button><SpaceWorkspace key={`${workspace.n}:${workspace.expression}`} initialDimension={workspace.n} initialExpression={workspace.expression} onWorkbench={onWorkbench}/></>;
- return <div className="cosmic-home">
- <header className="cosmic-nav"><a href="?workspace=Functions" className="cosmic-brand"><img src="/one-more-dimension-mark.svg" alt=""/>One More Dimension</a><nav aria-label="Explore"><button onClick={()=>open(selection)}>Explore</button><a href="#dimension-presets">Presets</a><a href="#cosmic-about">About</a></nav><button className="cosmic-motion" aria-label={paused?'Play illustration':'Pause illustration'} onClick={()=>setPaused(!paused)}>{paused?'▷':'Ⅱ'}</button></header>
- <section className="cosmic-hero"><div className="cosmic-copy"><p className="cosmic-eyebrow">One engine. Infinite dimensions.</p><h1>From 1D to <em>nD</em></h1><p className="cosmic-intro">Explore functions, shapes and patterns across dimensions. One engine. Infinite perspectives.</p><form onSubmit={e=>{e.preventDefault();try{if(!input.trim()){open(selection);return;}const n=detectDimension(input);if(n>3)throw Error('Use a dimension preset for higher-dimensional shapes.');scalar(input.replace(/^[yz]\s*=/,''),n===3?['x','y']:['x']);open(n,input);}catch(err){setError((err as Error).message);}}}><input aria-label="Equation to explore" placeholder="Try: sin(x), y = x^2, z = sin(x) cos(y)" value={input} onChange={e=>setInput(e.target.value)} spellCheck={false}/><button aria-label="Explore equation">→</button></form>{error&&<p role="alert" className="cosmic-error">{error}</p>}<div className="cosmic-dimensions" aria-label="Choose dimension">{dimensions.map(n=><button key={n} aria-pressed={selection===n} onClick={()=>{setSelection(n);open(n);}}>{n===8?'n':n}D</button>)}</div></div><div className="cosmic-wave"><span className="cosmic-coordinate">1D <small>x ∈ ℝ</small></span><Wave paused={paused}/><button className="cosmic-wave-label" onClick={()=>open(2,'y = sin(x)')}>● &nbsp; sin(x) <span>↗</span></button></div></section>
- <section className="cosmic-features" aria-label="Capabilities">{[['⚛','Unified engine','One system. All dimensions.'],['✣','Dynamic input','Detects dimension from variables.'],['⠿','Multiple views','Projections, slices and coordinates.'],['↻','Interactive','Rotate, inspect and explore.'],['♧','Built for discovery','Follow patterns across dimensions.']].map(([icon,title,body])=><div key={title}><span className="cosmic-icon" aria-hidden="true">{icon}</span><div><h3>{title}</h3><p>{body}</p></div></div>)}</section>
- <section className="cosmic-catalog" id="dimension-presets"><h2>Explore by Dimension</h2><p>Each dimension opens another way to see mathematics.</p><div className="cosmic-cards">{dimensions.map((n,i)=><article key={n}><h3>{n===8?'n':n}D</h3><Preview n={n}/><ul>{descriptions[i].map(t=><li key={t}>{t}</li>)}</ul><button onClick={()=>open(n)}>View presets <span>→</span></button></article>)}</div></section>
- <section className="cosmic-about" id="cosmic-about"><span className="cosmic-icon" aria-hidden="true">∞</span><div><h2>More than just plots</h2><p>Coordinates, projections, slices and rotations.<br/>One connected mathematical workspace.</p></div><div className="cosmic-code"><code>n = 4<br/>object = tesseract<br/>projection = P (3 × 4)<br/>rotation = XW</code><Preview n={4}/><span>PROJECTION<br/>4D → 3D</span></div></section>
- <footer className="cosmic-footer"><a className="cosmic-brand" href="?workspace=Functions"><img src="/one-more-dimension-mark.svg" alt=""/>One More Dimension</a><span>Higher dimensions. Clearer thinking.</span><a href="#dimension-presets">Presets</a><button onClick={onWorkbench}>Equation tools ↗</button></footer>
- </div>;
+ return <ReferenceHome open={n=>open(n)} submit={expression=>{if(!expression.trim()){open(selection);return;}const n=detectDimension(expression);if(n>3)throw Error('Use a dimension preset for higher-dimensional shapes.');scalar(expression.replace(/^[yz]\s*=/,''),n===3?['x','y']:['x']);open(n,expression);}}/>;
 }

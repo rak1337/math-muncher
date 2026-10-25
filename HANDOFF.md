@@ -1,6 +1,6 @@
 # One More Dimension continuation tracker
 
-Updated: 2026-10-25. This file is the model-independent checkpoint. Read it before implementing; verify live Git and process state rather than assuming this snapshot is current. It does not automatically switch models or bypass account limits.
+Updated: 2026-10-26. This file is the model-independent checkpoint. Read it before implementing; verify live Git and process state rather than assuming this snapshot is current. It does not automatically switch models or bypass account limits.
 
 ## Current checkpoint
 
@@ -23,6 +23,12 @@ Updated: 2026-10-25. This file is the model-independent checkpoint. Read it befo
 6. Before stopping for a limit or interruption, record partial files, commands still running, failures and the very next action. Never store passwords or private experiment contents here.
 
 ## Active work
+
+October 26 — landing/theme refinement only, following the user's 7/10 rating. Replaced the uncommitted image-and-hotspot draft with native responsive typography, form, dimension buttons, capability cards, footer and keyboard-accessible About dialog. Selected reference artwork remains in CSS illustration regions; it is static illustration, not a live input plot. Existing SpaceWorkspace and numerical features are unchanged. Narrow layout stacks the hero and uses two-column cards; inline input errors retain focus. User acceptance at 9/10 is still pending. Do not resume feature work before their design feedback.
+
+Installed six pinned project-local skills from the user's local agent-skills catalog into `.agents/skills/`; removed two duplicate copies under tools/skills. See tools/skills/README.md and sources.json for scope, pins and license provenance. No global installation, symlinks or automatic updates. Fresh sessions discover the installed skills; AGENTS routes current work to them.
+
+Validation: 69 frontend tests, 25 backend tests and production build passed (existing large-chunk warning). Catalog doctor checked all six copies without problems. Browser verified keyboard About/Escape, invalid-input focus and error, valid y=x^2 opening 2D, return navigation, and 390/1200 CSS-pixel widths without horizontal overflow. No remote CI verification. Review: docs/landing-refinement.md.
 
 October 25 — user explicitly selected the supplied galaxy landing-page reference, superseding design studies. Functions now opens CosmicHome with matching split hero, generated galaxy background, animated illustrative sine ribbon, equation input, dimension buttons, feature strip, six illustrated cards and lower engine panel/footer. Brand stays One More Dimension. Entry points open the existing real SpaceWorkspace at the selected dimension; formula submission validates the supported scalar grammar. The design-study switcher is removed. Existing editor and all other workspaces remain accessible. Reference copy overrides older no-tagline guidance for this landing page. Do not advertise unfinished engine features; cards list implemented subsets. Hero wave is labelled an illustration, not a sampled result of the input. Asset: public/dimension-galaxy.png, generated with imagegen.
 

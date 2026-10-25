@@ -1,0 +1,79 @@
+{
+  "catalogRepository": "https://github.com/rak1337/agent-skills",
+  "catalogCommit": "c0b4878ddb0c4ecb9de7c81a9876fd785dd89133",
+  "installed": "2026-10-26",
+  "skills": [
+    {
+      "id": "performance-optimization",
+      "source": "addyosmani",
+      "path": "skills/performance-optimization",
+      "treeHash": "341feba20dc59f22df9ca539f7a7a07e9bdc5252060fc250fb93f31542fc6c5b",
+      "bytes": 26390,
+      "files": 2,
+      "safety": "low",
+      "repository": "addyosmani/agent-skills",
+      "commit": "aeac41d",
+      "license": "MIT"
+    },
+    {
+      "id": "web-design-guidelines",
+      "source": "vercel-labs",
+      "path": "skills/web-design-guidelines",
+      "treeHash": "f3bc47f890f42a44db1007ab390709ec368e4b8c089baee6b0007182236ac474",
+      "bytes": 1231,
+      "files": 1,
+      "safety": "low",
+      "repository": "vercel-labs/agent-skills",
+      "commit": "063bee9",
+      "license": "MIT"
+    },
+    {
+      "id": "emil-design-eng",
+      "source": "emilkowalski",
+      "path": "skills/emil-design-eng",
+      "treeHash": "a993a1e593a9ac53e0c72b319ff4ef273dcfe17569a2da510fab68deb070e273",
+      "bytes": 27123,
+      "files": 1,
+      "safety": "low",
+      "repository": "emilkowalski/skills",
+      "commit": "2d22863",
+      "license": "MIT"
+    },
+    {
+      "id": "review-animations",
+      "source": "emilkowalski",
+      "path": "skills/review-animations",
+      "treeHash": "50ba5cd273ab0def08d140fd1329319b23b42bd0165c8f67644c590d3b57bbc6",
+      "bytes": 18208,
+      "files": 2,
+      "safety": "low",
+      "repository": "emilkowalski/skills",
+      "commit": "2d22863",
+      "license": "MIT"
+    },
+    {
+      "id": "frontend-design",
+      "source": "anthropic",
+      "path": "skills/frontend-design",
+      "treeHash": "7e9c2af00fd5b3144f49ce6fb1b16037b392ab9c2f049423b0b6114d99381ba2",
+      "bytes": 19564,
+      "files": 2,
+      "safety": "low",
+      "repository": "anthropics/skills",
+      "commit": "dbd4588",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "react-best-practices",
+      "source": "vercel-labs",
+      "path": "skills/react-best-practices",
+      "treeHash": "e3f2294574b469c7c198373a443a86571012769d0bbeed68854bd55642ec0d7b",
+      "bytes": 230383,
+      "files": 76,
+      "safety": "low",
+      "repository": "vercel-labs/agent-skills",
+      "commit": "063bee9",
+      "license": "MIT"
+    }
+  ]
+}

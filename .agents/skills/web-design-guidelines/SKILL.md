@@ -37,5 +37,3 @@ When a user provides a file or pattern argument:
 4. Output findings using the format specified in the guidelines
 
 If no files specified, ask the user which files to review.
-
-Source: https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines

@@ -10,3 +10,6 @@ __pycache__/
 !.env.example
 *.log
 engine/target/
+
+# Machine-local skill installer inventory (portable pins are tracked separately)
+.agent-skills/
