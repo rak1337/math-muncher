@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-25
 
+- Replaced design-study selection with the user-selected galaxy landing-page composition: split hero, animated wave illustration, six dimension cards and working entry into the mathematical workspace. Added a generated background asset, responsive layout and pause/reduced-motion handling.
+
 - Added three switchable live compositions sharing equation state: Light field, Coordinate atlas with expandable orthogonal views, and Dimensional passage with linked sample projections. Added a cool-to-warm presentation ramp and initial geometry framing. Design selection pending.
 
 - Enlarged and offset the 3D composition; added a linked sample marker, camera-aware connector and keyboard-accessible coordinate inspector. Mobile keeps geometry centered above the inspector.

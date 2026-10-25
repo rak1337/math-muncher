@@ -12,12 +12,12 @@ const choices:Record<number,[Shape,string][]>={
  5:[["cube","Penteract"],["simplex","5-simplex"],["sphere","4-sphere slices"]],
  6:[["cube","n-cube"],["simplex","n-simplex"],["cross","Cross-polytope"],["sphere","n-sphere"],["ball","Unit n-ball"]]
 };
-export function SpaceWorkspace({onWorkbench}:{onWorkbench:()=>void}){
- const [composition,setComposition]=useState<"field"|"atlas"|"folio">("field");
- const [n,setN]=useState(3),[shape,setShape]=useState<Shape>("equation"),[out,setOut]=useState<2|3>(3),[technique,setTechnique]=useState<"projection"|"slice">("projection");
- const [slices,setSlices]=useState<number[]>(Array(12).fill(0)),[rotations,setRotations]=useState<Record<string,number>>({}),[plane,setPlane]=useState("0,2"),[auto,setAuto]=useState(false);
+export function SpaceWorkspace({onWorkbench,initialDimension=3,initialExpression="z = sin(x) * cos(y)"}:{onWorkbench:()=>void;initialDimension?:number;initialExpression?:string}){
+ const composition: string="field";
+ const [n,setN]=useState(initialDimension),[shape,setShape]=useState<Shape>(initialExpression?"equation":(choices[initialDimension]??choices[6])[0][0]),[out,setOut]=useState<2|3>(initialDimension<3?2:3),[technique,setTechnique]=useState<"projection"|"slice">("projection");
+ const [slices,setSlices]=useState<number[]>(Array(12).fill(0)),[rotations,setRotations]=useState<Record<string,number>>({}),[plane,setPlane]=useState(`0,${Math.max(1,initialDimension-1)}`),[auto,setAuto]=useState(false);
  const [included,setIncluded]=useState<number[]>([]),[projection,setProjection]=useState<Matrix|null>(null),[tour,setTour]=useState(false),[mode,setMode]=useState<"space"|"parallel"|"matrix">("space");
- const [expression,setExpression]=useState("z = sin(x) * cos(y)"),[applied,setApplied]=useState("z = sin(x) * cos(y)"),[error,setError]=useState(""),[data,setData]=useState<Rendered|null>(null),[ms,setMs]=useState(0),[coarse,setCoarse]=useState(false);
+ const [expression,setExpression]=useState(initialExpression),[applied,setApplied]=useState(initialExpression),[error,setError]=useState(""),[data,setData]=useState<Rendered|null>(null),[ms,setMs]=useState(0),[coarse,setCoarse]=useState(false);
  const [brushAxis,setBrushAxis]=useState(0),[brushMin,setBrushMin]=useState(-1),[brushMax,setBrushMax]=useState(1),[brushing,setBrushing]=useState(false);
  const worker=useRef<Worker|null>(null),busy=useRef(false),pending=useRef<any>(null),currentKey=useRef(""),seq=useRef(0),settle=useRef<ReturnType<typeof setTimeout>|null>(null);
  const baseProjection=useMemo(()=>{const p=identity(n).slice(0,Math.min(out,n));while(p.length<2)p.push(Array(n).fill(0));if(n===1)return p;for(const i of included)if(i<n)p[i%p.length][i]=.5;return orthonormal(p);},[n,out,included]);
@@ -53,7 +53,6 @@ export function SpaceWorkspace({onWorkbench}:{onWorkbench:()=>void}){
   mode==="parallel"?`PARALLEL COORDINATES · ${n}D`:mode==="matrix"?`PAIRWISE PROJECTIONS · ${n}D`:`PROJECTION · ${n}D → ${Math.min(out,n)}D${auto?` · rotating ${plane.split(",").map(i=>axis(+i).toUpperCase()).join("")}`:""}`;
  const pairs=Array.from({length:n},(_,a)=>Array.from({length:n-a-1},(_,i)=>[a,a+i+1])).flat();
  return <section className={`space-workspace composition-${composition}`}>
-  <nav className="composition-switch" aria-label="Design compositions">{([["field","Light field"],["atlas","Coordinate atlas"],["folio","Dimensional passage"]] as const).map(([id,label])=><button key={id} aria-pressed={composition===id} onClick={()=>setComposition(id)}>{label}</button>)}</nav>
   <aside className="space-rail">
    <nav className="space-dimensions" aria-label="Dimensions">{[1,2,3,4,5].map(value=><button key={value} aria-pressed={n===value} onClick={()=>changeDimension(value)}>{value}D</button>)}<label>nD<input aria-label="Dimension count" type="number" min="1" max="12" value={n} onChange={e=>changeDimension(+e.target.value)}/></label></nav>
    <div className="space-presets" aria-label="Presets">{(choices[n]??choices[6]).map(([kind,label])=><button key={kind} aria-pressed={shape===kind} onClick={()=>{setShape(kind);setApplied("");setExpression("");setError("");setData(null);if(!["cube","sphere","ball"].includes(kind))setTechnique("projection");}}>{label}</button>)}</div>
