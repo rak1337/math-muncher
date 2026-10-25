@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-25
 
+- Enlarged and offset the 3D composition; added a linked sample marker, camera-aware connector and keyboard-accessible coordinate inspector. Mobile keeps geometry centered above the inspector.
+
 - Added a luminous blue-violet rendering pass, live projection annotations and direct rotation control inspired by the supplied SodiumDream reference. Preserved the continuous canvas and real dimensional geometry; Clifford torus now opens by default.
 
 - Replaced the rejected glass-panel layout with a continuous full-width mathematical canvas, integrated equation dock, slim dimension/preset rail and disclosure inspector. Restored a near-black/white/cool-blue palette; preserved dimensional tools.

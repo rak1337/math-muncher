@@ -12,7 +12,10 @@ export function Viewport({data,three,mode,n,onPair,brush}:{data:Rendered|null;th
  return three&&mode==="space"?<ThreeView data={data}/>:<CanvasView data={data} mode={mode} n={n} onPair={onPair} brush={brush}/>;
 }
 function ThreeView({data}:{data:Rendered|null}){
- const host=useRef<HTMLDivElement>(null),update=useRef<((d:Rendered|null)=>void)|null>(null);
+ const host=useRef<HTMLDivElement>(null),update=useRef<((d:Rendered|null,index:number)=>void)|null>(null);
+ const connector=useRef<SVGPathElement>(null),endpoint=useRef<SVGCircleElement>(null);
+ const [probe,setProbe]=useState(0);
+ const selected=Math.min(probe,Math.max(0,(data?.points.length??1)-1));
  const [error,setError]=useState("");
  useEffect(()=>{
   const el=host.current;if(!el)return;
@@ -20,7 +23,7 @@ function ThreeView({data}:{data:Rendered|null}){
   try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch{setError("WebGL is unavailable. Choose 2D projection to use Canvas.");return;}
   renderer.setClearColor(0x000000,1);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));el.appendChild(renderer.domElement);
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,.01,100);
-  camera.position.set(3,2.1,3.6);
+  camera.position.set(2.5,1.75,3);
   const composer=new EffectComposer(renderer);
   const renderPass=new RenderPass(scene,camera),bloom=new UnrealBloomPass(new THREE.Vector2(512,512),.5,.35,.7),output=new OutputPass();
   composer.addPass(renderPass);composer.addPass(bloom);composer.addPass(output);
@@ -32,10 +35,16 @@ function ThreeView({data}:{data:Rendered|null}){
   scene.add(new THREE.Points(starGeometry,starMaterial));
   const grid=new THREE.GridHelper(8,16,0x151d32,0x0a0e19);grid.position.y=-1.6;scene.add(grid);
   const clear=()=>{while(group.children.length){const child=group.children[0] as THREE.Mesh;child.geometry?.dispose();const mat=child.material;if(Array.isArray(mat))mat.forEach(m=>m.dispose());else mat?.dispose();group.remove(child);}};
-  update.current=d=>{
-   clear();if(!d)return;
+  let probePoint:THREE.Vector3|null=null;
+  update.current=(d,index)=>{
+   clear();probePoint=null;if(!d)return;
    const positions=d.projected.map(p=>[p[0]??0,p[1]??0,p[2]??0]);
    const valid=(i:number)=>positions[i]?.every(Number.isFinite);
+   if(valid(index)){
+    probePoint=new THREE.Vector3(...positions[index] as [number,number,number]);
+    const markerGeometry=new THREE.BufferGeometry().setFromPoints([probePoint]);
+    group.add(new THREE.Points(markerGeometry,new THREE.PointsMaterial({color:new THREE.Color(2,1,.65),size:.08,depthTest:false,transparent:true,opacity:.95})));
+   }
    const points=positions.filter(p=>p.every(Number.isFinite)).flat();
    const pointGeometry=new THREE.BufferGeometry();pointGeometry.setAttribute("position",new THREE.Float32BufferAttribute(points,3));
    group.add(new THREE.Points(pointGeometry,new THREE.PointsMaterial({color:new THREE.Color(1.6,1.3,2.5),size:d.edges.length?.028:.035,transparent:true,opacity:d.points.length>500?.35:.8})));
@@ -44,13 +53,26 @@ function ThreeView({data}:{data:Rendered|null}){
    group.add(new THREE.LineSegments(lineGeometry,new THREE.LineBasicMaterial({color:new THREE.Color(.4,.55,1.8),transparent:true,opacity:d.edges.length>1000?.5:.8})));
    if(d.faces.length){const triangles=d.faces.filter(face=>face.every(valid)).flatMap(face=>face.flatMap(i=>positions[i]));const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(triangles,3));group.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x5e3ba4,transparent:true,opacity:.045,side:THREE.DoubleSide,depthWrite:false})));}
   };
-  const observer=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h);composer.setSize(w,h);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();});observer.observe(el);
+  const observer=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h);composer.setSize(w,h);camera.aspect=w/Math.max(1,h);camera.setViewOffset(w,h,w>600?-w*.14:0,0,w,h);camera.updateProjectionMatrix();});observer.observe(el);
   let frame=0;
-  const animate=()=>{frame=requestAnimationFrame(animate);if(document.hidden)return;controls.update();composer.render();};animate();
+  const animate=()=>{frame=requestAnimationFrame(animate);if(document.hidden)return;controls.update();composer.render();
+   if(probePoint&&connector.current&&endpoint.current){
+    const p=probePoint.clone().project(camera),w=el.clientWidth,h=el.clientHeight;
+    const x=(p.x+1)*w/2,y=(1-p.y)*h/2,ax=w>600?210:32,ay=w>600?h*.58:h-100;
+    const visible=p.z>=-1&&p.z<=1&&x>=0&&x<=w&&y>=0&&y<=h;
+    connector.current.setAttribute("d",visible?`M ${ax} ${ay} L ${ax+32} ${ay} L ${x} ${y}`:"");
+    endpoint.current.setAttribute("cx",String(x));endpoint.current.setAttribute("cy",String(y));endpoint.current.style.display=visible?"":"none";
+   }else{connector.current?.setAttribute("d","");if(endpoint.current)endpoint.current.style.display="none";}
+};animate();
   return()=>{cancelAnimationFrame(frame);observer.disconnect();controls.dispose();clear();grid.geometry.dispose();(grid.material as THREE.Material).dispose();starGeometry.dispose();starMaterial.dispose();bloom.dispose();output.dispose();renderPass.dispose();composer.dispose();renderer.dispose();el.replaceChildren();update.current=null;};
  },[]);
- useEffect(()=>{update.current?.(data);},[data]);
- return <div className="space-webgl" ref={host} role="img" aria-label="Interactive three-dimensional projection; drag to orbit, scroll to zoom">{error&&<p role="alert">{error}</p>}</div>;
+ useEffect(()=>{update.current?.(data,selected);},[data,selected]);
+ return <div className="space-optical-view">
+  <div className="space-webgl" ref={host} role="img" aria-label="Interactive three-dimensional projection; drag to orbit, scroll to zoom"/>
+  <svg className="space-probe-line" aria-hidden="true"><path ref={connector}/><circle ref={endpoint} r="5"/></svg>
+  {data&&data.points.length>0&&<div className="space-probe"><label htmlFor="space-probe-index">Sample {selected+1}<input id="space-probe-index" aria-label="Inspect sample" type="range" min="0" max={data.points.length-1} value={selected} onChange={e=>setProbe(+e.target.value)}/></label><div className="space-probe-coordinates">{data.points[selected].map((v,i)=><span key={i}><i>x<sub>{i+1}</sub></i><output>{Number.isFinite(v)?v.toFixed(3):"undefined"}</output></span>)}</div></div>}
+  {error&&<p role="alert">{error}</p>}
+ </div>;
 }
 function CanvasView({data,mode,n,onPair,brush}:{data:Rendered|null;mode:"space"|"parallel"|"matrix";n:number;onPair:(a:number,b:number)=>void;brush:{axis:number;min:number;max:number}|null}){
  const ref=useRef<HTMLCanvasElement>(null),drag=useRef<{x:number;y:number}|null>(null);
