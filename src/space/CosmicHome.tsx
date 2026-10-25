@@ -1,12 +1,14 @@
-import { useState } from "react";
 import { SpaceWorkspace } from "./SpaceWorkspace";
-import { detectDimension, scalar } from "./engine";
-import { ReferenceHome } from "./ReferenceHome";
+import "./observatory.css";
 
-export function CosmicHome({onWorkbench}:{onWorkbench:()=>void}){
- const selection=1;
- const [workspace,setWorkspace]=useState<{n:number;expression:string}|null>(null);
- const open=(n:number,expression='')=>{setWorkspace({n,expression});window.scrollTo({top:0});};
- if(workspace)return <><button className="cosmic-back" onClick={()=>setWorkspace(null)}>← Explore dimensions</button><SpaceWorkspace key={`${workspace.n}:${workspace.expression}`} initialDimension={workspace.n} initialExpression={workspace.expression} onWorkbench={onWorkbench}/></>;
- return <ReferenceHome open={n=>open(n)} submit={expression=>{if(!expression.trim()){open(selection);return;}const n=detectDimension(expression);if(n>3)throw Error('Use a dimension preset for higher-dimensional shapes.');scalar(expression.replace(/^[yz]\s*=/,''),n===3?['x','y']:['x']);open(n,expression);}}/>;
+export function CosmicHome({ onWorkbench }: { onWorkbench: () => void }) {
+  return <div className="observatory">
+    <header className="observatory-header">
+      <a href="?workspace=Functions" className="observatory-brand"><img src="/one-more-dimension-mark.svg" alt="" width="28" height="28" /><span>One More<br />Dimension</span></a>
+      <nav aria-label="Mathematics"><a href="?workspace=Functions" aria-current="page">Functions</a><a href="?workspace=Derivatives">Derivatives</a><a href="?workspace=Integrals">Integrals</a></nav>
+      <button onClick={onWorkbench}>Open workbench <span aria-hidden="true">↗</span></button>
+    </header>
+    <div className="observatory-title"><h1>A function.<br /><em>Another perspective.</em></h1><span className="observatory-index">01 / EXPLORE</span></div>
+    <SpaceWorkspace onWorkbench={onWorkbench} initialDimension={3} initialExpression="z = sin(x) * cos(y)" />
+  </div>;
 }

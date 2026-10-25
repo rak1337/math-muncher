@@ -1,0 +1,51 @@
+/* The entry page is the instrument itself. All rules are scoped to this shell. */
+.app:has(.observatory)>.appbar{display:none}
+.observatory{background:#090d12;color:#e5e9ee;min-height:100svh;font-family:Arial,sans-serif;--rule:#ffffff18}
+.observatory-header{display:flex;align-items:center;gap:64px;padding:24px 5%;border-bottom:1px solid var(--rule)}
+.observatory-brand{display:flex;align-items:center;gap:13px;text-decoration:none;color:#e5e9ee;font-size:14px;line-height:1.2;letter-spacing:-.3px}
+.observatory-header nav{display:flex;gap:32px;margin:0;padding:0;overflow:visible}
+.observatory-header nav a{color:#8f99a7;font-size:13px;text-decoration:none;padding:12px 0}
+.observatory-header nav a[aria-current]{color:#e5e9ee}
+.observatory-header>button{margin-left:auto;background:none;border:1px solid #ffffff26;border-radius:6px;padding:11px 16px;color:#b8c2d0;font-size:12px}
+.observatory-header>button span{margin-left:18px}
+.observatory-title{padding:38px 5% 28px;display:flex;justify-content:space-between;align-items:end}
+.observatory-title h1{margin:0;font:400 clamp(32px,3.5vw,50px)/1.12 Georgia,serif;letter-spacing:-1.5px}
+.observatory-title h1 em{color:#8c9eb4;font-weight:400}
+.observatory-index{font:10px monospace;letter-spacing:2px;color:#778596;padding-bottom:7px}
+.observatory .space-workspace{padding:0 5% 24px;background:transparent;min-height:0}
+.observatory .space-workspace:before{opacity:.25}
+.observatory .space-rail{min-height:64px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding-right:130px;gap:24px}
+.observatory .space-dimensions{gap:23px}
+.observatory .space-presets{gap:18px}
+.observatory .space-controls{top:24px;right:5%}
+.observatory .space-stage{display:flex;flex-direction:column;animation:none}
+.observatory .space-stage-heading{position:absolute;top:28px;bottom:auto;left:0;background:none;max-width:55%;gap:16px}
+.observatory .space-stage-heading>span:first-child{font:italic 22px Georgia,serif}
+.observatory .space-stage-heading>span:last-child{font-size:14px}
+.observatory .space-readout{display:none}
+.observatory .space-primary{order:1}
+.observatory .space-primary .space-webgl,.observatory .space-primary>.space-canvas{height:49svh;min-height:350px;max-height:650px}
+.observatory .space-motion{top:26px;right:0;font-size:11px}
+.observatory .space-probe{top:auto;bottom:22px;left:0;width:170px;background:#090d12d9;border:1px solid #ffffff12;border-radius:6px;padding:12px}
+.observatory .space-probe-line{opacity:.3}
+.observatory .space-caption{order:2;font-size:9px;letter-spacing:1.3px;padding:6px 0 20px;color:#8190a2}
+.observatory .space-dock{order:3;width:min(760px,100%);margin:0 auto;background:#10161e;border:1px solid #ffffff20;border-radius:10px;box-shadow:0 12px 40px #0003;padding:16px 20px}
+.observatory .space-dock:before{display:none}
+.observatory .space-input{border:0;padding:0;gap:24px}
+.observatory .space-input>label{font:11px Arial,sans-serif;color:#8696a9}
+.observatory .space-input input{font:21px Georgia,serif;padding:8px 0!important}
+.observatory .space-input button{border:0;border-radius:5px;background:#d5e3ef;color:#142333;padding:11px 22px}
+.observatory .space-facts{order:4;margin:20px 0;font-size:9px;color:#748294}
+.observatory .space-limits{order:5;margin:0 auto;max-width:760px}
+.observatory :focus-visible{outline:2px solid #adcde5;outline-offset:5px}
+.observatory button,.observatory a{touch-action:manipulation}
+.observatory~.formula-notes,.observatory~.presets{display:none}
+@media(hover:hover){.observatory-header a:hover{color:white}.observatory-header>button:hover{border-color:#9aa9bd}.observatory .space-input button:hover{background:white;color:#142333}}
+@media(max-width:800px){.observatory-header{gap:28px}.observatory-header nav{gap:20px}.observatory-header>button{font-size:0;padding:10px}.observatory-header>button span{font-size:18px;margin:0}.observatory .space-rail{flex-wrap:wrap;padding:14px 110px 14px 0;gap:10px}.observatory .space-presets{width:100%}.observatory .space-controls{top:22px}.observatory .space-dimensions{gap:18px}}
+@media(max-width:500px){.observatory-header{padding:18px 5%;gap:20px;flex-wrap:wrap}.observatory-header nav{order:3;width:100%;justify-content:space-between}.observatory-header>button{font-size:11px}.observatory-header>button span{margin-left:12px;font-size:14px}.observatory-title{padding-block:26px}.observatory-index{font-size:8px;letter-spacing:1px}.observatory-title h1{font-size:30px}.observatory .space-primary .space-webgl,.observatory .space-primary>.space-canvas{height:400px;min-height:0}.observatory .space-stage-heading{padding:0;top:24px;max-width:65%}.observatory .space-stage-heading>span:first-child{font-size:17px}.observatory .space-motion{top:60px}.observatory .space-probe{width:145px;bottom:12px;padding:8px}.observatory .space-dock{padding:12px}.observatory .space-input{gap:10px;flex-wrap:wrap}.observatory .space-input>label{width:100%}.observatory .space-input input{font-size:19px}.observatory .space-input button{padding:10px 16px}.observatory .space-facts{gap:10px;font-size:8px}.observatory .space-inspector{width:235px}}
+
+.observatory .space-primary{border-radius:12px;overflow:hidden;border:1px solid #ffffff0a;background:#000}
+.observatory .space-stage{padding-top:10px}
+.observatory .space-stage-heading{left:18px;top:30px}
+.observatory .space-motion{right:16px;top:28px}
+.observatory .space-probe{left:16px}

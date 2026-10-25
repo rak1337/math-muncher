@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-26
 
+- Restarted the entry design around the live plotting workspace after the reference-led landing was rejected. Added a restrained instrument shell, horizontal mathematics navigation and integrated equation dock; removed promotional imagery and cards from the entry flow.
+
 - Refined the reference-led landing with native readable text, responsive cards, real equation controls, inline validation, focus states and an accessible About dialog. Preserved the chosen cosmic artwork and existing mathematical workspace.
 - Consolidated project skills into six pinned copies under `.agents/skills/`, with scope, upstream provenance and licenses; removed the duplicate tools/skills copies.
 

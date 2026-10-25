@@ -18,4 +18,4 @@ Make the best decision that will elevate all three: the user experience (UX), de
 
 ## Current priority
 
-Landing-page/theme refinement comes before further feature work. The user rated the current direction 7/10 and requires their own 9/10 acceptance. Preserve the selected cosmic reference; do not replace the direction or declare a rating yourself. Real readable controls, responsive layouts, keyboard interaction and honest capability copy are required.
+Landing-page/theme refinement comes before further feature work. The user rated the current direction 7/10 and requires their own 9/10 acceptance. The latest user request supersedes the cosmic reference: start fresh from first principles, with a live mathematical instrument as the entry page. Do not declare a rating yourself. Real readable controls, responsive layouts, keyboard interaction and honest capability copy are required.
