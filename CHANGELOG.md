@@ -4,6 +4,9 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-25
 
+- Added the shared 1–12D Space engine, worker geometry, Canvas/Three.js rendering, composed rotations, bounded shape presets, axis slices, parallel coordinates, scatter matrix and pausable projection tour. Preserved the existing editor.
+- Reworked Functions around the supplied visual reference: smoked glass panels, starfield, silver geometry, amber controls and responsive separation of equation and view controls. Full dimensional requirements and remaining work tracked in `docs/dimensional-engine.md`.
+
 - Added three separate interactive Functions design studies: Orbital Instrument, Living Manuscript and Dimensional Lens. They compare spatial controls, term-linked annotations and linked projections using the same helix; the existing workbench remains accessible. Design selection pending.
 
 

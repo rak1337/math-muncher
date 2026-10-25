@@ -1,0 +1,83 @@
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import type { Rendered } from "./engine";
+
+const ink="#dae8f0", amber="#ffa552";
+export function Viewport({data,three,mode,n,onPair,brush}:{data:Rendered|null;three:boolean;mode:"space"|"parallel"|"matrix";n:number;onPair:(a:number,b:number)=>void;brush:{axis:number;min:number;max:number}|null}){
+ return three&&mode==="space"?<ThreeView data={data}/>:<CanvasView data={data} mode={mode} n={n} onPair={onPair} brush={brush}/>;
+}
+function ThreeView({data}:{data:Rendered|null}){
+ const host=useRef<HTMLDivElement>(null),update=useRef<((d:Rendered|null)=>void)|null>(null);
+ const [error,setError]=useState("");
+ useEffect(()=>{
+  const el=host.current;if(!el)return;
+  let renderer:THREE.WebGLRenderer;
+  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch{setError("WebGL is unavailable. Choose 2D projection to use Canvas.");return;}
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));el.appendChild(renderer.domElement);
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,.01,100);
+  camera.position.set(4,2.8,4.8);
+  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=1;controls.maxDistance=30;
+  const group=new THREE.Group();scene.add(group);
+  const grid=new THREE.GridHelper(8,16,0x34404a,0x17212a);grid.position.y=-1.6;scene.add(grid);
+  const clear=()=>{while(group.children.length){const child=group.children[0] as THREE.Mesh;child.geometry?.dispose();const mat=child.material;if(Array.isArray(mat))mat.forEach(m=>m.dispose());else mat?.dispose();group.remove(child);}};
+  update.current=d=>{
+   clear();if(!d)return;
+   const positions=d.projected.map(p=>[p[0]??0,p[1]??0,p[2]??0]);
+   const valid=(i:number)=>positions[i]?.every(Number.isFinite);
+   const points=positions.filter(p=>p.every(Number.isFinite)).flat();
+   const pointGeometry=new THREE.BufferGeometry();pointGeometry.setAttribute("position",new THREE.Float32BufferAttribute(points,3));
+   group.add(new THREE.Points(pointGeometry,new THREE.PointsMaterial({color:0xffcc94,size:d.edges.length?.025:.035,transparent:true,opacity:.8})));
+   const lines=d.edges.filter(([a,b])=>valid(a)&&valid(b)).flatMap(([a,b])=>[...positions[a],...positions[b]]);
+   const lineGeometry=new THREE.BufferGeometry();lineGeometry.setAttribute("position",new THREE.Float32BufferAttribute(lines,3));
+   group.add(new THREE.LineSegments(lineGeometry,new THREE.LineBasicMaterial({color:0xd5e4ed,transparent:true,opacity:.82})));
+   if(d.faces.length){const triangles=d.faces.filter(face=>face.every(valid)).flatMap(face=>face.flatMap(i=>positions[i]));const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(triangles,3));group.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xadc5d7,transparent:true,opacity:.055,side:THREE.DoubleSide,depthWrite:false})));}
+  };
+  const observer=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();});observer.observe(el);
+  let frame=0;
+  const animate=()=>{frame=requestAnimationFrame(animate);if(document.hidden)return;controls.update();renderer.render(scene,camera);};animate();
+  return()=>{cancelAnimationFrame(frame);observer.disconnect();controls.dispose();clear();grid.geometry.dispose();(grid.material as THREE.Material).dispose();renderer.dispose();el.replaceChildren();update.current=null;};
+ },[]);
+ useEffect(()=>{update.current?.(data);},[data]);
+ return <div className="space-webgl" ref={host} role="img" aria-label="Interactive three-dimensional projection; drag to orbit, scroll to zoom">{error&&<p role="alert">{error}</p>}</div>;
+}
+function CanvasView({data,mode,n,onPair,brush}:{data:Rendered|null;mode:"space"|"parallel"|"matrix";n:number;onPair:(a:number,b:number)=>void;brush:{axis:number;min:number;max:number}|null}){
+ const ref=useRef<HTMLCanvasElement>(null),drag=useRef<{x:number;y:number}|null>(null);
+ const [view,setView]=useState({x:0,y:0,scale:1}),[size,setSize]=useState([800,600]);
+ useEffect(()=>{const el=ref.current;if(!el)return;const obs=new ResizeObserver(([entry])=>setSize([entry.contentRect.width,entry.contentRect.height]));obs.observe(el);return()=>obs.disconnect();},[]);
+ useEffect(()=>{
+  const canvas=ref.current;if(!canvas)return;const ctx=canvas.getContext("2d");if(!ctx)return;
+  const [w,h]=size,dpr=Math.min(devicePixelRatio,2);canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+  for(let i=0;i<85;i++){ctx.fillStyle=i%9?"#8ea6ba33":"#aec6d866";ctx.fillRect((i*137.5)%w,(i*i*17.9)%h,1,1);}
+  if(!data)return;
+  const finite=data.projected.filter(p=>p.every(Number.isFinite)),range=Math.max(1.5,...finite.flat().map(Math.abs));
+  if(mode==="parallel"){
+   const max=Math.max(1,...data.points.flat().filter(Number.isFinite).map(Math.abs)),x=(i:number)=>40+i/(n-1||1)*(w-80),y=(v:number)=>h/2-v/max*(h/2-50);
+   for(let i=0;i<n;i++){ctx.strokeStyle="#49616b";ctx.beginPath();ctx.moveTo(x(i),35);ctx.lineTo(x(i),h-35);ctx.stroke();ctx.fillStyle="#aab9c8";ctx.fillText(`x${i+1}`,x(i)-6,22);}
+   for(const p of data.points.slice(0,1800)){const selected=!brush||(p[brush.axis]>=brush.min&&p[brush.axis]<=brush.max);ctx.strokeStyle=selected?(brush?amber:"#8ec5c44d"):"#8aa8b20c";ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();}return;
+  }
+  if(mode==="matrix"){
+   const cell=Math.min((w-40)/n,(h-40)/n),left=(w-cell*n)/2,top=20,max=Math.max(1,...data.points.flat().filter(Number.isFinite).map(Math.abs));
+   for(let a=0;a<n;a++)for(let b=0;b<n;b++){const x=left+a*cell,y=top+b*cell;ctx.strokeStyle="#2a424c";ctx.strokeRect(x,y,cell,cell);if(a===b){ctx.fillStyle="#bacbd4";ctx.fillText(`x${a+1}`,x+5,y+15);continue;}ctx.fillStyle="#9ddcd266";for(const p of data.points.slice(0,300))ctx.fillRect(x+cell/2+p[a]/max*cell*.42,y+cell/2-p[b]/max*cell*.42,1.2,1.2);}return;
+  }
+  if(data.mapping&&mode==="space"){
+   const max=Math.max(4,...data.mapping.map(p=>Math.abs(p.output)).filter(Number.isFinite)),scale=w*.36/max*view.scale,x=(v:number)=>w/2+view.x+v*scale;
+   const y1=h*.35+view.y,y2=h*.65+view.y;ctx.strokeStyle="#38515b";ctx.beginPath();ctx.moveTo(30,y1);ctx.lineTo(w-30,y1);ctx.moveTo(30,y2);ctx.lineTo(w-30,y2);ctx.stroke();
+   ctx.fillStyle="#b8ced0";ctx.fillText("x",20,y1-12);ctx.fillText("f(x)",20,y2-12);
+   const stride=Math.max(1,Math.ceil(data.mapping.length/32));
+   data.mapping.forEach((p,i)=>{if(i%stride||!Number.isFinite(p.output))return;ctx.strokeStyle="#8ebfc344";ctx.beginPath();ctx.moveTo(x(p.input),y1);ctx.lineTo(x(p.output),y2);ctx.stroke();ctx.fillStyle=ink;ctx.fillRect(x(p.input)-1,y1-3,2,6);ctx.beginPath();ctx.arc(x(p.output),y2,2,0,Math.PI*2);ctx.fill();});return;
+  }
+  const scale=Math.min(w,h)*.36/range*view.scale,point=(p:number[])=>[w/2+view.x+p[0]*scale,h/2+view.y-(p[1]??0)*scale];
+  ctx.strokeStyle="#344655";ctx.beginPath();ctx.moveTo(0,h/2+view.y);ctx.lineTo(w,h/2+view.y);if(n>1){ctx.moveTo(w/2+view.x,0);ctx.lineTo(w/2+view.x,h);}ctx.stroke();
+  ctx.font="11px monospace";ctx.fillStyle="#8295a7";for(let i=-4;i<=4;i++){const value=i*range/4,x=w/2+view.x+value*scale;ctx.fillText(value.toFixed(1),x+4,h/2+view.y+17);}
+  ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.shadowColor=ink;ctx.shadowBlur=3;
+  ctx.beginPath();for(const [a,b] of data.edges){const p=data.projected[a],q=data.projected[b];if(!p.every(Number.isFinite)||!q.every(Number.isFinite))continue;const u=point(p),v=point(q);ctx.moveTo(u[0],u[1]);ctx.lineTo(v[0],v[1]);}ctx.stroke();ctx.shadowBlur=0;
+  ctx.fillStyle=ink;for(const p of finite){const q=point(p);ctx.beginPath();ctx.arc(q[0],q[1],data.edges.length?1.3:2,0,Math.PI*2);ctx.fill();}
+ },[data,size,view,mode,n,brush]);
+ return <canvas ref={ref} className="space-canvas" tabIndex={0} aria-label={mode==="space"?"Projected space; drag to pan, plus/minus to zoom, Home to reset":mode==="matrix"?"Pairwise scatter matrix; select a cell":"Parallel coordinates"}
+ onKeyDown={e=>{if(e.key==="Home")setView({x:0,y:0,scale:1});if(e.key==="+"||e.key==="=")setView(v=>({...v,scale:Math.min(5,v.scale*1.2)}));if(e.key==="-")setView(v=>({...v,scale:Math.max(.2,v.scale/1.2)}));}}
+ onWheel={e=>setView(v=>({...v,scale:Math.max(.2,Math.min(5,v.scale*Math.exp(-e.deltaY*.001)))}))}
+ onPointerDown={e=>{if(mode==="matrix"){const bounds=e.currentTarget.getBoundingClientRect(),cell=Math.min((size[0]-40)/n,(size[1]-40)/n),left=(size[0]-cell*n)/2,a=Math.floor((e.clientX-bounds.left-left)/cell),b=Math.floor((e.clientY-bounds.top-20)/cell);if(a>=0&&b>=0&&a<n&&b<n&&a!==b)onPair(a,b);return;}drag.current={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);}}
+ onPointerMove={e=>{if(!drag.current||mode!=="space")return;const dx=e.clientX-drag.current.x,dy=e.clientY-drag.current.y;drag.current={x:e.clientX,y:e.clientY};setView(v=>({...v,x:v.x+dx,y:v.y+dy}));}}
+ onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null}/>;
+}

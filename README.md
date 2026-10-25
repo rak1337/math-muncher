@@ -177,3 +177,5 @@ CI rebuilds the kernel from Rust source before checking mathematical parity. Kee
 On the development machine, a warmed Node benchmark of complete 256×256 rasters measured JS/WASM medians of 39.17/35.43 ms (`z^2`), 30.56/27.42 ms (`sin(z)`) and 40.31/35.81 ms (`1/z`). These are local measurements, not a cross-device or browser speed guarantee. File read plus instantiation was 7.26 ms in that run and is excluded from warmed medians; cold jobs may gain nothing or be slower. The benchmark script alternates engines, discards warmups and reports medians.
 
 This is a bounded foundation, not a new computer algebra system. The next meaningful Rust investment would be a carefully specified expression IR and batched numerical evaluation, benchmarked with singularities, principal branches and cancellation preserved. A desktop shell can reuse the kernel, but does not itself improve asymptotic complexity, precision or solvability. See [desktop strategy](docs/desktop-strategy.md).
+
+Dimensional workspace coverage and remaining requirements: [delivery tracker](docs/dimensional-engine.md).

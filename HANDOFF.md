@@ -8,7 +8,7 @@ Updated: 2026-10-25. This file is the model-independent checkpoint. Read it befo
 - Local checkout: `/Users/5thdimension/Documents/ChatGPT/one-more-dimension`. The chat was detached from Sentry and still needs a dedicated Codex project assigned to this folder; project creation and source-folder access require a user sidebar action. Do not use the Sentry vault as the source workspace.
 - Latest milestone: full-canvas plotting interface revision. Prior milestones: One More Dimension rename, independent checkout, imported Azmuth design skills, and bounded Rust/WASM domain colouring. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
 - Previous pushed checkpoint: `6e6f042`, probability lab.
-- No partially implemented feature is intentionally left in progress at this checkpoint.
+- The dimensional engine has a working foundation; the full user brief is partial. See the active-work delivery matrix.
 - Local app was restarted on October 23: frontend 5177, Python service 5178. Processes can stop between sessions; check before starting duplicates.
 - Validation: 60 TypeScript tests, 25 Python tests, production build and Rust clippy passed. Production browser confirmed the WASM renderer, with no console errors. Development browser verified calculus, matrix rotation, symbolic output, exact integers, animation playback, probability zero-conditioning and local sample OCR through reviewed plotting. All nine workspaces fit a 390 CSS-pixel viewport without document overflow. Existing bundle-size warning remains.
 - Remote CI: an earlier Linux/macOS run was verified successful; current milestone CI has not been verified. Do not equate local checks with remote CI success.
@@ -23,6 +23,12 @@ Updated: 2026-10-25. This file is the model-independent checkpoint. Read it befo
 6. Before stopping for a limit or interruption, record partial files, commands still running, failures and the very next action. Never store passwords or private experiment contents here.
 
 ## Active work
+
+October 25 — dimensional engine foundation and reference-inspired UI supersede the earlier design-choice checkpoint. Functions now opens `SpaceWorkspace`; existing Fold/editor remains reachable. Shared Space, worker geometry, Canvas/Three.js, rotations, 1–12D shape presets, slices, parallel/scatter views and tour controls are delivered. The user then supplied a spacecraft dashboard reference: adopted black glass panels, silver geometry, amber controls and stars. No user rating for this revision yet. Full dimensional brief remains incomplete; see **[delivery matrix](docs/dimensional-engine.md)** for exact implemented and pending features.
+
+Validation: 69 TypeScript tests, 25 backend tests, production build; browser checked worker restart, tesseract counts, empty sphere slice, 5D counts, scatter expansion, tour freeze, 12D bounded cube and equation-driven 3D surface. Desktop/mobile inspected. No 60fps guarantee, no remote CI verification. Next: obtain UI feedback, complete 1D/2D behaviors; retain Functions → Derivatives → Integrals priority and defer physics.
+
+### Historical checkpoints
 
 October 25 — three structural design prototypes: user rejected palette-only alternatives and asked to choose genuinely different designs before applying one across the product. Functions opens DesignStudies with A Orbital Instrument (edge-anchored controls on a starfield), B Living Manuscript (selectable terms and margin notes), C Dimensional Lens (linked selectable projections). All use the same bounded helix and share radius, pitch, camera and time state for fair comparison. These are interaction prototypes, not full equation editors. Workbench opens the existing Functions editor; Compare design concepts returns to the prototypes. Rejected uncommitted palette experiments were saved to /tmp and replaced; the committed Fold is preserved.
 
