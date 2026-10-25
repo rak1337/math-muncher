@@ -35,11 +35,15 @@ function ThreeView({data}:{data:Rendered|null}){
   scene.add(new THREE.Points(starGeometry,starMaterial));
   const grid=new THREE.GridHelper(8,16,0x151d32,0x0a0e19);grid.position.y=-1.6;scene.add(grid);
   const clear=()=>{while(group.children.length){const child=group.children[0] as THREE.Mesh;child.geometry?.dispose();const mat=child.material;if(Array.isArray(mat))mat.forEach(m=>m.dispose());else mat?.dispose();group.remove(child);}};
-  let probePoint:THREE.Vector3|null=null;
+  let probePoint:THREE.Vector3|null=null,framed=false;
   update.current=(d,index)=>{
    clear();probePoint=null;if(!d)return;
    const positions=d.projected.map(p=>[p[0]??0,p[1]??0,p[2]??0]);
    const valid=(i:number)=>positions[i]?.every(Number.isFinite);
+   if(!framed&&positions.some(p=>p.every(Number.isFinite))){
+    const radius=Math.max(1.15,...positions.filter(p=>p.every(Number.isFinite)).map(p=>Math.hypot(...p)));
+    camera.position.normalize().multiplyScalar(radius*3.2);framed=true;
+   }
    if(valid(index)){
     probePoint=new THREE.Vector3(...positions[index] as [number,number,number]);
     const markerGeometry=new THREE.BufferGeometry().setFromPoints([probePoint]);
@@ -50,7 +54,10 @@ function ThreeView({data}:{data:Rendered|null}){
    group.add(new THREE.Points(pointGeometry,new THREE.PointsMaterial({color:new THREE.Color(1.6,1.3,2.5),size:d.edges.length?.028:.035,transparent:true,opacity:d.points.length>500?.35:.8})));
    const lines=d.edges.filter(([a,b])=>valid(a)&&valid(b)).flatMap(([a,b])=>[...positions[a],...positions[b]]);
    const lineGeometry=new THREE.BufferGeometry();lineGeometry.setAttribute("position",new THREE.Float32BufferAttribute(lines,3));
-   group.add(new THREE.LineSegments(lineGeometry,new THREE.LineBasicMaterial({color:new THREE.Color(.4,.55,1.8),transparent:true,opacity:d.edges.length>1000?.5:.8})));
+   const cold=new THREE.Color(.25,.8,1.6),warm=new THREE.Color(1.7,.75,.45);
+   const colors=[];for(let i=0;i<lines.length;i+=3){const c=cold.clone().lerp(warm,Math.max(0,Math.min(1,(lines[i]+2)/4)));colors.push(c.r,c.g,c.b);}
+   lineGeometry.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+   group.add(new THREE.LineSegments(lineGeometry,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:d.edges.length>1000?.5:.8})));
    if(d.faces.length){const triangles=d.faces.filter(face=>face.every(valid)).flatMap(face=>face.flatMap(i=>positions[i]));const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(triangles,3));group.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x5e3ba4,transparent:true,opacity:.045,side:THREE.DoubleSide,depthWrite:false})));}
   };
   const observer=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h);composer.setSize(w,h);camera.aspect=w/Math.max(1,h);camera.setViewOffset(w,h,w>600?-w*.14:0,0,w,h);camera.updateProjectionMatrix();});observer.observe(el);
@@ -102,7 +109,7 @@ function CanvasView({data,mode,n,onPair,brush}:{data:Rendered|null;mode:"space"|
   }
   const scale=Math.min(w,h)*.36/range*view.scale,point=(p:number[])=>[w/2+view.x+p[0]*scale,h/2+view.y-(p[1]??0)*scale];
   ctx.strokeStyle="#344655";ctx.beginPath();ctx.moveTo(0,h/2+view.y);ctx.lineTo(w,h/2+view.y);if(n>1){ctx.moveTo(w/2+view.x,0);ctx.lineTo(w/2+view.x,h);}ctx.stroke();
-  ctx.font="11px monospace";ctx.fillStyle="#8295a7";for(let i=-4;i<=4;i++){const value=i*range/4,x=w/2+view.x+value*scale;ctx.fillText(value.toFixed(1),x+4,h/2+view.y+17);}
+  ctx.font="11px monospace";ctx.fillStyle="#8295a7";for(let i=-4;i<=4;i++){if(w<300)continue;const value=i*range/4,x=w/2+view.x+value*scale;ctx.fillText(value.toFixed(1),x+4,h/2+view.y+17);}
   ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.shadowColor="#625aff";ctx.shadowBlur=12;
   ctx.beginPath();for(const [a,b] of data.edges){const p=data.projected[a],q=data.projected[b];if(!p.every(Number.isFinite)||!q.every(Number.isFinite))continue;const u=point(p),v=point(q);ctx.moveTo(u[0],u[1]);ctx.lineTo(v[0],v[1]);}ctx.stroke();ctx.shadowBlur=0;
   ctx.fillStyle=ink;for(const p of finite){const q=point(p);ctx.beginPath();ctx.arc(q[0],q[1],data.edges.length?1.3:2,0,Math.PI*2);ctx.fill();}

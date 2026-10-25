@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { identity,orthonormal,detectDimension,ballVolume,axis,scalar,type Shape,type Space,type Matrix,type Rendered } from "./engine";
+import { Passage } from "./Passage";
 import { Viewport } from "./Viewport";
 import "./space.css";
+import "./compositions.css";
 const choices:Record<number,[Shape,string][]>={
  1:[["mapping","sin(x) mapping"],["prime-gaps","Prime gaps"]],
  2:[["rose","Rose curve"],["lissajous","Lissajous"],["cube","Square"]],
@@ -11,10 +13,11 @@ const choices:Record<number,[Shape,string][]>={
  6:[["cube","n-cube"],["simplex","n-simplex"],["cross","Cross-polytope"],["sphere","n-sphere"],["ball","Unit n-ball"]]
 };
 export function SpaceWorkspace({onWorkbench}:{onWorkbench:()=>void}){
- const [n,setN]=useState(4),[shape,setShape]=useState<Shape>("clifford"),[out,setOut]=useState<2|3>(3),[technique,setTechnique]=useState<"projection"|"slice">("projection");
- const [slices,setSlices]=useState<number[]>(Array(12).fill(0)),[rotations,setRotations]=useState<Record<string,number>>({"0,3":.58,"1,3":.32}),[plane,setPlane]=useState("0,3"),[auto,setAuto]=useState(false);
+ const [composition,setComposition]=useState<"field"|"atlas"|"folio">("field");
+ const [n,setN]=useState(3),[shape,setShape]=useState<Shape>("equation"),[out,setOut]=useState<2|3>(3),[technique,setTechnique]=useState<"projection"|"slice">("projection");
+ const [slices,setSlices]=useState<number[]>(Array(12).fill(0)),[rotations,setRotations]=useState<Record<string,number>>({}),[plane,setPlane]=useState("0,2"),[auto,setAuto]=useState(false);
  const [included,setIncluded]=useState<number[]>([]),[projection,setProjection]=useState<Matrix|null>(null),[tour,setTour]=useState(false),[mode,setMode]=useState<"space"|"parallel"|"matrix">("space");
- const [expression,setExpression]=useState(""),[applied,setApplied]=useState(""),[error,setError]=useState(""),[data,setData]=useState<Rendered|null>(null),[ms,setMs]=useState(0),[coarse,setCoarse]=useState(false);
+ const [expression,setExpression]=useState("z = sin(x) * cos(y)"),[applied,setApplied]=useState("z = sin(x) * cos(y)"),[error,setError]=useState(""),[data,setData]=useState<Rendered|null>(null),[ms,setMs]=useState(0),[coarse,setCoarse]=useState(false);
  const [brushAxis,setBrushAxis]=useState(0),[brushMin,setBrushMin]=useState(-1),[brushMax,setBrushMax]=useState(1),[brushing,setBrushing]=useState(false);
  const worker=useRef<Worker|null>(null),busy=useRef(false),pending=useRef<any>(null),currentKey=useRef(""),seq=useRef(0),settle=useRef<ReturnType<typeof setTimeout>|null>(null);
  const baseProjection=useMemo(()=>{const p=identity(n).slice(0,Math.min(out,n));while(p.length<2)p.push(Array(n).fill(0));if(n===1)return p;for(const i of included)if(i<n)p[i%p.length][i]=.5;return orthonormal(p);},[n,out,included]);
@@ -49,7 +52,8 @@ export function SpaceWorkspace({onWorkbench}:{onWorkbench:()=>void}){
   `SLICE · ${Array.from({length:Math.max(0,n-3)},(_,i)=>`${axis(i+3)} = ${slices[i+3].toFixed(2)}`).join(", ")}`:
   mode==="parallel"?`PARALLEL COORDINATES · ${n}D`:mode==="matrix"?`PAIRWISE PROJECTIONS · ${n}D`:`PROJECTION · ${n}D → ${Math.min(out,n)}D${auto?` · rotating ${plane.split(",").map(i=>axis(+i).toUpperCase()).join("")}`:""}`;
  const pairs=Array.from({length:n},(_,a)=>Array.from({length:n-a-1},(_,i)=>[a,a+i+1])).flat();
- return <section className="space-workspace">
+ return <section className={`space-workspace composition-${composition}`}>
+  <nav className="composition-switch" aria-label="Design compositions">{([["field","Light field"],["atlas","Coordinate atlas"],["folio","Dimensional passage"]] as const).map(([id,label])=><button key={id} aria-pressed={composition===id} onClick={()=>setComposition(id)}>{label}</button>)}</nav>
   <aside className="space-rail">
    <nav className="space-dimensions" aria-label="Dimensions">{[1,2,3,4,5].map(value=><button key={value} aria-pressed={n===value} onClick={()=>changeDimension(value)}>{value}D</button>)}<label>nD<input aria-label="Dimension count" type="number" min="1" max="12" value={n} onChange={e=>changeDimension(+e.target.value)}/></label></nav>
    <div className="space-presets" aria-label="Presets">{(choices[n]??choices[6]).map(([kind,label])=><button key={kind} aria-pressed={shape===kind} onClick={()=>{setShape(kind);setApplied("");setExpression("");setError("");setData(null);if(!["cube","sphere","ball"].includes(kind))setTechnique("projection");}}>{label}</button>)}</div>
@@ -70,7 +74,9 @@ export function SpaceWorkspace({onWorkbench}:{onWorkbench:()=>void}){
    <div className="space-stage-heading"><span>{(choices[n]??choices[6]).find(([key])=>key===shape)?.[1]??applied}</span><span>ℝ<sup>{n}</sup></span></div>
    <div className="space-readout" aria-label="Space coordinates"><span>ℝ{n} → ℝ{Math.min(n,out)}</span><span>{technique === "slice" ? "Axis section" : "Orthogonal projection"}</span><span>{data?.points.length ?? "—"} {shape === "cube" ? "vertices" : "samples"}</span></div>
    {n>1&&technique==="projection"&&<button className="space-motion" aria-pressed={auto} onClick={()=>{setTour(false);setAuto(!auto);}}>{auto?"Ⅱ Pause rotation":"▷ Rotate space"}</button>}
-   <Viewport data={data} three={out===3&&n>=3} mode={mode} n={n} brush={brushing?{axis:brushAxis,min:brushMin,max:brushMax}:null} onPair={(a,b)=>{setOut(2);setProjection([Array.from({length:n},(_,i)=>+(i===a)),Array.from({length:n},(_,i)=>+(i===b))]);setMode("space");setTour(false);setAuto(false);}}/>
+   {composition==="folio"&&<Passage data={data}/>}
+   <div className="space-primary"><Viewport data={data} three={out===3&&n>=3} mode={mode} n={n} brush={brushing?{axis:brushAxis,min:brushMin,max:brushMax}:null} onPair={(a,b)=>{setOut(2);setProjection([Array.from({length:n},(_,i)=>+(i===a)),Array.from({length:n},(_,i)=>+(i===b))]);setMode("space");setTour(false);setAuto(false);}}/></div>
+   {composition==="atlas"&&data&&n>1&&<div className="atlas-projections">{([[0,1],[0,Math.min(2,n-1)],[1,Math.min(2,n-1)]] as [number,number][]).filter(([a,b],i,all)=>a!==b&&all.findIndex(([c,d])=>c===a&&d===b)===i).map(([a,b])=><section className="atlas-cell" key={`${a},${b}`}><header><span>{axis(a)} × {axis(b)}</span><button aria-label={`Expand ${axis(a)} ${axis(b)} projection`} onClick={()=>{setRotations({});setOut(2);setProjection([Array.from({length:n},(_,i)=>+(i===a)),Array.from({length:n},(_,i)=>+(i===b))]);setMode("space");setAuto(false);setTour(false);}}>↗</button></header><Viewport data={{...data,projected:data.points.map(p=>[p[a],p[b]])}} three={false} mode="space" n={2} brush={null} onPair={()=>{}}/></section>)}</div>}
    <div className="space-caption">{!data?"Preparing geometry…":caption}{data&&data.points.length===0?" · EMPTY":""}</div>
    <div className="space-dock">   <form className="space-input" onSubmit={e=>{e.preventDefault();try{const detected=detectDimension(expression);if(detected>3)throw Error("General n-variable functions are not implemented yet. Use the nD shape presets.");const rhs=expression.replace(/^[yz]\s*=/,"");scalar(rhs,detected>=3?["x","y"]:["x"]);changeDimension(detected);setExpression(expression);setApplied(expression);setShape("equation");}catch(err){setError((err as Error).message);}}}><label htmlFor="space-expression">Equation</label><div><input id="space-expression" value={expression} onChange={e=>setExpression(e.target.value)} placeholder="z = sin(x) cos(y)" autoComplete="off" spellCheck={false}/><button aria-label="Visualize equation">Plot</button></div></form>
    {error&&<p className="space-error" role="alert">{error}</p>}

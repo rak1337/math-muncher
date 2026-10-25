@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-25
 
+- Added three switchable live compositions sharing equation state: Light field, Coordinate atlas with expandable orthogonal views, and Dimensional passage with linked sample projections. Added a cool-to-warm presentation ramp and initial geometry framing. Design selection pending.
+
 - Enlarged and offset the 3D composition; added a linked sample marker, camera-aware connector and keyboard-accessible coordinate inspector. Mobile keeps geometry centered above the inspector.
 
 - Added a luminous blue-violet rendering pass, live projection annotations and direct rotation control inspired by the supplied SodiumDream reference. Preserved the continuous canvas and real dimensional geometry; Clifford torus now opens by default.
