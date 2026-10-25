@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Rendered } from "./engine";
 
-const ink="#dae8f0", amber="#ffa552";
+const ink="#dae8f0", amber="#91baff";
 export function Viewport({data,three,mode,n,onPair,brush}:{data:Rendered|null;three:boolean;mode:"space"|"parallel"|"matrix";n:number;onPair:(a:number,b:number)=>void;brush:{axis:number;min:number;max:number}|null}){
  return three&&mode==="space"?<ThreeView data={data}/>:<CanvasView data={data} mode={mode} n={n} onPair={onPair} brush={brush}/>;
 }
@@ -19,7 +19,7 @@ function ThreeView({data}:{data:Rendered|null}){
   camera.position.set(4,2.8,4.8);
   const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=1;controls.maxDistance=30;
   const group=new THREE.Group();scene.add(group);
-  const grid=new THREE.GridHelper(8,16,0x34404a,0x17212a);grid.position.y=-1.6;scene.add(grid);
+  const grid=new THREE.GridHelper(8,16,0x253045,0x111925);grid.position.y=-1.6;scene.add(grid);
   const clear=()=>{while(group.children.length){const child=group.children[0] as THREE.Mesh;child.geometry?.dispose();const mat=child.material;if(Array.isArray(mat))mat.forEach(m=>m.dispose());else mat?.dispose();group.remove(child);}};
   update.current=d=>{
    clear();if(!d)return;
@@ -27,7 +27,7 @@ function ThreeView({data}:{data:Rendered|null}){
    const valid=(i:number)=>positions[i]?.every(Number.isFinite);
    const points=positions.filter(p=>p.every(Number.isFinite)).flat();
    const pointGeometry=new THREE.BufferGeometry();pointGeometry.setAttribute("position",new THREE.Float32BufferAttribute(points,3));
-   group.add(new THREE.Points(pointGeometry,new THREE.PointsMaterial({color:0xffcc94,size:d.edges.length?.025:.035,transparent:true,opacity:.8})));
+   group.add(new THREE.Points(pointGeometry,new THREE.PointsMaterial({color:0xe9f1ff,size:d.edges.length?.025:.035,transparent:true,opacity:.8})));
    const lines=d.edges.filter(([a,b])=>valid(a)&&valid(b)).flatMap(([a,b])=>[...positions[a],...positions[b]]);
    const lineGeometry=new THREE.BufferGeometry();lineGeometry.setAttribute("position",new THREE.Float32BufferAttribute(lines,3));
    group.add(new THREE.LineSegments(lineGeometry,new THREE.LineBasicMaterial({color:0xd5e4ed,transparent:true,opacity:.82})));
