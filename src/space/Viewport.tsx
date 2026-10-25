@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import type { Rendered } from "./engine";
 
-const ink="#dae8f0", amber="#91baff";
+const ink="#a3baff", amber="#91baff";
 export function Viewport({data,three,mode,n,onPair,brush}:{data:Rendered|null;three:boolean;mode:"space"|"parallel"|"matrix";n:number;onPair:(a:number,b:number)=>void;brush:{axis:number;min:number;max:number}|null}){
  return three&&mode==="space"?<ThreeView data={data}/>:<CanvasView data={data} mode={mode} n={n} onPair={onPair} brush={brush}/>;
 }
@@ -13,13 +17,20 @@ function ThreeView({data}:{data:Rendered|null}){
  useEffect(()=>{
   const el=host.current;if(!el)return;
   let renderer:THREE.WebGLRenderer;
-  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch{setError("WebGL is unavailable. Choose 2D projection to use Canvas.");return;}
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));el.appendChild(renderer.domElement);
+  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch{setError("WebGL is unavailable. Choose 2D projection to use Canvas.");return;}
+  renderer.setClearColor(0x000000,1);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));el.appendChild(renderer.domElement);
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,.01,100);
-  camera.position.set(4,2.8,4.8);
+  camera.position.set(3,2.1,3.6);
+  const composer=new EffectComposer(renderer);
+  const renderPass=new RenderPass(scene,camera),bloom=new UnrealBloomPass(new THREE.Vector2(512,512),.5,.35,.7),output=new OutputPass();
+  composer.addPass(renderPass);composer.addPass(bloom);composer.addPass(output);
   const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=1;controls.maxDistance=30;
   const group=new THREE.Group();scene.add(group);
-  const grid=new THREE.GridHelper(8,16,0x253045,0x111925);grid.position.y=-1.6;scene.add(grid);
+  const starGeometry=new THREE.BufferGeometry();
+  starGeometry.setAttribute("position",new THREE.Float32BufferAttribute(Array.from({length:180},(_,i)=>[Math.sin(i*127.1)*18,Math.cos(i*71.7)*18,Math.sin(i*39.3)*18]).flat(),3));
+  const starMaterial=new THREE.PointsMaterial({color:0x647496,size:.018,transparent:true,opacity:.6});
+  scene.add(new THREE.Points(starGeometry,starMaterial));
+  const grid=new THREE.GridHelper(8,16,0x151d32,0x0a0e19);grid.position.y=-1.6;scene.add(grid);
   const clear=()=>{while(group.children.length){const child=group.children[0] as THREE.Mesh;child.geometry?.dispose();const mat=child.material;if(Array.isArray(mat))mat.forEach(m=>m.dispose());else mat?.dispose();group.remove(child);}};
   update.current=d=>{
    clear();if(!d)return;
@@ -27,16 +38,16 @@ function ThreeView({data}:{data:Rendered|null}){
    const valid=(i:number)=>positions[i]?.every(Number.isFinite);
    const points=positions.filter(p=>p.every(Number.isFinite)).flat();
    const pointGeometry=new THREE.BufferGeometry();pointGeometry.setAttribute("position",new THREE.Float32BufferAttribute(points,3));
-   group.add(new THREE.Points(pointGeometry,new THREE.PointsMaterial({color:0xe9f1ff,size:d.edges.length?.025:.035,transparent:true,opacity:.8})));
+   group.add(new THREE.Points(pointGeometry,new THREE.PointsMaterial({color:new THREE.Color(1.6,1.3,2.5),size:d.edges.length?.028:.035,transparent:true,opacity:d.points.length>500?.35:.8})));
    const lines=d.edges.filter(([a,b])=>valid(a)&&valid(b)).flatMap(([a,b])=>[...positions[a],...positions[b]]);
    const lineGeometry=new THREE.BufferGeometry();lineGeometry.setAttribute("position",new THREE.Float32BufferAttribute(lines,3));
-   group.add(new THREE.LineSegments(lineGeometry,new THREE.LineBasicMaterial({color:0xd5e4ed,transparent:true,opacity:.82})));
-   if(d.faces.length){const triangles=d.faces.filter(face=>face.every(valid)).flatMap(face=>face.flatMap(i=>positions[i]));const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(triangles,3));group.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xadc5d7,transparent:true,opacity:.055,side:THREE.DoubleSide,depthWrite:false})));}
+   group.add(new THREE.LineSegments(lineGeometry,new THREE.LineBasicMaterial({color:new THREE.Color(.4,.55,1.8),transparent:true,opacity:d.edges.length>1000?.5:.8})));
+   if(d.faces.length){const triangles=d.faces.filter(face=>face.every(valid)).flatMap(face=>face.flatMap(i=>positions[i]));const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(triangles,3));group.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x5e3ba4,transparent:true,opacity:.045,side:THREE.DoubleSide,depthWrite:false})));}
   };
-  const observer=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();});observer.observe(el);
+  const observer=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h);composer.setSize(w,h);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();});observer.observe(el);
   let frame=0;
-  const animate=()=>{frame=requestAnimationFrame(animate);if(document.hidden)return;controls.update();renderer.render(scene,camera);};animate();
-  return()=>{cancelAnimationFrame(frame);observer.disconnect();controls.dispose();clear();grid.geometry.dispose();(grid.material as THREE.Material).dispose();renderer.dispose();el.replaceChildren();update.current=null;};
+  const animate=()=>{frame=requestAnimationFrame(animate);if(document.hidden)return;controls.update();composer.render();};animate();
+  return()=>{cancelAnimationFrame(frame);observer.disconnect();controls.dispose();clear();grid.geometry.dispose();(grid.material as THREE.Material).dispose();starGeometry.dispose();starMaterial.dispose();bloom.dispose();output.dispose();renderPass.dispose();composer.dispose();renderer.dispose();el.replaceChildren();update.current=null;};
  },[]);
  useEffect(()=>{update.current?.(data);},[data]);
  return <div className="space-webgl" ref={host} role="img" aria-label="Interactive three-dimensional projection; drag to orbit, scroll to zoom">{error&&<p role="alert">{error}</p>}</div>;
@@ -70,7 +81,7 @@ function CanvasView({data,mode,n,onPair,brush}:{data:Rendered|null;mode:"space"|
   const scale=Math.min(w,h)*.36/range*view.scale,point=(p:number[])=>[w/2+view.x+p[0]*scale,h/2+view.y-(p[1]??0)*scale];
   ctx.strokeStyle="#344655";ctx.beginPath();ctx.moveTo(0,h/2+view.y);ctx.lineTo(w,h/2+view.y);if(n>1){ctx.moveTo(w/2+view.x,0);ctx.lineTo(w/2+view.x,h);}ctx.stroke();
   ctx.font="11px monospace";ctx.fillStyle="#8295a7";for(let i=-4;i<=4;i++){const value=i*range/4,x=w/2+view.x+value*scale;ctx.fillText(value.toFixed(1),x+4,h/2+view.y+17);}
-  ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.shadowColor=ink;ctx.shadowBlur=3;
+  ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.shadowColor="#625aff";ctx.shadowBlur=12;
   ctx.beginPath();for(const [a,b] of data.edges){const p=data.projected[a],q=data.projected[b];if(!p.every(Number.isFinite)||!q.every(Number.isFinite))continue;const u=point(p),v=point(q);ctx.moveTo(u[0],u[1]);ctx.lineTo(v[0],v[1]);}ctx.stroke();ctx.shadowBlur=0;
   ctx.fillStyle=ink;for(const p of finite){const q=point(p);ctx.beginPath();ctx.arc(q[0],q[1],data.edges.length?1.3:2,0,Math.PI*2);ctx.fill();}
  },[data,size,view,mode,n,brush]);

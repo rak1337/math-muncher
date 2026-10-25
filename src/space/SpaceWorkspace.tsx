@@ -11,7 +11,7 @@ const choices:Record<number,[Shape,string][]>={
  6:[["cube","n-cube"],["simplex","n-simplex"],["cross","Cross-polytope"],["sphere","n-sphere"],["ball","Unit n-ball"]]
 };
 export function SpaceWorkspace({onWorkbench}:{onWorkbench:()=>void}){
- const [n,setN]=useState(4),[shape,setShape]=useState<Shape>("cube"),[out,setOut]=useState<2|3>(3),[technique,setTechnique]=useState<"projection"|"slice">("projection");
+ const [n,setN]=useState(4),[shape,setShape]=useState<Shape>("clifford"),[out,setOut]=useState<2|3>(3),[technique,setTechnique]=useState<"projection"|"slice">("projection");
  const [slices,setSlices]=useState<number[]>(Array(12).fill(0)),[rotations,setRotations]=useState<Record<string,number>>({"0,3":.58,"1,3":.32}),[plane,setPlane]=useState("0,3"),[auto,setAuto]=useState(false);
  const [included,setIncluded]=useState<number[]>([]),[projection,setProjection]=useState<Matrix|null>(null),[tour,setTour]=useState(false),[mode,setMode]=useState<"space"|"parallel"|"matrix">("space");
  const [expression,setExpression]=useState(""),[applied,setApplied]=useState(""),[error,setError]=useState(""),[data,setData]=useState<Rendered|null>(null),[ms,setMs]=useState(0),[coarse,setCoarse]=useState(false);
@@ -68,6 +68,8 @@ export function SpaceWorkspace({onWorkbench}:{onWorkbench:()=>void}){
   </div></details>
   <div className="space-stage" key={n}>
    <div className="space-stage-heading"><span>{(choices[n]??choices[6]).find(([key])=>key===shape)?.[1]??applied}</span><span>ℝ<sup>{n}</sup></span></div>
+   <div className="space-readout" aria-label="Space coordinates"><span>ℝ{n} → ℝ{Math.min(n,out)}</span><span>{technique === "slice" ? "Axis section" : "Orthogonal projection"}</span><span>{data?.points.length ?? "—"} {shape === "cube" ? "vertices" : "samples"}</span></div>
+   {n>1&&technique==="projection"&&<button className="space-motion" aria-pressed={auto} onClick={()=>{setTour(false);setAuto(!auto);}}>{auto?"Ⅱ Pause rotation":"▷ Rotate space"}</button>}
    <Viewport data={data} three={out===3&&n>=3} mode={mode} n={n} brush={brushing?{axis:brushAxis,min:brushMin,max:brushMax}:null} onPair={(a,b)=>{setOut(2);setProjection([Array.from({length:n},(_,i)=>+(i===a)),Array.from({length:n},(_,i)=>+(i===b))]);setMode("space");setTour(false);setAuto(false);}}/>
    <div className="space-caption">{!data?"Preparing geometry…":caption}{data&&data.points.length===0?" · EMPTY":""}</div>
    <div className="space-dock">   <form className="space-input" onSubmit={e=>{e.preventDefault();try{const detected=detectDimension(expression);if(detected>3)throw Error("General n-variable functions are not implemented yet. Use the nD shape presets.");const rhs=expression.replace(/^[yz]\s*=/,"");scalar(rhs,detected>=3?["x","y"]:["x"]);changeDimension(detected);setExpression(expression);setApplied(expression);setShape("equation");}catch(err){setError((err as Error).message);}}}><label htmlFor="space-expression">Equation</label><div><input id="space-expression" value={expression} onChange={e=>setExpression(e.target.value)} placeholder="z = sin(x) cos(y)" autoComplete="off" spellCheck={false}/><button aria-label="Visualize equation">Plot</button></div></form>
