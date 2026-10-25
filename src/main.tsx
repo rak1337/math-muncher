@@ -18,6 +18,7 @@ import { MathExplorer } from "./MathExplorer";
 import { ResearchWorkbench } from "./ResearchWorkbench";
 import "./workbench-theme.css";
 import { Fold } from "./Fold";
+import { DesignStudies } from "./DesignStudies";
 import { PhysicsStudio as PhysicsLab } from "./PhysicsStudio";
 type Mode =
   | "Math explorer"
@@ -99,6 +100,7 @@ const presets = [
 const colors = ["#edb867", "#b89afa", "#63cccf"];
 function App() {
   const [showFold, setShowFold] = useState(true);
+  const [designStudies,setDesignStudies]=useState(true);
   const canvasRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ x: number; y: number; center: [number, number] } | null>(null);
   const [center, setCenter] = useState<[number, number]>([0, 0]);
@@ -236,7 +238,7 @@ function App() {
       </header>
       <main id="workspace-content" tabIndex={-1}>
         <section className="heading"><h1>{mode}</h1></section>
-        {mode === "Functions" && showFold && <Fold onPlot={() => setShowFold(false)} />}
+        {mode === "Functions" && showFold && (designStudies?<DesignStudies onExit={()=>setDesignStudies(false)}/>:<><button className="fold-return" onClick={()=>setDesignStudies(true)}>Compare design concepts</button><Fold onPlot={() => setShowFold(false)} /></>)}
         {mode === "Functions" && !showFold && <button className="fold-return" onClick={() => setShowFold(true)}>eⁱθ · Open the Fold</button>}
         {mode === "Math explorer" && (
           <MathExplorer

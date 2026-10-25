@@ -28,3 +28,8 @@ The first Fold received 3/10: the equation and graph were liked, but the large h
 ## Functions first
 
 User priority is Functions, Derivatives, Integrals, then physics/rest. The real-function form now shares the dimensional construction stage. Equation-kind and dimension controls occupy one desktop row; editable bounds and labelled axes establish the mathematical domain. Keep applied expressions when switching representations. Camera gestures have keyboard/slider alternatives. Overall acceptance requires the user's 9/10; no implementation milestone alone satisfies that.
+
+
+## Structural prototypes for selection
+
+The user rejected palette-only variants. DesignStudies.tsx and design-studies.css implement three distinct screen structures around the same helix: Orbital Instrument uses a full canvas and edge instruments; Living Manuscript connects term selection to marginal explanation and controls; Dimensional Lens uses selectable orthographic projections around a main view. Playback is opt-in; stars are static. These are bounded comparison prototypes, with the existing workbench one action away. Await the user's choice before applying a visual system to other tools.

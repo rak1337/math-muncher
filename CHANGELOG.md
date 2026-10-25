@@ -4,6 +4,9 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-25
 
+- Added three separate interactive Functions design studies: Orbital Instrument, Living Manuscript and Dimensional Lens. They compare spatial controls, term-linked annotations and linked projections using the same helix; the existing workbench remains accessible. Design selection pending.
+
+
 - Integrated real-function editing into the dimensional stage, with sampling intervals, scaled axes, zoom, direct/keyboard camera rotation and retained applied formulas across representation/dimension switches. Refocused delivery on Functions, then Derivatives and Integrals; physics deferred.
 
 
