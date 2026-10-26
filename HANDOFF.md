@@ -24,6 +24,8 @@ Updated: 2026-10-26. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 26 — user rejected oversized type/compact plots. Consolidated typography overrides into one compact scale; navigation 48px tall, theme buttons 30px. Expanded plotting stage to viewport minus 205px and enlarged supporting charts via SVG framing. Added shared inspection sweep to existing motion playback; starts animated unless reduced motion is requested, pointer inspection/slider pauses. Browser verified running and pause states and desktop composition. Build, 71 frontend/25 backend tests pass. User visual acceptance pending.
+
 October 26 — user requested less wasted top space, smaller primary plot and larger bottom-left text. Reduced header/appearance spacing, capped desktop plot area at 500px with 44/56 primary/support split, and made the curve use available horizontal width. Editor 26px, readout 16px; controls visible without desktop scrolling. Mobile retains stacked plots with reduced primary allocation. Browser inspected current revision after restarting stopped dev server. Build and 71 frontend/25 backend tests passed.
 
 October 26 — user rejected Nebula/Deep space; removed both choices and unused atmosphere component. Quiet and Starfield plus all four palettes remain. Increased navigation to 15px, theme choices 14px, plot headings 16px, descriptions 12px, readouts 14px and formula heading 28px; sans-serif UI, serif mathematics. Supporting plot tick sizes compensate for SVG scaling. Mobile secondary plots stack vertically. Browser verified desktop composition and 390px without overflow. Build, 71 frontend and 25 backend tests passed; no new tests for styling-only changes. Next: user reviews typography.
