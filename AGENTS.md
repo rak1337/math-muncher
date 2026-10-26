@@ -18,4 +18,4 @@ Make the best decision that will elevate all three: the user experience (UX), de
 
 ## Current priority
 
-Landing-page/theme refinement comes before further feature work. The user rated the current direction 7/10 and requires their own 9/10 acceptance. The latest user request supersedes the cosmic reference: start fresh from first principles, with a live mathematical instrument as the entry page. Do not declare a rating yourself. Real readable controls, responsive layouts, keyboard interaction and honest capability copy are required.
+The user selected the October 26 GPT Image reference (Explore mathematics visually, real surface, linked controls, topic cards) plus the local “one function, three views” HTML for finer interaction and typography. This supersedes the rejected five-concept gallery. Match the selected composition using working native controls and real mathematical geometry. No screenshot-as-interface. User acceptance at 9/10 remains pending; do not rate the design yourself. Functions, derivatives and integrals remain ahead of physics expansion.

@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-26
 
+- Replaced rejected design studies with the user-selected cosmic exploration page: live sine-cosine surface, linked slices/contours and analytic partials, parameter controls, equation handoff and topic navigation. Research deep links open the intended complex/integer section.
+
 - Restarted the entry design around the live plotting workspace after the reference-led landing was rejected. Added a restrained instrument shell, horizontal mathematics navigation and integrated equation dock; removed promotional imagery and cards from the entry flow.
 
 - Refined the reference-led landing with native readable text, responsive cards, real equation controls, inline validation, focus states and an accessible About dialog. Preserved the chosen cosmic artwork and existing mathematical workspace.
