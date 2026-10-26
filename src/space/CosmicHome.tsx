@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DesignPreviews } from './DesignPreviews';
 import { SpaceWorkspace } from './SpaceWorkspace';
 import { SurfaceStudy } from './SurfaceStudy';
 import { surfaceExpression } from './surface-study-math';
@@ -9,7 +10,9 @@ function TopicArt({kind}:{kind:string}){return <svg viewBox="0 0 180 100" aria-h
 export function CosmicHome({onWorkbench}:{onWorkbench:()=>void}){
  const [workspace,setWorkspace]=useState<{n:number;expression:string}|null>(null),[draft,setDraft]=useState(''),[error,setError]=useState('');
  const [surface,setSurface]=useState({a:1,b:1,c:1,scale:1});
+ const [preview,setPreview]=useState(true);
  const open=()=>setWorkspace({n:3,expression:surfaceExpression(surface)});
+ if(preview)return <DesignPreviews onExit={()=>setPreview(false)}/>;
  if(workspace)return <div className="cosmic-live"><header className="ce-nav"><button className="ce-brand ce-brand-button" onClick={()=>setWorkspace(null)} aria-label="Back to Explore"><span className="ce-mark">∞</span>One More Dimension</button><nav aria-label="Main navigation"><button onClick={()=>setWorkspace(null)}>Explore</button><span className="ce-current">Functions</span><a href="?workspace=Derivatives">Derivatives</a><a href="?workspace=Integrals">Integrals</a><a href="?workspace=Vectors%20%26%20matrices">Linear Algebra</a><a href="?workspace=Research%20workbench">Research</a></nav><button className="ce-workbench-link" onClick={onWorkbench}>Equation tools ↗</button></header><SpaceWorkspace initialDimension={workspace.n} initialExpression={workspace.expression} onWorkbench={onWorkbench}/></div>;
  return <div className="cosmic-explore">
   <header className="ce-nav"><a className="ce-brand" href="?workspace=Functions"><span className="ce-mark">∞</span>One More Dimension</a><nav aria-label="Main navigation"><a href="?workspace=Functions" aria-current="page">Explore</a><button onClick={onWorkbench}>Functions</button><a href="?workspace=Derivatives">Calculus</a><a href="?workspace=Vectors%20%26%20matrices">Linear Algebra</a><button onClick={open}>Dimensions</button><a href="?workspace=Research%20workbench&research=plots">Complex</a><a href="?workspace=Research%20workbench&research=integers">Number Theory</a><a href="?workspace=Reality%20lab">Physics</a><a href="?workspace=Math%20explorer">Learn</a></nav><button className="ce-get-started" onClick={open}>Get started</button></header>
