@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { scalar } from './engine';
+import { SpaceAtmosphere } from './SpaceAtmosphere';
 import { EquationLabel } from './EquationLabel';
 import './design-previews.css';
 const palettes=['Moonlight','Aurora','Ultraviolet','Solar dust'];
@@ -40,7 +41,7 @@ export function DesignPreviews({onExit}:{onExit:()=>void}){
   <header className="dp-nav"><button className="dp-brand" onClick={onExit}>◌ <span>One More Dimension</span></button><span className="dp-active">Functions</span><a href="?workspace=Derivatives">Derivatives</a><a href="?workspace=Integrals">Integrals</a><button onClick={onExit} className="dp-tools">All tools ↗</button></header>
   <div className="dp-theme-bar"><div role="group" aria-label="Colour scheme"><span>Palette</span>{palettes.map((name,i)=><button key={name} aria-pressed={palette===i} onClick={()=>setPalette(i)}><i className={`dp-swatch dp-swatch-${i}`}/>{name}</button>)}</div><div role="group" aria-label="Space atmosphere"><span>Space</span>{atmospheres.map((name,i)=><button key={name} aria-pressed={atmosphere===i} onClick={()=>setAtmosphere(i)}>{name}</button>)}</div></div>
   <main className="dp-universe">
-   <div className="dp-nebula" aria-hidden="true"/><div className="dp-planet" aria-hidden="true"/><div className="dp-stars" aria-hidden="true">{Array.from({length:180},(_,i)=><i key={i} style={{left:`${(i*37.73)%100}%`,top:`${(i*61.17)%100}%`,opacity:.15+(i%5)*.1,width:i%17===0?2:1,height:i%17===0?2:1}}/>)}</div>
+   {atmosphere>=2&&<SpaceAtmosphere/>}<div className="dp-stars" aria-hidden="true">{Array.from({length:180},(_,i)=><i key={i} style={{left:`${(i*37.73)%100}%`,top:`${(i*61.17)%100}%`,opacity:.15+(i%5)*.1,width:i%17===0?2:1,height:i%17===0?2:1}}/>)}</div>
    <div className="dp-equation"><EquationLabel expression={`y = ${expression}`}/></div>
 
    <div className="dp-views">{[0,1,2,3].map(figure)}</div>
