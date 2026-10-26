@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { scalar } from './engine';
-import { SpaceAtmosphere } from './SpaceAtmosphere';
 import { EquationLabel } from './EquationLabel';
 import './design-previews.css';
 const palettes=['Moonlight','Aurora','Ultraviolet','Solar dust'];
-const atmospheres=['Quiet','Starfield','Nebula','Deep space'];
+const atmospheres=['Quiet','Starfield'];
 const names=['Curve','Radial surface','Slope','Accumulated area'];
 export function DesignPreviews({onExit}:{onExit:()=>void}){
  const design=3;
@@ -28,7 +27,7 @@ export function DesignPreviews({onExit}:{onExit:()=>void}){
    <defs><linearGradient id={`dp-light-${kind}`}><stop stopColor="var(--dp-cool)"/><stop offset=".55" stopColor="var(--dp-mid)"/><stop offset="1" stopColor="var(--dp-warm)"/></linearGradient></defs>
    {kind===1?<>{Array.from({length:19},(_,i)=><path key={i} d={surfacePath((i+1)*.25)} fill="none" stroke={`url(#dp-light-${kind})`} strokeOpacity={.22+i*.025} strokeWidth=".8"/>)}{Array.from({length:20},(_,j)=><path key={j} d={Array.from({length:40},(_,i)=>{const p=surface(i/8)[j*4];return Number.isFinite(p.y)&&Math.abs(f(i/8))<4?`${i?'L':'M'}${p.x},${p.y}`:'';}).join(' ')} fill="none" stroke="var(--dp-mid)" strokeOpacity=".18" strokeWidth=".6"/>)}<path d={surfacePath(Math.min(Math.abs(x),4.75))} fill="none" stroke="var(--dp-warm)" strokeWidth="1.6"/></>:<>
     <path d="M28 150H572M300 30V270" stroke="#a4b6da" strokeOpacity=".16" strokeWidth=".7"/>
-    {[-6,-3,3,6].map(v=><text key={v} x={300+v*44} y="168" textAnchor="middle">{v}</text>)}
+    {[-6,-3,3,6].map(v=><text key={v} style={{fontSize:kind===0?13:26}} x={300+v*44} y="168" textAnchor="middle">{v}</text>)}
     <path d={path(graph[kind],5.7)} stroke={`url(#dp-light-${kind})`} fill="none" strokeWidth="7" opacity=".08"/>
     <path d={path(graph[kind],5.7)} stroke={`url(#dp-light-${kind})`} fill="none" strokeWidth="1.3"/>
     <path d={`M${300+x*44} 35V265`} stroke="#b8c6e0" strokeWidth=".7" strokeDasharray="2 5" opacity=".5"/>
@@ -41,7 +40,7 @@ export function DesignPreviews({onExit}:{onExit:()=>void}){
   <header className="dp-nav"><button className="dp-brand" onClick={onExit}>◌ <span>One More Dimension</span></button><span className="dp-active">Functions</span><a href="?workspace=Derivatives">Derivatives</a><a href="?workspace=Integrals">Integrals</a><button onClick={onExit} className="dp-tools">All tools ↗</button></header>
   <div className="dp-theme-bar"><div role="group" aria-label="Colour scheme"><span>Palette</span>{palettes.map((name,i)=><button key={name} aria-pressed={palette===i} onClick={()=>setPalette(i)}><i className={`dp-swatch dp-swatch-${i}`}/>{name}</button>)}</div><div role="group" aria-label="Space atmosphere"><span>Space</span>{atmospheres.map((name,i)=><button key={name} aria-pressed={atmosphere===i} onClick={()=>setAtmosphere(i)}>{name}</button>)}</div></div>
   <main className="dp-universe">
-   {atmosphere>=2&&<SpaceAtmosphere/>}<div className="dp-stars" aria-hidden="true">{Array.from({length:180},(_,i)=><i key={i} style={{left:`${(i*37.73)%100}%`,top:`${(i*61.17)%100}%`,opacity:.15+(i%5)*.1,width:i%17===0?2:1,height:i%17===0?2:1}}/>)}</div>
+   <div className="dp-stars" aria-hidden="true">{Array.from({length:180},(_,i)=><i key={i} style={{left:`${(i*37.73)%100}%`,top:`${(i*61.17)%100}%`,opacity:.15+(i%5)*.1,width:i%17===0?2:1,height:i%17===0?2:1}}/>)}</div>
    <div className="dp-equation"><EquationLabel expression={`y = ${expression}`}/></div>
 
    <div className="dp-views">{[0,1,2,3].map(figure)}</div>
