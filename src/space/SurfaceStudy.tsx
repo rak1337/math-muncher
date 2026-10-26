@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { surfaceSample } from './surface-study-math';
-export function SurfaceStudy(){
- const [a,setA]=useState(1),[b,setB]=useState(1),[c,setC]=useState(1),[scale,setScale]=useState(1);
+export function SurfaceStudy({parameters,onChange}:{parameters:{a:number;b:number;c:number;scale:number};onChange:(value:{a:number;b:number;c:number;scale:number})=>void}){
+ const {a,b,c,scale}=parameters;
+ const setA=(a:number)=>onChange({...parameters,a}),setB=(b:number)=>onChange({...parameters,b}),setC=(c:number)=>onChange({...parameters,c}),setScale=(scale:number)=>onChange({...parameters,scale});
  const [view,setView]=useState('Surface'),[px,setPx]=useState(.6),[py,setPy]=useState(.4),[yaw,setYaw]=useState(-.64);
  const f=(x:number,y:number)=>surfaceSample(x,y,a,b,c).value;
  const inspected=surfaceSample(px,py,a,b,c);

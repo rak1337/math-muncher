@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { identity,orthonormal,detectDimension,ballVolume,axis,scalar,type Shape,type Space,type Matrix,type Rendered } from "./engine";
+import { EquationLabel } from "./EquationLabel";
 import { Passage } from "./Passage";
 import { Viewport } from "./Viewport";
 import "./space.css";
@@ -70,7 +71,7 @@ export function SpaceWorkspace({onWorkbench,initialDimension=3,initialExpression
    <button className="space-legacy" onClick={onWorkbench}>Existing equation tools ↗</button>
   </div></details>
   <div className="space-stage" key={n}>
-   <div className="space-stage-heading"><span>{(choices[n]??choices[6]).find(([key])=>key===shape)?.[1]??applied}</span><span>ℝ<sup>{n}</sup></span></div>
+   <div className="space-stage-heading"><span>{shape==="equation"?<EquationLabel expression={applied}/>:((choices[n]??choices[6]).find(([key])=>key===shape)?.[1]??applied)}</span><span>ℝ<sup>{n}</sup></span></div>
    <div className="space-readout" aria-label="Space coordinates"><span>ℝ{n} → ℝ{Math.min(n,out)}</span><span>{technique === "slice" ? "Axis section" : "Orthogonal projection"}</span><span>{data?.points.length ?? "—"} {shape === "cube" ? "vertices" : "samples"}</span></div>
    {n>1&&technique==="projection"&&<button className="space-motion" aria-pressed={auto} onClick={()=>{setTour(false);setAuto(!auto);}}>{auto?"Ⅱ Pause rotation":"▷ Rotate space"}</button>}
    {composition==="folio"&&<Passage data={data}/>}

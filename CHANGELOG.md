@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-26
 
+- Preserve landing function parameters when opening the dimensional workspace and returning to Explore; typeset applied equations with accessible mathematical notation.
+
 - Refined surface lighting and carried the selected landing treatment into Functions navigation, equation controls and sample inspection; preserved numerical geometry and dimensional interactions.
 
 - Replaced rejected design studies with the user-selected cosmic exploration page: live sine-cosine surface, linked slices/contours and analytic partials, parameter controls, equation handoff and topic navigation. Research deep links open the intended complex/integer section.
