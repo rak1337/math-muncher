@@ -48,3 +48,45 @@
  .dp-design-3 .dp-views{grid-template-columns:1fr;grid-template-rows:37% 21% 21% 21%;gap:0}.dp-design-3 .dp-universe{height:1050px}.dp-design-3 .dp-view-0{grid-column:1;grid-row:1}.dp-design-3 .dp-view-1{grid-row:2}.dp-design-3 .dp-view-2{grid-row:3}.dp-design-3 .dp-view-3{grid-row:4;grid-column:1}
  .dp-dock{gap:14px}.dp-dock form{width:100%}.dp-form-bottom>span{font-size:13px}.dp-inspect{width:40%}.dp-parameters{width:54%}.dp-parameters output{font-size:13px}.dp-parameters label{gap:7px;grid-template-columns:14px 1fr 38px}
 }
+/* Research density: give related views space instead of reserving a hero. */
+.dp-nav{min-height:56px;padding-block:3px}
+.dp-theme-bar{padding:4px 0 10px}
+.dp-design-3 .dp-universe{height:calc(100svh - 300px);min-height:430px}
+.dp-design-3 .dp-equation{top:14px;font-size:25px}
+.dp-design-3 .dp-views{inset:54px 0 0;grid-template-rows:48% 52%;gap:8px 24px}
+.dp-design-3 .dp-view-0 svg{transform:none}
+.dp-dock{min-height:130px;padding:12px 0 18px;align-items:center}
+.dp-parameters{width:300px;flex-shrink:0}
+.dp-parameters label{grid-template-columns:26px 1fr 58px;gap:14px;height:48px}
+.dp-parameters label>span{font:24px/1.4 Georgia,serif;color:#d6e1f2}
+.dp-parameters output{font:18px/1.4 ui-monospace,monospace;color:#e0e8f6;font-variant-numeric:tabular-nums}
+.dp-inspect{font-size:16px}.dp-inspect button{font-size:15px}
+@media(min-width:701px) and (max-width:1100px){.dp-dock{gap:24px}.dp-dock form{flex:1;min-width:220px}.dp-inspect{width:150px;flex-shrink:0}.dp-parameters{width:235px}}
+@media(max-width:700px){
+ .dp-nav{min-height:56px}.dp-design-3 .dp-universe{height:850px;min-height:0}
+ .dp-design-3 .dp-views{grid-template-rows:28% 24% 24% 24%;inset:50px 0 0;gap:0}
+ .dp-dock{gap:14px}.dp-dock form{width:100%}.dp-inspect{width:100%;display:flex;align-items:center;gap:20px}.dp-inspect label{flex:1}.dp-inspect button{white-space:nowrap}
+ .dp-parameters{width:100%}.dp-parameters label{grid-template-columns:26px 1fr 58px}.dp-parameters output{font-size:18px}
+}
+/* Research density: keep the equation and all linked views close to the controls. */
+.dp-nav{min-height:58px;padding-block:4px}
+.dp-theme-bar{padding:4px 0 10px}
+.dp-design-3 .dp-universe{height:calc(100svh - 290px);min-height:410px;max-height:640px}
+.dp-design-3 .dp-equation{top:12px;font-size:26px}
+.dp-design-3 .dp-views{inset:48px 0 0;grid-template-rows:48% 52%;gap:8px 24px}
+.dp-design-3 .dp-view-0 svg{transform:none}
+.dp-dock{min-height:130px;padding:10px 0 18px;align-items:center}
+.dp-dock form{width:460px;flex-shrink:1;min-width:0}
+.dp-dock form>label{font:26px/1.4 Georgia,serif}
+.dp-dock input:not([type=range]){font:26px/1.4 Georgia,serif;padding:8px 0}
+.dp-form-bottom{min-height:56px;gap:16px}.dp-form-bottom>span{font-size:16px;color:#c5d1e4;font-variant-numeric:tabular-nums}
+.dp-form-bottom button{font-size:16px}
+@media(max-width:700px){
+ .dp-nav{min-height:54px}.dp-design-3 .dp-universe{height:820px;min-height:0;max-height:none}
+ .dp-design-3 .dp-views{inset:46px 0 0;grid-template-rows:28% 24% 24% 24%;gap:0}
+ .dp-design-3 .dp-equation{font-size:23px;top:10px}
+ .dp-dock form{width:100%;flex-shrink:0}.dp-dock input:not([type=range]){font-size:25px}
+ .dp-form-bottom>span{font-size:15px}.dp-dock{padding-top:4px}
+}
+@media(min-width:701px){.dp-design-3 .dp-universe{height:52svh;min-height:380px;max-height:500px}.dp-design-3 .dp-views{grid-template-rows:44% 56%}}
+.dp-dock form>label>span{font:24px/1.4 Georgia,serif;color:#b8c7df}

@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-26
 
+- Compressed flight-deck header and main plot, brought controls upward and enlarged the bottom-left equation editor and readout.
+
 - Removed rejected Nebula/Deep space options; retained all palettes and Quiet/Starfield. Enlarged flight-deck typography and controls, improved label contrast and stacked secondary plots on phones.
 
 - Rebuilt Nebula and Deep space with textured dust, a distant galaxy and layered stars; removed the flat haze and planet cutout while preserving Quiet/Starfield and every palette.
