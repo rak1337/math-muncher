@@ -29,6 +29,8 @@ function ThreeView({data}:{data:Rendered|null}){
   composer.addPass(renderPass);composer.addPass(bloom);composer.addPass(output);
   const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=1;controls.maxDistance=30;
   const group=new THREE.Group();scene.add(group);
+  scene.add(new THREE.AmbientLight(0xb8caff,.8));
+  const keyLight=new THREE.DirectionalLight(0xffe1be,2);keyLight.position.set(-3,5,4);scene.add(keyLight);
   const starGeometry=new THREE.BufferGeometry();
   starGeometry.setAttribute("position",new THREE.Float32BufferAttribute(Array.from({length:180},(_,i)=>[Math.sin(i*127.1)*18,Math.cos(i*71.7)*18,Math.sin(i*39.3)*18]).flat(),3));
   const starMaterial=new THREE.PointsMaterial({color:0x647496,size:.018,transparent:true,opacity:.6});
@@ -58,7 +60,15 @@ function ThreeView({data}:{data:Rendered|null}){
    const colors=[];for(let i=0;i<lines.length;i+=3){const c=cold.clone().lerp(warm,Math.max(0,Math.min(1,(lines[i]+2)/4)));colors.push(c.r,c.g,c.b);}
    lineGeometry.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
    group.add(new THREE.LineSegments(lineGeometry,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:d.edges.length>1000?.5:.8})));
-   if(d.faces.length){const triangles=d.faces.filter(face=>face.every(valid)).flatMap(face=>face.flatMap(i=>positions[i]));const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(triangles,3));group.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x5e3ba4,transparent:true,opacity:.045,side:THREE.DoubleSide,depthWrite:false})));}
+   if(d.faces.length){
+    const triangles=d.faces.filter(face=>face.every(valid)).flatMap(face=>face.flatMap(i=>positions[i]));
+    const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(triangles,3));
+    const heights=positions.filter(p=>p.every(Number.isFinite)).map(p=>p[2]),lo=Math.min(...heights),hi=Math.max(...heights);
+    const low=new THREE.Color(0x2166c2),middle=new THREE.Color(0x8656bc),high=new THREE.Color(0xeab56c),surfaceColors=[];
+    for(let i=0;i<triangles.length;i+=3){const t=(triangles[i+2]-lo)/Math.max(hi-lo,1e-9);const color=t<.5?low.clone().lerp(middle,t*2):middle.clone().lerp(high,(t-.5)*2);surfaceColors.push(color.r,color.g,color.b);}
+    geo.setAttribute("color",new THREE.Float32BufferAttribute(surfaceColors,3));geo.computeVertexNormals();
+    group.add(new THREE.Mesh(geo,new THREE.MeshPhongMaterial({vertexColors:true,shininess:35,specular:0x425574,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})));
+   }
   };
   const observer=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h);composer.setSize(w,h);camera.aspect=w/Math.max(1,h);camera.setViewOffset(w,h,w>600?-w*.14:0,0,w,h);camera.updateProjectionMatrix();});observer.observe(el);
   let frame=0;
