@@ -22,71 +22,41 @@
 .dp-dock{background:linear-gradient(transparent,var(--dp-base) 25%)}.dp-dock input[type=range]{accent-color:var(--dp-mid)}.dp-active{border-color:var(--dp-mid)}.dp-view svg circle{fill:var(--dp-warm)}.dp-universe:before{background:radial-gradient(ellipse at 65% 55%,rgba(var(--dp-cloud),.08),transparent 65%)}
 @media(max-width:700px){.dp-theme-bar{gap:8px}.dp-theme-bar button{font-size:10px;padding:7px}.dp-theme-bar>div>span{margin-right:2px}}
 
-/* Readable instrument typography: serif reserved for equations. */
-.design-preview{font-size:16px;line-height:1.5}
-.dp-brand{font:500 20px/1.3 system-ui,sans-serif!important}
-.dp-nav{gap:28px;min-height:76px;height:auto;padding-block:8px;font-size:15px}
-.dp-theme-bar>div>span{font-size:13px;color:#aebbd0}
-.dp-theme-bar button{font-size:14px;padding:9px 13px;min-height:40px}
-.dp-equation,.dp-design-3 .dp-equation{font-size:28px}
-.dp-view-title{font:500 16px/1.4 system-ui,sans-serif!important;color:#d8e2f2!important}
-.dp-view-title span{font:12px/1.5 system-ui,sans-serif;color:#a9b7ce;margin-top:4px}
-.dp-view svg text{font:13px system-ui,sans-serif;fill:#a2b1ca}
-.dp-dock form>label{font:24px/1.5 Georgia,serif}
-.dp-dock input:not([type=range]){font:24px/1.5 Georgia,serif}
-.dp-form-bottom>span{font-size:14px;color:#aebbd0}
-.dp-form-bottom button{font-size:15px;min-height:44px}
-.dp-inspect{font-size:14px;width:190px;color:#b3c0d5}
-.dp-inspect button{font-size:14px;min-height:44px;color:#bac9e0}
-.dp-parameters{width:260px}.dp-parameters label{grid-template-columns:18px 1fr 45px;height:44px}
-.dp-parameters output{font:14px/1.4 ui-monospace,monospace;color:#b6c5dc}
-.dp-dock{gap:32px;min-height:150px}.dp-dock form{width:430px}
-@media(max-width:700px){
- .dp-nav{gap:16px;font-size:14px;min-height:64px;flex-wrap:wrap}.dp-brand{font-size:20px!important}.dp-tools{font-size:13px!important}
- .dp-theme-bar{gap:12px}.dp-theme-bar>div{gap:3px}.dp-theme-bar>div>span{font-size:12px}.dp-theme-bar button{font-size:13px;padding:8px;min-height:40px}
- .dp-equation,.dp-design-3 .dp-equation{font-size:24px}.dp-view-title{font-size:15px!important}.dp-view-title span{font-size:12px;max-width:160px}
- .dp-design-3 .dp-views{grid-template-columns:1fr;grid-template-rows:37% 21% 21% 21%;gap:0}.dp-design-3 .dp-universe{height:1050px}.dp-design-3 .dp-view-0{grid-column:1;grid-row:1}.dp-design-3 .dp-view-1{grid-row:2}.dp-design-3 .dp-view-2{grid-row:3}.dp-design-3 .dp-view-3{grid-row:4;grid-column:1}
- .dp-dock{gap:14px}.dp-dock form{width:100%}.dp-form-bottom>span{font-size:13px}.dp-inspect{width:40%}.dp-parameters{width:54%}.dp-parameters output{font-size:13px}.dp-parameters label{gap:7px;grid-template-columns:14px 1fr 38px}
-}
-/* Research density: give related views space instead of reserving a hero. */
-.dp-nav{min-height:56px;padding-block:3px}
-.dp-theme-bar{padding:4px 0 10px}
-.dp-design-3 .dp-universe{height:calc(100svh - 300px);min-height:430px}
-.dp-design-3 .dp-equation{top:14px;font-size:25px}
-.dp-design-3 .dp-views{inset:54px 0 0;grid-template-rows:48% 52%;gap:8px 24px}
+
+/* One compact control scale; the plots own the workspace. */
+.design-preview{font:14px/1.45 system-ui,sans-serif;padding:0 24px}
+.dp-nav{height:48px;min-height:0;padding:0;gap:25px;font-size:13px}
+.dp-brand{font:500 16px/1.3 system-ui,sans-serif!important}
+.dp-active{padding:8px 0}
+.dp-theme-bar{padding:3px 0 7px;gap:10px}
+.dp-theme-bar>div>span{font-size:11px;color:#a4b2c9}
+.dp-theme-bar button{font-size:12px;padding:5px 9px;min-height:30px}
+.dp-design-3 .dp-universe{height:calc(100svh - 205px);min-height:560px;max-height:none}
+.dp-design-3 .dp-equation{top:12px;font-size:21px}
+.dp-design-3 .dp-views{inset:44px 0 0;grid-template-rows:54% 46%;gap:8px 20px}
 .dp-design-3 .dp-view-0 svg{transform:none}
-.dp-dock{min-height:130px;padding:12px 0 18px;align-items:center}
-.dp-parameters{width:300px;flex-shrink:0}
-.dp-parameters label{grid-template-columns:26px 1fr 58px;gap:14px;height:48px}
-.dp-parameters label>span{font:24px/1.4 Georgia,serif;color:#d6e1f2}
-.dp-parameters output{font:18px/1.4 ui-monospace,monospace;color:#e0e8f6;font-variant-numeric:tabular-nums}
-.dp-inspect{font-size:16px}.dp-inspect button{font-size:15px}
-@media(min-width:701px) and (max-width:1100px){.dp-dock{gap:24px}.dp-dock form{flex:1;min-width:220px}.dp-inspect{width:150px;flex-shrink:0}.dp-parameters{width:235px}}
+.dp-design-3 .dp-view-1,.dp-design-3 .dp-view-2,.dp-design-3 .dp-view-3{padding-top:42px}
+.dp-view-title{font:500 14px/1.4 system-ui,sans-serif!important;color:#ced9ec!important;top:9px}
+.dp-view-title span{font:11px/1.4 system-ui,sans-serif;color:#9aaac2;margin-top:3px}
+.dp-view svg text{font:13px system-ui,sans-serif;fill:#9eafc9}
+.dp-dock{min-height:92px;padding:8px 0 12px;gap:28px;align-items:center}
+.dp-dock form{width:430px;min-width:0;flex-shrink:1}
+.dp-dock form>label{font:21px/1.4 Georgia,serif;gap:10px}
+.dp-dock form>label>span{font:19px/1.4 Georgia,serif;color:#b8c7df}
+.dp-dock input:not([type=range]){font:21px/1.4 Georgia,serif;padding:5px 0}
+.dp-form-bottom{min-height:40px;gap:12px}
+.dp-form-bottom>span{font-size:13px;color:#b5c4dc;font-variant-numeric:tabular-nums}
+.dp-form-bottom button{font-size:13px;padding:7px 20px;min-height:34px}
+.dp-inspect{font-size:12px;width:180px;color:#adbed7}
+.dp-inspect button{font-size:12px;min-height:30px;padding:5px 0}
+.dp-parameters{width:230px}.dp-parameters label{height:34px;grid-template-columns:16px 1fr 38px;gap:10px}
+.dp-parameters label>span{font:18px Georgia,serif}.dp-parameters output{font:12px ui-monospace,monospace;color:#adbed7}
 @media(max-width:700px){
- .dp-nav{min-height:56px}.dp-design-3 .dp-universe{height:850px;min-height:0}
- .dp-design-3 .dp-views{grid-template-rows:28% 24% 24% 24%;inset:50px 0 0;gap:0}
- .dp-dock{gap:14px}.dp-dock form{width:100%}.dp-inspect{width:100%;display:flex;align-items:center;gap:20px}.dp-inspect label{flex:1}.dp-inspect button{white-space:nowrap}
- .dp-parameters{width:100%}.dp-parameters label{grid-template-columns:26px 1fr 58px}.dp-parameters output{font-size:18px}
+ .design-preview{padding:0 14px}.dp-nav{gap:12px;font-size:12px;height:46px}.dp-brand span{display:none}.dp-tools{font-size:12px!important}
+ .dp-theme-bar{gap:4px}.dp-theme-bar>div{gap:2px}.dp-theme-bar>div>span{font-size:10px;margin-right:3px}.dp-theme-bar button{font-size:11px;padding:6px;min-height:32px}
+ .dp-design-3 .dp-universe{height:1120px;min-height:0}.dp-design-3 .dp-equation{font-size:20px}
+ .dp-design-3 .dp-views{grid-template-columns:1fr;grid-template-rows:28% 24% 24% 24%;gap:0;inset:42px 0 0}
+ .dp-design-3 .dp-view-0{grid-column:1;grid-row:1}.dp-design-3 .dp-view-1{grid-row:2}.dp-design-3 .dp-view-2{grid-row:3}.dp-design-3 .dp-view-3{grid-row:4;grid-column:1}
+ .dp-dock{gap:12px}.dp-dock form{width:100%;flex-shrink:0}.dp-inspect{width:40%}.dp-parameters{width:54%}
 }
-/* Research density: keep the equation and all linked views close to the controls. */
-.dp-nav{min-height:58px;padding-block:4px}
-.dp-theme-bar{padding:4px 0 10px}
-.dp-design-3 .dp-universe{height:calc(100svh - 290px);min-height:410px;max-height:640px}
-.dp-design-3 .dp-equation{top:12px;font-size:26px}
-.dp-design-3 .dp-views{inset:48px 0 0;grid-template-rows:48% 52%;gap:8px 24px}
-.dp-design-3 .dp-view-0 svg{transform:none}
-.dp-dock{min-height:130px;padding:10px 0 18px;align-items:center}
-.dp-dock form{width:460px;flex-shrink:1;min-width:0}
-.dp-dock form>label{font:26px/1.4 Georgia,serif}
-.dp-dock input:not([type=range]){font:26px/1.4 Georgia,serif;padding:8px 0}
-.dp-form-bottom{min-height:56px;gap:16px}.dp-form-bottom>span{font-size:16px;color:#c5d1e4;font-variant-numeric:tabular-nums}
-.dp-form-bottom button{font-size:16px}
-@media(max-width:700px){
- .dp-nav{min-height:54px}.dp-design-3 .dp-universe{height:820px;min-height:0;max-height:none}
- .dp-design-3 .dp-views{inset:46px 0 0;grid-template-rows:28% 24% 24% 24%;gap:0}
- .dp-design-3 .dp-equation{font-size:23px;top:10px}
- .dp-dock form{width:100%;flex-shrink:0}.dp-dock input:not([type=range]){font-size:25px}
- .dp-form-bottom>span{font-size:15px}.dp-dock{padding-top:4px}
-}
-@media(min-width:701px){.dp-design-3 .dp-universe{height:52svh;min-height:380px;max-height:500px}.dp-design-3 .dp-views{grid-template-rows:44% 56%}}
-.dp-dock form>label>span{font:24px/1.4 Georgia,serif;color:#b8c7df}
+.dp-dock form>label>span{white-space:nowrap;flex-shrink:0}
