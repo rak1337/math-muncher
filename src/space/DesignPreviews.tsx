@@ -2,10 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { scalar } from './engine';
 import { EquationLabel } from './EquationLabel';
 import './design-previews.css';
-const concepts=['Orbital observatory','Mathematical constellation','Event horizon','Research flight deck'];
+const palettes=['Moonlight','Aurora','Ultraviolet','Solar dust'];
+const atmospheres=['Quiet','Starfield','Nebula','Deep space'];
 const names=['Curve','Radial surface','Slope','Accumulated area'];
 export function DesignPreviews({onExit}:{onExit:()=>void}){
- const [design,setDesign]=useState(0),[focus,setFocus]=useState(0),[draft,setDraft]=useState('a*sin(b*x)'),[expression,setExpression]=useState(draft),[a,setA]=useState(1.3),[b,setB]=useState(2.2),[x,setX]=useState(1.2),[error,setError]=useState(''),[playing,setPlaying]=useState(false),[time,setTime]=useState(0);
+ const design=3;
+ const [palette,setPalette]=useState(0),[atmosphere,setAtmosphere]=useState(1);
+ const [focus,setFocus]=useState(0),[draft,setDraft]=useState('a*sin(b*x)'),[expression,setExpression]=useState(draft),[a,setA]=useState(1.3),[b,setB]=useState(2.2),[x,setX]=useState(1.2),[error,setError]=useState(''),[playing,setPlaying]=useState(false),[time,setTime]=useState(0);
  const compile=useMemo(()=>scalar(expression,['x','a','b']),[expression]);
  const f=(v:number)=>compile([v,a,b]);
  useEffect(()=>{if(!playing)return;let id=0,last=0;const tick=(now:number)=>{if(now-last>33){setTime(t=>t+.033);last=now;}id=requestAnimationFrame(tick);};id=requestAnimationFrame(tick);return()=>cancelAnimationFrame(id);},[playing]);
@@ -21,8 +24,8 @@ export function DesignPreviews({onExit}:{onExit:()=>void}){
  const figure=(kind:number)=> <section key={kind} className={`dp-view dp-view-${kind} ${focus===kind?'is-focus':''}`}>
   <button className="dp-view-title" onClick={()=>setFocus(kind)} aria-pressed={focus===kind}>{names[kind]} <span>{kind===1?'z = f(√(x²+y²))':kind===2?'numerical derivative':kind===3?'∫ from −6 to x · trapezoidal':''}</span></button>
   <svg viewBox="0 0 600 300" role="img" aria-label={`${names[kind]} of ${expression}`} onPointerMove={e=>{if(kind===1)return;const r=e.currentTarget.getBoundingClientRect();setX(Math.max(-6,Math.min(6,((e.clientX-r.left)/r.width*600-300)/44)));}}>
-   <defs><linearGradient id={`dp-light-${kind}`}><stop stopColor="#6fcded"/><stop offset=".55" stopColor="#b7b2f9"/><stop offset="1" stopColor="#e2bca0"/></linearGradient></defs>
-   {kind===1?<>{Array.from({length:19},(_,i)=><path key={i} d={surfacePath((i+1)*.25)} fill="none" stroke={`url(#dp-light-${kind})`} strokeOpacity={.22+i*.025} strokeWidth=".8"/>)}{Array.from({length:20},(_,j)=><path key={j} d={Array.from({length:40},(_,i)=>{const p=surface(i/8)[j*4];return Number.isFinite(p.y)&&Math.abs(f(i/8))<4?`${i?'L':'M'}${p.x},${p.y}`:'';}).join(' ')} fill="none" stroke="#99a6e4" strokeOpacity=".18" strokeWidth=".6"/>)}<path d={surfacePath(Math.min(Math.abs(x),4.75))} fill="none" stroke="#f2e6dd" strokeWidth="1.6"/></>:<>
+   <defs><linearGradient id={`dp-light-${kind}`}><stop stopColor="var(--dp-cool)"/><stop offset=".55" stopColor="var(--dp-mid)"/><stop offset="1" stopColor="var(--dp-warm)"/></linearGradient></defs>
+   {kind===1?<>{Array.from({length:19},(_,i)=><path key={i} d={surfacePath((i+1)*.25)} fill="none" stroke={`url(#dp-light-${kind})`} strokeOpacity={.22+i*.025} strokeWidth=".8"/>)}{Array.from({length:20},(_,j)=><path key={j} d={Array.from({length:40},(_,i)=>{const p=surface(i/8)[j*4];return Number.isFinite(p.y)&&Math.abs(f(i/8))<4?`${i?'L':'M'}${p.x},${p.y}`:'';}).join(' ')} fill="none" stroke="var(--dp-mid)" strokeOpacity=".18" strokeWidth=".6"/>)}<path d={surfacePath(Math.min(Math.abs(x),4.75))} fill="none" stroke="var(--dp-warm)" strokeWidth="1.6"/></>:<>
     <path d="M28 150H572M300 30V270" stroke="#a4b6da" strokeOpacity=".16" strokeWidth=".7"/>
     {[-6,-3,3,6].map(v=><text key={v} x={300+v*44} y="168" textAnchor="middle">{v}</text>)}
     <path d={path(graph[kind],5.7)} stroke={`url(#dp-light-${kind})`} fill="none" strokeWidth="7" opacity=".08"/>
@@ -33,15 +36,15 @@ export function DesignPreviews({onExit}:{onExit:()=>void}){
    </>}
   </svg>
  </section>;
- return <div className={`design-preview dp-design-${design} dp-focus-${focus}`}>
+ return <div className={`design-preview dp-design-${design} dp-focus-${focus} dp-palette-${palette} dp-atmosphere-${atmosphere}`}>
   <header className="dp-nav"><button className="dp-brand" onClick={onExit}>◌ <span>One More Dimension</span></button><span className="dp-active">Functions</span><a href="?workspace=Derivatives">Derivatives</a><a href="?workspace=Integrals">Integrals</a><button onClick={onExit} className="dp-tools">All tools ↗</button></header>
-  <nav className="dp-picker" aria-label="Design previews">{concepts.map((name,i)=><button key={name} onClick={()=>{setDesign(i);setFocus(0);}} aria-pressed={design===i}>{name}</button>)}</nav>
+  <div className="dp-theme-bar"><div role="group" aria-label="Colour scheme"><span>Palette</span>{palettes.map((name,i)=><button key={name} aria-pressed={palette===i} onClick={()=>setPalette(i)}><i className={`dp-swatch dp-swatch-${i}`}/>{name}</button>)}</div><div role="group" aria-label="Space atmosphere"><span>Space</span>{atmospheres.map((name,i)=><button key={name} aria-pressed={atmosphere===i} onClick={()=>setAtmosphere(i)}>{name}</button>)}</div></div>
   <main className="dp-universe">
-   <div className="dp-stars" aria-hidden="true">{Array.from({length:90},(_,i)=><i key={i} style={{left:`${(i*37.73)%100}%`,top:`${(i*61.17)%100}%`,opacity:.15+(i%5)*.1}}/>)}</div>
+   <div className="dp-nebula" aria-hidden="true"/><div className="dp-planet" aria-hidden="true"/><div className="dp-stars" aria-hidden="true">{Array.from({length:180},(_,i)=><i key={i} style={{left:`${(i*37.73)%100}%`,top:`${(i*61.17)%100}%`,opacity:.15+(i%5)*.1,width:i%17===0?2:1,height:i%17===0?2:1}}/>)}</div>
    <div className="dp-equation"><EquationLabel expression={`y = ${expression}`}/></div>
-   {design===1&&<svg className="dp-links" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path d="M250 220L510 310L790 160M510 310L700 490"/></svg>}
+
    <div className="dp-views">{[0,1,2,3].map(figure)}</div>
-   {design===2&&<nav className="dp-orbit-nav" aria-label="Focused view">{names.map((name,i)=><button key={name} aria-pressed={focus===i} onClick={()=>setFocus(i)}>{name}</button>)}</nav>}
+
   </main>
   <footer className="dp-dock"><form onSubmit={e=>{e.preventDefault();try{scalar(draft,['x','a','b']);setExpression(draft);setError('');}catch(err){setError((err as Error).message);}}}><label><span>y =</span><input aria-label="Preview equation" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={240} spellCheck={false} aria-invalid={!!error}/></label><div className="dp-form-bottom"><span>{draft!==expression?'Unapplied changes':`x = ${x.toFixed(2)} · f(x) = ${Number.isFinite(f(x))?f(x).toFixed(3):'undefined'}`}</span><button>Plot</button></div>{error&&<p role="alert">{error}</p>}</form>
   <div className="dp-inspect"><label>Inspect x<input type="range" min="-6" max="6" step=".01" value={x} onChange={e=>setX(+e.target.value)}/></label><button aria-pressed={playing} onClick={()=>setPlaying(!playing)}>{playing?'Pause motion':'Play motion'}</button></div>

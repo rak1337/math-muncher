@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-26
 
+- Kept the user-selected Research flight deck and added four independent palettes and four space-atmosphere levels for visual comparison.
+
 - Added four selectable space-themed composition prototypes with shared equation/parameter state, linked sampled plots, radial surface and opt-in motion. Existing tools remain available.
 
 - Preserve landing function parameters when opening the dimensional workspace and returning to Explore; typeset applied equations with accessible mathematical notation.
