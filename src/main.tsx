@@ -221,13 +221,13 @@ function App() {
     history.pushState({}, "", url);
     window.scrollTo({ top: 0 });
   };
-  const calculusDeck = mode === "Derivatives" || mode === "Integrals";
+  const calculusDeck = mode !== "Functions" || !showFold;
   return (
     <div className={`app${calculusDeck ? ` calculus-deck dp-palette-${deckAppearance.palette} dp-atmosphere-${deckAppearance.atmosphere}` : ""}${plotMode ? " canvas-workbench" : " document-workbench"}${mode === "Reality lab" ? " physics-workbench" : ""}`}>
       <a className="skip-link" href="#workspace-content">
         Skip to workspace
       </a>
-      {calculusDeck && <DeckNavigation active={mode as "Derivatives" | "Integrals"} appearance={deckAppearance} onHome={() => openWorkspace("Functions")} onExit={() => setToolsOpen(value => !value)} />}
+      {calculusDeck && <DeckNavigation active={mode} appearance={deckAppearance} onHome={() => openWorkspace("Functions")} onExit={() => setToolsOpen(value => !value)} />}
       <header className="appbar" hidden={calculusDeck && !toolsOpen}>
         <nav aria-label="Workspaces">
         <a className="brand" href="?workspace=Functions" aria-label="One More Dimension home" title="One More Dimension" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openWorkspace("Functions"); }}>
