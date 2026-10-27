@@ -24,6 +24,8 @@ Updated: 2026-10-26. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 27 — replaced two playback buttons with one stable-width action toggle: Pause while running, Play while paused. Browser verified Pause switches accessible label to Play. Production build passed.
+
 October 27 — consolidated range fields, Set range, Follow pointer and Play/Pause into one desktop toolbar row; narrowed fields and reclaimed plot inset. Narrow screens may wrap. Browser verified desktop row; production build passed.
 
 October 27 — moved Follow pointer and explicit Play/Pause into one visible plot-top group beside range controls. Unified button height, borders, typography, active and focus states; playback buttons explicitly type=button so they do not submit range form. Adjusted plot inset to prevent control/scale-label overlap and wrapped group for narrow screens. Browser verified toggle on/off previously and current placement; production build passes.

@@ -85,3 +85,4 @@
 .dp-design-3 .dp-views{top:78px}
 @media(min-width:701px) and (max-width:1050px){.dp-range{max-width:none}.dp-range input{width:48px}.dp-range button,.dp-range .dp-interaction-controls button{font-size:11px;padding-inline:7px}.dp-equation{max-width:30%}}
 @media(max-width:700px){.dp-range{flex-wrap:wrap;max-width:100%;padding-bottom:20px;gap:7px}.dp-range input{width:68px}.dp-interaction-controls{flex-basis:auto;margin-left:0}.dp-sample-note{left:0;right:auto}.dp-design-3 .dp-views{top:160px}.dp-equation{max-width:100%}}
+.dp-range .dp-playback button{min-width:68px}

@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-27
 
+- Simplified playback to one Play/Pause toggle.
+
 - Consolidated plot range and interaction controls into one compact desktop row.
 
 - Grouped Follow pointer and Play/Pause at the top of the plot with consistent styling and explicit state labels.
