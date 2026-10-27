@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-27
 
+- Grouped Follow pointer and Play/Pause at the top of the plot with consistent styling and explicit state labels.
+
 - Increased bounded sampling for wide ranges, corrected associated quadrature spacing, and stopped out-of-domain radial marker clamping; reduced decorative rendering on dense plots.
 
 - Added editable 2D plot bounds, generated ticks and sampled vertical fitting; corrected playback timing to elapsed time and exposed uniform-sampling limitations.
