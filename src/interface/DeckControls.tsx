@@ -43,8 +43,8 @@ export function AppearanceMenu({ palette, atmosphere, setPalette, setAtmosphere 
   </details>;
 }
 
-export function PlaybackButton({ playing, onToggle }: { playing: boolean; onToggle: () => void }) {
-  return <div className="dp-playback"><button type="button" aria-label={playing ? 'Pause animation' : 'Play animation'} onClick={onToggle}>{playing ? 'Ⅱ Pause' : '▷ Play'}</button></div>;
+export function PlaybackButton({ playing, onToggle, disabled = false, subject = "animation" }: { playing: boolean; onToggle: () => void; disabled?: boolean; subject?: string }) {
+  return <div className="dp-playback"><button type="button" disabled={disabled} aria-label={`${playing ? "Pause" : "Play"} ${subject}`} onClick={onToggle}>{playing ? 'Ⅱ Pause' : '▷ Play'}</button></div>;
 }
 
 export function DeckNavigation({ active, onExit, onHome, appearance }: {

@@ -1,5 +1,6 @@
+import { PlaybackButton } from "./interface/DeckControls";
 import { useEffect, useMemo, useState } from "react";
-import { Pause, Play, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { PhysicsLab as Lessons } from "./Explore";
 import { simulate, type System } from "./dynamics";
 import "./physics-studio.css";
@@ -57,7 +58,7 @@ export function PhysicsStudio({active=true}:{active?:boolean}){
      <circle cx={pos[0]} cy={pos[1]} r="15" fill="#97cfff" opacity=".12"/><circle cx={pos[0]} cy={pos[1]} r="6" fill="#d9edff"/>
      <path d="M80,490H180 M80,486V494 M180,486V494" stroke="#829abd"/><text x="80" y="510" fill="#8096b5" fontSize="12">{(extent*100/230).toFixed(2)} {model.unit==="rad"?"m":model.unit}</text>
     </svg>
-    <div className="ps-playback"><button aria-label={playing?"Pause simulation":"Play simulation"} onClick={()=>{if(time>=end)setTime(0);setPlaying(!playing);}}>{playing?<Pause size={18}/>:<Play size={18}/>}</button><input aria-label="Simulation time" type="range" min="0" max={end} step={1/60} value={time} onChange={e=>{setPlaying(false);setTime(+e.target.value);}}/><button aria-label="Reset simulation" onClick={()=>{setPlaying(false);setTime(0);}}><RotateCcw size={17}/></button></div>
+    <div className="ps-playback"><PlaybackButton subject="simulation" playing={playing} onToggle={()=>{if(time>=end)setTime(0);setPlaying(!playing);}}/><input aria-label="Simulation time" type="range" min="0" max={end} step={1/60} value={time} onChange={e=>{setPlaying(false);setTime(+e.target.value);}}/><button aria-label="Reset simulation" onClick={()=>{setPlaying(false);setTime(0);}}><RotateCcw size={17}/></button></div>
     {result.stopped&&<p role="status" className="ps-warning">Trajectory stopped at the close-approach or numerical safety boundary.</p>}
    </section>
   </div>

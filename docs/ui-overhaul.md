@@ -25,4 +25,4 @@ Commit working milestones with actual dates. Run relevant frontend tests and bui
 
 ## Next implementation
 
-Extract the shared deck shell and theme state, then migrate Derivatives without changing its computation engine. Audit existing routing and full-workspace controls before replacing presentation.
+Shared shell and initial calculus layout are implemented; playback controls are shared across animation, physics and algorithm views. Remaining gates: live browser interaction/responsive verification, theme-state synchronization, individual research/scanner/learning and dimensional layouts, and final user review. Check HANDOFF.md for the precise browser state.
