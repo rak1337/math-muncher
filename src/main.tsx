@@ -18,6 +18,7 @@ import { MathExplorer } from "./MathExplorer";
 import { ResearchWorkbench } from "./ResearchWorkbench";
 import "./workbench-theme.css";
 import { Fold } from "./Fold";
+import { CalculusViews } from "./interface/CalculusViews";
 import { DeckNavigation, useDeckAppearance } from "./interface/DeckControls";
 import "./interface/calculus-deck.css";
 import { CosmicHome } from "./space/CosmicHome";
@@ -102,6 +103,7 @@ const presets = [
 const colors = ["#edb867", "#b89afa", "#63cccf"];
 function App() {
   const deckAppearance = useDeckAppearance();
+  const [secantDelta, setSecantDelta] = useState(1);
   const [toolsOpen, setToolsOpen] = useState(false);
 
   const [showFold, setShowFold] = useState(true);
@@ -452,6 +454,7 @@ function App() {
                               stroke="#75a7ff"
                               strokeWidth="3"
                             />
+                            {mode === "Derivatives" && Number.isFinite(f(point + secantDelta)) && Number.isFinite(value) && <><path d={path(x => value + (f(point + secantDelta)-value)/secantDelta*(x-point))} fill="none" stroke="var(--dp-cool)" strokeWidth="1.4" strokeDasharray="4 5"/><circle cx={sx(point+secantDelta)} cy={sy(f(point+secantDelta))} r="4" fill="var(--dp-cool)"/></>}
                             {mode === "Derivatives" && (
                               <>
                                 <path
@@ -548,6 +551,7 @@ function App() {
                     </form>
                   )}
                 </div>
+                {(mode === "Derivatives" || mode === "Integrals") && <CalculusViews mode={mode} formula={formula} params={params} point={point} lower={lower} upper={upper} rectangles={rectangles} onPoint={setPoint} onRectangles={setRectangles} onDelta={setSecantDelta}/>}
                 <aside className="controls">
                   <section className="control-card">
                     <div className="panel-title">
