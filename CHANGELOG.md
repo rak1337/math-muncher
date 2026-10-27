@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-27
 
+- Extracted reusable flight-deck navigation, appearance and playback controls; palette and atmosphere preferences survive reloads.
+
 - Restored the SVG navigation logo and established the approved flight deck as the tracked whole-app UI/UX baseline.
 
 - Simplified playback to one Play/Pause toggle.

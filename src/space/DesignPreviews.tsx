@@ -3,12 +3,12 @@ import { sampleFlight } from './sample-flight';
 import { scalar } from './engine';
 import { EquationLabel } from './EquationLabel';
 import './design-previews.css';
-const palettes=['Moonlight','Aurora','Ultraviolet','Solar dust'];
-const atmospheres=['Quiet','Starfield'];
+import { DeckNavigation, PlaybackButton, useDeckAppearance } from '../interface/DeckControls';
 const names=['Curve','Radial surface','Slope','Accumulated area'];
 export function DesignPreviews({onExit}:{onExit:()=>void}){
  const design=3;
- const [palette,setPalette]=useState(0),[atmosphere,setAtmosphere]=useState(1);
+ const appearance=useDeckAppearance();
+ const {palette,atmosphere}=appearance;
  const [followPointer,setFollowPointer]=useState(false);
  const [focus,setFocus]=useState(0),[draft,setDraft]=useState('a*sin(b*x)'),[expression,setExpression]=useState(draft),[a,setA]=useState(1.3),[b,setB]=useState(2.2),[x,setX]=useState(1.2),[error,setError]=useState(''),[playing,setPlaying]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches),[time,setTime]=useState(0);
  const [bounds,setBounds]=useState({min:-6,max:6}),[rangeMin,setRangeMin]=useState('-6'),[rangeMax,setRangeMax]=useState('6');
@@ -51,12 +51,12 @@ export function DesignPreviews({onExit}:{onExit:()=>void}){
   </div>
  </section>;
  return <div className={`design-preview dp-design-${design} dp-focus-${focus} dp-palette-${palette} dp-atmosphere-${atmosphere}`}>
-  <header className="dp-nav"><button type="button" className="dp-brand" aria-label="One More Dimension home" onClick={onExit}><img src="/one-more-dimension-mark.svg" width="28" height="28" alt="" aria-hidden="true"/><span>One More Dimension</span></button><span className="dp-active">Functions</span><a href="?workspace=Derivatives">Derivatives</a><a href="?workspace=Integrals">Integrals</a><details className="dp-appearance" onKeyDown={e=>{if(e.key==='Escape'){e.currentTarget.open=false;e.currentTarget.querySelector('summary')?.focus();}}}><summary>Appearance</summary>  <div className="dp-theme-bar"><div role="group" aria-label="Colour scheme"><span>Palette</span>{palettes.map((name,i)=><button key={name} aria-pressed={palette===i} onClick={()=>setPalette(i)}><i className={`dp-swatch dp-swatch-${i}`}/>{name}</button>)}</div><div role="group" aria-label="Space atmosphere"><span>Space</span>{atmospheres.map((name,i)=><button key={name} aria-pressed={atmosphere===i} onClick={()=>setAtmosphere(i)}>{name}</button>)}</div></div></details><button onClick={onExit} className="dp-tools">All tools ↗</button></header>
+  <DeckNavigation active="Functions" onExit={onExit} appearance={appearance} />
 
   <main className="dp-universe">
    <div className="dp-stars" aria-hidden="true">{Array.from({length:180},(_,i)=><i key={i} style={{left:`${(i*37.73)%100}%`,top:`${(i*61.17)%100}%`,opacity:.15+(i%5)*.1,width:i%17===0?2:1,height:i%17===0?2:1}}/>)}</div>
    <div className="dp-equation"><EquationLabel expression={`y = ${expression}`}/></div>
-   <form className="dp-range" onSubmit={e=>{e.preventDefault();const min=Number(rangeMin),max=Number(rangeMax);if(!Number.isFinite(min)||!Number.isFinite(max)||max<=min||max-min<1e-8||Math.max(Math.abs(min),Math.abs(max))>1e12){setError('Use increasing finite bounds between −10¹² and 10¹², at least 10⁻⁸ apart.');return;}setPlaying(false);setBounds({min,max});setX((min+max)/2);setError('');}}><label>x min<input aria-label="Plot minimum x" value={rangeMin} onChange={e=>setRangeMin(e.target.value)}/></label><label>x max<input aria-label="Plot maximum x" value={rangeMax} onChange={e=>setRangeMax(e.target.value)}/></label><button>Set range</button><div className="dp-interaction-controls"><button type="button" className="dp-follow-toggle" aria-pressed={followPointer} onClick={()=>setFollowPointer(!followPointer)}>Follow pointer: {followPointer?"On":"Off"}</button><div className="dp-playback"><button type="button" aria-label={playing?"Pause animation":"Play animation"} onClick={()=>setPlaying(value=>!value)}>{playing?"Ⅱ Pause":"▷ Play"}</button></div></div><span className="dp-sample-note">{sampled.count.toLocaleString()} samples{sampled.capped?" · limit reached; zoom in":" · sampled, not certified"}</span></form>
+   <form className="dp-range" onSubmit={e=>{e.preventDefault();const min=Number(rangeMin),max=Number(rangeMax);if(!Number.isFinite(min)||!Number.isFinite(max)||max<=min||max-min<1e-8||Math.max(Math.abs(min),Math.abs(max))>1e12){setError('Use increasing finite bounds between −10¹² and 10¹², at least 10⁻⁸ apart.');return;}setPlaying(false);setBounds({min,max});setX((min+max)/2);setError('');}}><label>x min<input aria-label="Plot minimum x" value={rangeMin} onChange={e=>setRangeMin(e.target.value)}/></label><label>x max<input aria-label="Plot maximum x" value={rangeMax} onChange={e=>setRangeMax(e.target.value)}/></label><button>Set range</button><div className="dp-interaction-controls"><button type="button" className="dp-follow-toggle" aria-pressed={followPointer} onClick={()=>setFollowPointer(!followPointer)}>Follow pointer: {followPointer?"On":"Off"}</button><PlaybackButton playing={playing} onToggle={()=>setPlaying(value=>!value)} /></div><span className="dp-sample-note">{sampled.count.toLocaleString()} samples{sampled.capped?" · limit reached; zoom in":" · sampled, not certified"}</span></form>
 
    <div className="dp-views">{[0,1,2,3].map(figure)}</div>
 
