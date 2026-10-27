@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-27
 
+- Made plot pointer-follow explicitly opt-in and disabled by default, preventing incidental hovering from changing inspection or playback.
+
 - Added explicit playback controls, consolidated Appearance menu, crisp fixed-size axis labels and curve-following light trails.
 
 ## 2026-10-26

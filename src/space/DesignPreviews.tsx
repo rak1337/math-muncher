@@ -8,6 +8,7 @@ const names=['Curve','Radial surface','Slope','Accumulated area'];
 export function DesignPreviews({onExit}:{onExit:()=>void}){
  const design=3;
  const [palette,setPalette]=useState(0),[atmosphere,setAtmosphere]=useState(1);
+ const [followPointer,setFollowPointer]=useState(false);
  const [focus,setFocus]=useState(0),[draft,setDraft]=useState('a*sin(b*x)'),[expression,setExpression]=useState(draft),[a,setA]=useState(1.3),[b,setB]=useState(2.2),[x,setX]=useState(1.2),[error,setError]=useState(''),[playing,setPlaying]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches),[time,setTime]=useState(0);
  const compile=useMemo(()=>scalar(expression,['x','a','b']),[expression]);
  const f=(v:number)=>compile([v,a,b]);
@@ -24,7 +25,7 @@ export function DesignPreviews({onExit}:{onExit:()=>void}){
  const figure=(kind:number)=> <section key={kind} className={`dp-view dp-view-${kind} ${focus===kind?'is-focus':''}`}>
   <button className="dp-view-title" onClick={()=>setFocus(kind)} aria-pressed={focus===kind}>{names[kind]} <span>{kind===1?'z = f(√(x²+y²))':kind===2?'numerical derivative':kind===3?'∫ from −6 to x · trapezoidal':''}</span></button>
   <div className="dp-plot">
-  <svg viewBox={kind===1?"65 38 470 250":"0 0 600 300"} preserveAspectRatio={kind===1?"xMidYMid meet":"none"} role="img" aria-label={`${names[kind]} of ${expression}`} onPointerMove={e=>{if(kind===1)return;setPlaying(false);const r=e.currentTarget.getBoundingClientRect();setX(Math.max(-6,Math.min(6,((e.clientX-r.left)/r.width*600-300)/44)));}}>
+  <svg viewBox={kind===1?"65 38 470 250":"0 0 600 300"} preserveAspectRatio={kind===1?"xMidYMid meet":"none"} role="img" aria-label={`${names[kind]} of ${expression}`} onPointerMove={e=>{if(kind===1||!followPointer)return;setPlaying(false);const r=e.currentTarget.getBoundingClientRect();setX(Math.max(-6,Math.min(6,((e.clientX-r.left)/r.width*600-300)/44)));}}>
    <defs><linearGradient id={`dp-light-${kind}`}><stop stopColor="var(--dp-cool)"/><stop offset=".55" stopColor="var(--dp-mid)"/><stop offset="1" stopColor="var(--dp-warm)"/></linearGradient></defs>
    {kind===1?<>{Array.from({length:19},(_,i)=><path key={i} d={surfacePath((i+1)*.25)} fill="none" stroke={`url(#dp-light-${kind})`} strokeOpacity={.22+i*.025} strokeWidth=".8"/>)}{Array.from({length:20},(_,j)=><path key={j} d={Array.from({length:40},(_,i)=>{const p=surface(i/8)[j*4];return Number.isFinite(p.y)&&Math.abs(f(i/8))<4?`${i?'L':'M'}${p.x},${p.y}`:'';}).join(' ')} fill="none" stroke="var(--dp-mid)" strokeOpacity=".18" strokeWidth=".6"/>)}<path d={surfacePath(Math.min(Math.abs(x),4.75))} fill="none" stroke="var(--dp-warm)" strokeWidth="1.6"/></>:<>
     <path d="M28 150H572M300 30V270" stroke="#a4b6da" strokeOpacity=".16" strokeWidth=".7"/>
@@ -55,7 +56,7 @@ export function DesignPreviews({onExit}:{onExit:()=>void}){
 
   </main>
   <footer className="dp-dock"><form onSubmit={e=>{e.preventDefault();try{scalar(draft,['x','a','b']);setExpression(draft);setError('');}catch(err){setError((err as Error).message);}}}><label><span>y =</span><input aria-label="Preview equation" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={240} spellCheck={false} aria-invalid={!!error}/></label><div className="dp-form-bottom"><span>{draft!==expression?'Unapplied changes':`x = ${x.toFixed(2)} · f(x) = ${Number.isFinite(f(x))?f(x).toFixed(3):'undefined'}`}</span><button>Plot</button></div>{error&&<p role="alert">{error}</p>}</form>
-  <div className="dp-inspect"><label>Inspect x<input type="range" min="-6" max="6" step=".01" value={x} onChange={e=>{setPlaying(false);setX(+e.target.value);}}/></label><div className="dp-playback" role="group" aria-label="Animation playback"><button aria-pressed={playing} onClick={()=>setPlaying(true)}>▷ Play</button><button aria-pressed={!playing} onClick={()=>setPlaying(false)}>Ⅱ Pause</button></div></div>
+  <div className="dp-inspect"><label className="dp-follow"><input type="checkbox" checked={followPointer} onChange={e=>setFollowPointer(e.target.checked)}/> Follow pointer</label><label>Inspect x<input type="range" min="-6" max="6" step=".01" value={x} onChange={e=>{setPlaying(false);setX(+e.target.value);}}/></label><div className="dp-playback" role="group" aria-label="Animation playback"><button aria-pressed={playing} onClick={()=>setPlaying(true)}>▷ Play</button><button aria-pressed={!playing} onClick={()=>setPlaying(false)}>Ⅱ Pause</button></div></div>
   <div className="dp-parameters">{[{name:'a',value:a,set:setA,min:.2,max:2.4},{name:'b',value:b,set:setB,min:.5,max:6}].map(p=><label key={p.name}><span>{p.name}</span><input aria-label={`Parameter ${p.name}`} type="range" min={p.min} max={p.max} step=".01" value={p.value} onChange={e=>p.set(+e.target.value)}/><output>{p.value.toFixed(2)}</output></label>)}</div></footer>
  </div>;
 }
