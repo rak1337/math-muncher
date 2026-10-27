@@ -24,6 +24,8 @@ Updated: 2026-10-26. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 27 — user approved the current flight deck and requested a complete UI/UX overhaul using it. Active goal recorded; delivery checklist is docs/ui-overhaul.md. Replaced dotted-circle placeholder with existing SVG brand mark, fixed 28px sizing, and accessible home name that survives hidden mobile text. Next: extract shared shell/theme and migrate Functions, Derivatives, Integrals in order. Whole-app migration is pending.
+
 October 27 — replaced two playback buttons with one stable-width action toggle: Pause while running, Play while paused. Browser verified Pause switches accessible label to Play. Production build passed.
 
 October 27 — consolidated range fields, Set range, Follow pointer and Play/Pause into one desktop toolbar row; narrowed fields and reclaimed plot inset. Narrow screens may wrap. Browser verified desktop row; production build passed.
