@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-27
 
+- Added editable 2D plot bounds, generated ticks and sampled vertical fitting; corrected playback timing to elapsed time and exposed uniform-sampling limitations.
+
 - Made plot pointer-follow explicitly opt-in and disabled by default, preventing incidental hovering from changing inspection or playback.
 
 - Added explicit playback controls, consolidated Appearance menu, crisp fixed-size axis labels and curve-following light trails.
