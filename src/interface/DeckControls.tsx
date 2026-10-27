@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 export const palettes = ['Moonlight', 'Aurora', 'Ultraviolet', 'Solar dust'];
 export const atmospheres = ['Quiet', 'Starfield'];
@@ -14,16 +14,31 @@ function readAppearance(): { palette: number; atmosphere: number } {
   } catch { return { palette: 0, atmosphere: 1 }; }
 }
 
+let appearanceSnapshot: ReturnType<typeof readAppearance> | undefined;
+const appearanceListeners = new Set<() => void>();
+function getAppearance() { return appearanceSnapshot ??= readAppearance(); }
+function notifyAppearance() { appearanceListeners.forEach(listener => listener()); }
+function onAppearanceStorage(event: StorageEvent) {
+  if (event.key !== preferenceKey && event.key !== null) return;
+  appearanceSnapshot = readAppearance();
+  notifyAppearance();
+}
+function subscribeAppearance(listener: () => void) {
+  if (appearanceListeners.size === 0) window.addEventListener('storage', onAppearanceStorage);
+  appearanceListeners.add(listener);
+  return () => {
+    appearanceListeners.delete(listener);
+    if (appearanceListeners.size === 0) window.removeEventListener('storage', onAppearanceStorage);
+  };
+}
+function updateAppearance(patch: Partial<ReturnType<typeof readAppearance>>) {
+  appearanceSnapshot = { ...getAppearance(), ...patch };
+  try { localStorage.setItem(preferenceKey, JSON.stringify(appearanceSnapshot)); } catch { /* Retain the session preference when storage is unavailable. */ }
+  notifyAppearance();
+}
 export function useDeckAppearance() {
-  const [appearance, setAppearance] = useState(readAppearance);
-  function update(patch: Partial<typeof appearance>) {
-    setAppearance(current => {
-      const next = { ...current, ...patch };
-      try { localStorage.setItem(preferenceKey, JSON.stringify(next)); } catch { /* Theme remains usable without storage. */ }
-      return next;
-    });
-  }
-  return { ...appearance, setPalette: (palette: number) => update({ palette }), setAtmosphere: (atmosphere: number) => update({ atmosphere }) };
+  const appearance = useSyncExternalStore(subscribeAppearance, getAppearance);
+  return { ...appearance, setPalette: (palette: number) => updateAppearance({ palette }), setAtmosphere: (atmosphere: number) => updateAppearance({ atmosphere }) };
 }
 
 export function AppearanceMenu({ palette, atmosphere, setPalette, setAtmosphere }: ReturnType<typeof useDeckAppearance>) {

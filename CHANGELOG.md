@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-27
 
+- Synchronized appearance settings across mounted workspaces and browser storage changes.
+
 - Unified animation, simulation and algorithm playback buttons with the flight-deck control.
 
 - Reduced animation work by projecting radial spokes directly, caching radial samples and reusing stationary plot paths.

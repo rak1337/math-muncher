@@ -24,6 +24,8 @@ Updated: 2026-10-26. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 27 — appearance state now uses a shared external-store subscription rather than independent hook state. Mounted workspaces update together, other-tab storage events refresh preferences, and writes occur in actions rather than React updater callbacks. Build passes. Browser navigation was reattempted but remains blocked on the existing error document; user reopening is still required for live checks.
+
 October 27 — unified AnimationLab, PhysicsStudio and StepPlayer playback with shared PlaybackButton, preserving disabled invalid-formula state, replay-from-end and domain-specific accessible names. Stable-width 32px control matches deck. Build and 72 tests pass; browser inventory still shows old localhost connection-error tab, although port 5177 listener is live. Visual interaction verification is pending. No physics engine changes. Next: resume browser verification after user reopens local page, refine research/scanner/learning bodies and synchronize shared appearance across mounted views.
 
 October 27 — animation performance fix after reading supplied Downloads HTML: replaced radial spoke construction that generated 81-point rings for each of 800 spoke points with direct projection (800 points); radial samples cached across animation frames. Stationary curve/derivative/integral SVG paths and y extents memoized instead of rebuilt on every frame. Invalid spoke samples now break paths. Existing elapsed-time playback and opt-in pointer preserved. Build and 72 frontend tests pass. Visual fluidity/frame-time profiling still needs live browser verification; do not claim measured 60fps.
