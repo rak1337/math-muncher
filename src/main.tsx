@@ -18,6 +18,8 @@ import { MathExplorer } from "./MathExplorer";
 import { ResearchWorkbench } from "./ResearchWorkbench";
 import "./workbench-theme.css";
 import { Fold } from "./Fold";
+import { DeckNavigation, useDeckAppearance } from "./interface/DeckControls";
+import "./interface/calculus-deck.css";
 import { CosmicHome } from "./space/CosmicHome";
 import { PhysicsStudio as PhysicsLab } from "./PhysicsStudio";
 type Mode =
@@ -99,6 +101,9 @@ const presets = [
 ];
 const colors = ["#edb867", "#b89afa", "#63cccf"];
 function App() {
+  const deckAppearance = useDeckAppearance();
+  const [toolsOpen, setToolsOpen] = useState(false);
+
   const [showFold, setShowFold] = useState(true);
   const [designStudies,setDesignStudies]=useState(true);
   const canvasRef = useRef<SVGSVGElement>(null);
@@ -216,12 +221,14 @@ function App() {
     history.pushState({}, "", url);
     window.scrollTo({ top: 0 });
   };
+  const calculusDeck = mode === "Derivatives" || mode === "Integrals";
   return (
-    <div className={`app${plotMode ? " canvas-workbench" : " document-workbench"}${mode === "Reality lab" ? " physics-workbench" : ""}`}>
+    <div className={`app${calculusDeck ? ` calculus-deck dp-palette-${deckAppearance.palette} dp-atmosphere-${deckAppearance.atmosphere}` : ""}${plotMode ? " canvas-workbench" : " document-workbench"}${mode === "Reality lab" ? " physics-workbench" : ""}`}>
       <a className="skip-link" href="#workspace-content">
         Skip to workspace
       </a>
-      <header className="appbar">
+      {calculusDeck && <DeckNavigation active={mode as "Derivatives" | "Integrals"} appearance={deckAppearance} onHome={() => openWorkspace("Functions")} onExit={() => setToolsOpen(value => !value)} />}
+      <header className="appbar" hidden={calculusDeck && !toolsOpen}>
         <nav aria-label="Workspaces">
         <a className="brand" href="?workspace=Functions" aria-label="One More Dimension home" title="One More Dimension" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openWorkspace("Functions"); }}>
           <img src="/one-more-dimension-mark.svg" alt="" width="30" height="30" />

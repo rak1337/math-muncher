@@ -1,0 +1,25 @@
+/* Real calculus tools inside the approved plot-first deck. */
+.app.calculus-deck{--dp-cool:#9acde9;--dp-mid:#bcc6ee;--dp-warm:#e2d8c8;--dp-base:#03060d;--bg:var(--dp-base);--surface:var(--dp-base);--text:#e0e6f6;--muted:#91a0bc;--accent:var(--dp-cool);background:var(--dp-base);color:var(--text);padding:0 24px;min-height:100svh;font:14px/1.45 system-ui,sans-serif}
+.app.calculus-deck.dp-palette-1{--dp-cool:#66dbc7;--dp-mid:#97cce0;--dp-warm:#d4ebbe;--dp-base:#02090c}
+.app.calculus-deck.dp-palette-2{--dp-cool:#93adff;--dp-mid:#c7a5ef;--dp-warm:#f0b7d0;--dp-base:#070510}
+.app.calculus-deck.dp-palette-3{--dp-cool:#d0a477;--dp-mid:#eccca0;--dp-warm:#f3dfc2;--dp-base:#090706}
+.calculus-deck .dp-nav{position:relative;z-index:8;display:flex;align-items:center;height:48px;gap:25px;font-size:13px}
+.calculus-deck .dp-nav button,.calculus-deck .dp-nav a,.calculus-deck .dp-nav summary{color:var(--muted);background:none;border:0;font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
+.calculus-deck .dp-nav .dp-active{color:var(--text);border-bottom:1px solid var(--dp-mid)}
+.calculus-deck .appbar[hidden]{display:none}
+.calculus-deck .workspace{display:flex;flex-direction:column;border:0;background:none}
+.calculus-deck .main-column{height:max(420px,calc(100svh - 270px));padding-top:54px}
+.calculus-deck .main-column>.graph-card{top:54px;background:transparent;border-bottom:1px solid #91a3cf22}
+.calculus-deck .main-column .plot{background:transparent}
+.calculus-deck.dp-atmosphere-1 .graph-card{background-image:radial-gradient(circle at 20% 30%,#a9c8ea55 .6px,transparent 1px),radial-gradient(circle at 60% 70%,#a9c8ea33 .6px,transparent 1px);background-size:137px 179px,211px 157px}
+.calculus-deck .equation-card{top:4px;left:0;width:min(560px,100%);padding:4px 0;border:0;border-radius:0;background:none;box-shadow:none}
+.calculus-deck .equation-card:focus-within{box-shadow:none}
+.calculus-deck .equation-entry input{font-size:21px;background:none;border:0;border-bottom:1px solid #7286ae55;border-radius:0}
+.calculus-deck .workspace>.controls{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:18px 0;max-height:none;overflow:visible;background:none;border:0}
+.calculus-deck .control-card{background:none;border:0;box-shadow:none;padding:0}
+.calculus-deck .panel-title{font-size:13px;color:var(--muted)}
+.calculus-deck .stat{font-size:13px}.calculus-deck .stat strong{font-size:18px;color:var(--dp-warm)}
+.calculus-deck .main-column .graph-card>.panel-title{background:var(--dp-base);border-color:#7286ae55;border-radius:6px;bottom:12px;right:0;box-shadow:none}
+.calculus-deck input[type=range]{accent-color:var(--dp-mid)}
+.calculus-deck .formula-notes,.calculus-deck .presets{margin-inline:0}
+@media(max-width:700px){.app.calculus-deck{padding:0 14px}.calculus-deck .dp-nav{gap:12px;font-size:12px}.calculus-deck .main-column{height:480px}.calculus-deck .workspace>.controls{grid-template-columns:1fr;gap:20px}.calculus-deck .dp-brand span{display:none}}

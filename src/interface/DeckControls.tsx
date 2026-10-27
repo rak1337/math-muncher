@@ -47,12 +47,12 @@ export function PlaybackButton({ playing, onToggle }: { playing: boolean; onTogg
   return <div className="dp-playback"><button type="button" aria-label={playing ? 'Pause animation' : 'Play animation'} onClick={onToggle}>{playing ? 'Ⅱ Pause' : '▷ Play'}</button></div>;
 }
 
-export function DeckNavigation({ active, onExit, appearance }: {
-  active: 'Functions' | 'Derivatives' | 'Integrals'; onExit: () => void;
+export function DeckNavigation({ active, onExit, onHome, appearance }: {
+  active: 'Functions' | 'Derivatives' | 'Integrals'; onExit: () => void; onHome?: () => void;
   appearance: ReturnType<typeof useDeckAppearance>;
 }) {
   return <header className="dp-nav">
-    <button type="button" className="dp-brand" aria-label="One More Dimension home" onClick={onExit}><img src="/one-more-dimension-mark.svg" width="28" height="28" alt="" /><span>One More Dimension</span></button>
+    <button type="button" className="dp-brand" aria-label="One More Dimension home" onClick={onHome ?? onExit}><img src="/one-more-dimension-mark.svg" width="28" height="28" alt="" /><span>One More Dimension</span></button>
     {(['Functions', 'Derivatives', 'Integrals'] as const).map(name => <a key={name} href={`?workspace=${name}`} className={active === name ? 'dp-active' : undefined} aria-current={active === name ? 'page' : undefined}>{name}</a>)}
     <AppearanceMenu {...appearance} />
     <button type="button" onClick={onExit} className="dp-tools">All tools ↗</button>
