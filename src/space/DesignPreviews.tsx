@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
+import { sampleFlight } from './sample-flight';
 import { scalar } from './engine';
 import { EquationLabel } from './EquationLabel';
 import './design-previews.css';
@@ -20,12 +21,8 @@ export function DesignPreviews({onExit}:{onExit:()=>void}){
  const compile=useMemo(()=>scalar(expression,['x','a','b']),[expression]);
  const f=(v:number)=>compile([v,a,b]);
  useEffect(()=>{animationClock.current=null;if(!playing)return;let id=0;const tick=(now:number)=>{const previous=animationClock.current;animationClock.current=now;if(previous!==null){const dt=Math.min((now-previous)/1000,.05);setTime(t=>t+dt);setX(v=>bounds.min+((v-bounds.min+span*dt/18)%span+span)%span);}id=requestAnimationFrame(tick);};id=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(id);animationClock.current=null;};},[playing,bounds.min,bounds.max,span]);
- const graph=useMemo(()=>{
-  const values=Array.from({length:321},(_,i)=>{const q=bounds.min+i*span/320;return {x:q,y:compile([q,a,b])};});
-  let sum=0;const integral=values.map((v,i)=>{if(i){const previous=values[i-1];sum=Number.isFinite(sum)&&Number.isFinite(v.y)&&Number.isFinite(previous.y)?sum+(v.y+previous.y)*.5*span/320:NaN;}return {...v,y:sum};});
-  const derivative=values.map(v=>({...v,y:(compile([v.x+.0001,a,b])-compile([v.x-.0001,a,b]))/.0002}));
-  return [values,values,derivative,integral];
- },[compile,a,b,bounds.min,span]);
+ const sampled=useMemo(()=>sampleFlight(v=>compile([v,a,b]),bounds.min,bounds.max),[compile,a,b,bounds.min,bounds.max]);
+ const graph=[sampled.values,sampled.values,sampled.derivative,sampled.integral];
  const yLimits=graph.map(values=>Math.max(1,...values.map(v=>Number.isFinite(v.y)?Math.min(Math.abs(v.y),1e100):0))*1.15);
  const path=(values:{x:number;y:number}[],height=100)=>{let pen=false;return values.map(v=>{if(!Number.isFinite(v.y)||Math.abs(v.y)>height){pen=false;return '';}const command=pen?'L':'M';pen=true;return `${command}${screenX(v.x)},${150-v.y/height*120}`;}).join(' ');};
  const surface=(radius:number)=>Array.from({length:81},(_,j)=>{const angle=j*Math.PI/40,xx=radius*Math.cos(angle),yy=radius*Math.sin(angle),z=f(radius);const yaw=time*.16-.6;return {x:300+(xx*Math.cos(yaw)-yy*Math.sin(yaw))*43,y:162+(xx*Math.sin(yaw)+yy*Math.cos(yaw))*17-z*34};});
@@ -35,17 +32,17 @@ export function DesignPreviews({onExit}:{onExit:()=>void}){
   <div className="dp-plot">
   <svg viewBox={kind===1?"65 38 470 250":"0 0 600 300"} preserveAspectRatio={kind===1?"xMidYMid meet":"none"} role="img" aria-label={`${names[kind]} of ${expression}`} onPointerMove={e=>{if(kind===1||!followPointer)return;setPlaying(false);const r=e.currentTarget.getBoundingClientRect();setX(Math.max(bounds.min,Math.min(bounds.max,bounds.min+((e.clientX-r.left)/r.width*600-36)/528*span)));}}>
    <defs><linearGradient id={`dp-light-${kind}`}><stop stopColor="var(--dp-cool)"/><stop offset=".55" stopColor="var(--dp-mid)"/><stop offset="1" stopColor="var(--dp-warm)"/></linearGradient></defs>
-   {kind===1?<>{Array.from({length:19},(_,i)=><path key={i} d={surfacePath((i+1)*.25)} fill="none" stroke={`url(#dp-light-${kind})`} strokeOpacity={.22+i*.025} strokeWidth=".8"/>)}{Array.from({length:20},(_,j)=><path key={j} d={Array.from({length:40},(_,i)=>{const p=surface(i/8)[j*4];return Number.isFinite(p.y)&&Math.abs(f(i/8))<4?`${i?'L':'M'}${p.x},${p.y}`:'';}).join(' ')} fill="none" stroke="var(--dp-mid)" strokeOpacity=".18" strokeWidth=".6"/>)}<path d={surfacePath(Math.min(Math.abs(x),4.75))} fill="none" stroke="var(--dp-warm)" strokeWidth="1.6"/></>:<>
+   {kind===1?<>{Array.from({length:19},(_,i)=><path key={i} d={surfacePath((i+1)*.25)} fill="none" stroke={`url(#dp-light-${kind})`} strokeOpacity={.22+i*.025} strokeWidth=".8"/>)}{Array.from({length:20},(_,j)=><path key={j} d={Array.from({length:40},(_,i)=>{const p=surface(i/8)[j*4];return Number.isFinite(p.y)&&Math.abs(f(i/8))<4?`${i?'L':'M'}${p.x},${p.y}`:'';}).join(' ')} fill="none" stroke="var(--dp-mid)" strokeOpacity=".18" strokeWidth=".6"/>)}{x>=0&&x<=4.75&&<path d={surfacePath(x)} fill="none" stroke="var(--dp-warm)" strokeWidth="1.6"/>}</>:<>
     <path d={`M28 150H572${bounds.min<=0&&bounds.max>=0?`M${screenX(0)} 30V270`:""}`} stroke="#a4b6da" strokeOpacity=".16" strokeWidth=".7"/>
 
-    <path d={path(graph[kind],yLimits[kind])} stroke={`url(#dp-light-${kind})`} fill="none" strokeWidth="7" opacity=".08"/>
-    <path d={path(graph[kind],yLimits[kind])} stroke={`url(#dp-light-${kind})`} fill="none" strokeWidth="1.3"/>
+    {span<=48&&<path d={path(graph[kind],yLimits[kind])} stroke={`url(#dp-light-${kind})`} fill="none" strokeWidth="7" opacity=".08"/>}
+    <path d={path(graph[kind],yLimits[kind])} stroke={`url(#dp-light-${kind})`} fill="none" strokeWidth={span>48?.55:1.3} opacity={span>48?.7:1}/>
     <path d={`M${screenX(x)} 35V265`} stroke="#b8c6e0" strokeWidth=".7" strokeDasharray="2 5" opacity=".5"/>
     {kind===0&&Number.isFinite(f(x))&&Math.abs(f(x))<yLimits[0]&&<circle cx={screenX(x)} cy={150-f(x)/yLimits[0]*120} r="3.5" fill="#fff2df"/>}
-    {kind===0&&Array.from({length:72},(_,i)=>{
+    {kind===0&&span<=48&&Array.from({length:72},(_,i)=>{
      const q=bounds.min+((i/72+time*(.03+(i%7)*.006))%1)*span;
      const offset=Math.sin(i*12.71)*.11;
-     const points=Array.from({length:7},(_,j)=>{const u=q-j*span*.003;return {x:u,y:f(u)+offset};});
+     const points=Array.from({length:7},(_,j)=>{const u=q-j*span*.003;return {x:u,y:u<bounds.min?NaN:f(u)+offset};});
      return <path key={i} d={path(points,yLimits[0])} fill="none" stroke={`url(#dp-light-${kind})`} strokeWidth={i%5===0?.9:.5} opacity={.18+(i%4)*.1} strokeLinecap="round"/>;
     })}
    </>}
@@ -59,7 +56,7 @@ export function DesignPreviews({onExit}:{onExit:()=>void}){
   <main className="dp-universe">
    <div className="dp-stars" aria-hidden="true">{Array.from({length:180},(_,i)=><i key={i} style={{left:`${(i*37.73)%100}%`,top:`${(i*61.17)%100}%`,opacity:.15+(i%5)*.1,width:i%17===0?2:1,height:i%17===0?2:1}}/>)}</div>
    <div className="dp-equation"><EquationLabel expression={`y = ${expression}`}/></div>
-   <form className="dp-range" onSubmit={e=>{e.preventDefault();const min=Number(rangeMin),max=Number(rangeMax);if(!Number.isFinite(min)||!Number.isFinite(max)||max<=min||max-min<1e-8||Math.max(Math.abs(min),Math.abs(max))>1e12){setError('Use increasing finite bounds between −10¹² and 10¹², at least 10⁻⁸ apart.');return;}setPlaying(false);setBounds({min,max});setX((min+max)/2);setError('');}}><label>x min<input aria-label="Plot minimum x" value={rangeMin} onChange={e=>setRangeMin(e.target.value)}/></label><label>x max<input aria-label="Plot maximum x" value={rangeMax} onChange={e=>setRangeMax(e.target.value)}/></label><button>Set range</button><span className="dp-sample-note">321 samples · narrow features may be missed</span></form>
+   <form className="dp-range" onSubmit={e=>{e.preventDefault();const min=Number(rangeMin),max=Number(rangeMax);if(!Number.isFinite(min)||!Number.isFinite(max)||max<=min||max-min<1e-8||Math.max(Math.abs(min),Math.abs(max))>1e12){setError('Use increasing finite bounds between −10¹² and 10¹², at least 10⁻⁸ apart.');return;}setPlaying(false);setBounds({min,max});setX((min+max)/2);setError('');}}><label>x min<input aria-label="Plot minimum x" value={rangeMin} onChange={e=>setRangeMin(e.target.value)}/></label><label>x max<input aria-label="Plot maximum x" value={rangeMax} onChange={e=>setRangeMax(e.target.value)}/></label><button>Set range</button><span className="dp-sample-note">{sampled.count.toLocaleString()} samples{sampled.capped?" · limit reached; zoom in":" · sampled, not certified"}</span></form>
 
    <div className="dp-views">{[0,1,2,3].map(figure)}</div>
 

@@ -71,3 +71,4 @@
 .dp-range{position:absolute;right:0;top:8px;display:flex;gap:8px;align-items:end;z-index:2;font-size:11px;color:#a9b9cf}.dp-range label{display:grid;gap:3px}.dp-range input{width:75px;background:#0b111b;border:1px solid #879bb233;border-radius:4px;padding:5px;color:#d8e3f5;font:12px ui-monospace,monospace}.dp-range button{font-size:12px;padding:6px 10px;border:1px solid #879bb244;border-radius:5px}.dp-design-3 .dp-views{top:64px}@media(max-width:700px){.dp-range{top:42px;left:0;right:auto}.dp-design-3 .dp-views{top:102px}}
 .dp-y-scale{position:absolute;right:5px;top:8px;font:10px ui-monospace,monospace;color:#899bb7}
 .dp-range{flex-wrap:wrap;max-width:300px}.dp-sample-note{width:100%;text-align:right;font-size:10px;color:#899bb7}.dp-follow{white-space:nowrap}
+.dp-ticks span{background:var(--dp-base);padding:1px 3px;border-radius:3px}
