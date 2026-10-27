@@ -22,21 +22,28 @@ export function DesignPreviews({onExit}:{onExit:()=>void}){
  const f=(v:number)=>compile([v,a,b]);
  useEffect(()=>{animationClock.current=null;if(!playing)return;let id=0;const tick=(now:number)=>{const previous=animationClock.current;animationClock.current=now;if(previous!==null){const dt=Math.min((now-previous)/1000,.05);setTime(t=>t+dt);setX(v=>bounds.min+((v-bounds.min+span*dt/18)%span+span)%span);}id=requestAnimationFrame(tick);};id=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(id);animationClock.current=null;};},[playing,bounds.min,bounds.max,span]);
  const sampled=useMemo(()=>sampleFlight(v=>compile([v,a,b]),bounds.min,bounds.max),[compile,a,b,bounds.min,bounds.max]);
- const graph=[sampled.values,sampled.values,sampled.derivative,sampled.integral];
- const yLimits=graph.map(values=>Math.max(1,...values.map(v=>Number.isFinite(v.y)?Math.min(Math.abs(v.y),1e100):0))*1.15);
+ const graph=useMemo(()=>[sampled.values,sampled.values,sampled.derivative,sampled.integral],[sampled]);
+ const yLimits=useMemo(()=>graph.map(values=>values.reduce((limit,v)=>Number.isFinite(v.y)?Math.max(limit,Math.min(Math.abs(v.y),1e100)):limit,1)*1.15),[graph]);
  const path=(values:{x:number;y:number}[],height=100)=>{let pen=false;return values.map(v=>{if(!Number.isFinite(v.y)||Math.abs(v.y)>height){pen=false;return '';}const command=pen?'L':'M';pen=true;return `${command}${screenX(v.x)},${150-v.y/height*120}`;}).join(' ');};
- const surface=(radius:number)=>Array.from({length:81},(_,j)=>{const angle=j*Math.PI/40,xx=radius*Math.cos(angle),yy=radius*Math.sin(angle),z=f(radius);const yaw=time*.16-.6;return {x:300+(xx*Math.cos(yaw)-yy*Math.sin(yaw))*43,y:162+(xx*Math.sin(yaw)+yy*Math.cos(yaw))*17-z*34};});
- const surfacePath=(radius:number)=>{const p=surface(radius);if(!Number.isFinite(f(radius))||Math.abs(f(radius))>4)return '';return p.map((q,i)=>`${i?'L':'M'}${q.x},${q.y}`).join(' ');};
+ const curvePaths=useMemo(()=>graph.map((values,i)=>path(values,yLimits[i])),[graph,yLimits,bounds.min,bounds.max]);
+ const radialHeights=useMemo(()=>Array.from({length:40},(_,i)=>compile([i/8,a,b])),[compile,a,b]);
+ const yaw=time*.16-.6,cosYaw=Math.cos(yaw),sinYaw=Math.sin(yaw);
+ const projectSurface=(radius:number,angle:number,z:number)=>{
+  const xx=radius*Math.cos(angle),yy=radius*Math.sin(angle);
+  return {x:300+(xx*cosYaw-yy*sinYaw)*43,y:162+(xx*sinYaw+yy*cosYaw)*17-z*34};
+ };
+ const surfacePath=(radius:number)=>{const z=f(radius);if(!Number.isFinite(z)||Math.abs(z)>4)return '';return Array.from({length:81},(_,j)=>{const q=projectSurface(radius,j*Math.PI/40,z);return `${j?'L':'M'}${q.x},${q.y}`;}).join(' ');};
+ const spokePath=(angle:number)=>{let pen=false;return radialHeights.map((z,i)=>{if(!Number.isFinite(z)||Math.abs(z)>=4){pen=false;return '';}const p=projectSurface(i/8,angle,z),command=pen?'L':'M';pen=true;return `${command}${p.x},${p.y}`;}).join(' ');};
  const figure=(kind:number)=> <section key={kind} className={`dp-view dp-view-${kind} ${focus===kind?'is-focus':''}`}>
   <button className="dp-view-title" onClick={()=>setFocus(kind)} aria-pressed={focus===kind}>{names[kind]} <span>{kind===1?'z = f(r) · 0 ≤ r ≤ 4.75':kind===2?'numerical derivative':kind===3?`∫ from ${bounds.min} to x · sampled`:''}</span></button>
   <div className="dp-plot">
   <svg viewBox={kind===1?"65 38 470 250":"0 0 600 300"} preserveAspectRatio={kind===1?"xMidYMid meet":"none"} role="img" aria-label={`${names[kind]} of ${expression}`} onPointerMove={e=>{if(kind===1||!followPointer)return;setPlaying(false);const r=e.currentTarget.getBoundingClientRect();setX(Math.max(bounds.min,Math.min(bounds.max,bounds.min+((e.clientX-r.left)/r.width*600-36)/528*span)));}}>
    <defs><linearGradient id={`dp-light-${kind}`}><stop stopColor="var(--dp-cool)"/><stop offset=".55" stopColor="var(--dp-mid)"/><stop offset="1" stopColor="var(--dp-warm)"/></linearGradient></defs>
-   {kind===1?<>{Array.from({length:19},(_,i)=><path key={i} d={surfacePath((i+1)*.25)} fill="none" stroke={`url(#dp-light-${kind})`} strokeOpacity={.22+i*.025} strokeWidth=".8"/>)}{Array.from({length:20},(_,j)=><path key={j} d={Array.from({length:40},(_,i)=>{const p=surface(i/8)[j*4];return Number.isFinite(p.y)&&Math.abs(f(i/8))<4?`${i?'L':'M'}${p.x},${p.y}`:'';}).join(' ')} fill="none" stroke="var(--dp-mid)" strokeOpacity=".18" strokeWidth=".6"/>)}{x>=0&&x<=4.75&&<path d={surfacePath(x)} fill="none" stroke="var(--dp-warm)" strokeWidth="1.6"/>}</>:<>
+   {kind===1?<>{Array.from({length:19},(_,i)=><path key={i} d={surfacePath((i+1)*.25)} fill="none" stroke={`url(#dp-light-${kind})`} strokeOpacity={.22+i*.025} strokeWidth=".8"/>)}{Array.from({length:20},(_,j)=><path key={j} d={spokePath(j*Math.PI/10)} fill="none" stroke="var(--dp-mid)" strokeOpacity=".18" strokeWidth=".6"/>)}{x>=0&&x<=4.75&&<path d={surfacePath(x)} fill="none" stroke="var(--dp-warm)" strokeWidth="1.6"/>}</>:<>
     <path d={`M28 150H572${bounds.min<=0&&bounds.max>=0?`M${screenX(0)} 30V270`:""}`} stroke="#a4b6da" strokeOpacity=".16" strokeWidth=".7"/>
 
-    {span<=48&&<path d={path(graph[kind],yLimits[kind])} stroke={`url(#dp-light-${kind})`} fill="none" strokeWidth="7" opacity=".08"/>}
-    <path d={path(graph[kind],yLimits[kind])} stroke={`url(#dp-light-${kind})`} fill="none" strokeWidth={span>48?.55:1.3} opacity={span>48?.7:1}/>
+    {span<=48&&<path d={curvePaths[kind]} stroke={`url(#dp-light-${kind})`} fill="none" strokeWidth="7" opacity=".08"/>}
+    <path d={curvePaths[kind]} stroke={`url(#dp-light-${kind})`} fill="none" strokeWidth={span>48?.55:1.3} opacity={span>48?.7:1}/>
     <path d={`M${screenX(x)} 35V265`} stroke="#b8c6e0" strokeWidth=".7" strokeDasharray="2 5" opacity=".5"/>
     {kind===0&&Number.isFinite(f(x))&&Math.abs(f(x))<yLimits[0]&&<circle cx={screenX(x)} cy={150-f(x)/yLimits[0]*120} r="3.5" fill="#fff2df"/>}
     {kind===0&&span<=48&&Array.from({length:72},(_,i)=>{
