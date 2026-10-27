@@ -2,6 +2,10 @@
 
 Dates below record repository milestones, not an inferred start date for development.
 
+## 2026-10-27
+
+- Added explicit playback controls, consolidated Appearance menu, crisp fixed-size axis labels and curve-following light trails.
+
 ## 2026-10-26
 
 - Restored compact consistent controls, expanded flight-deck graphs and linked playback to the inspection line across views, with pause-on-inspection and reduced-motion support.
