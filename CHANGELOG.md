@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-27
 
+- Consolidated plot range and interaction controls into one compact desktop row.
+
 - Grouped Follow pointer and Play/Pause at the top of the plot with consistent styling and explicit state labels.
 
 - Increased bounded sampling for wide ranges, corrected associated quadrature spacing, and stopped out-of-domain radial marker clamping; reduced decorative rendering on dense plots.

@@ -24,6 +24,8 @@ Updated: 2026-10-26. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 27 — consolidated range fields, Set range, Follow pointer and Play/Pause into one desktop toolbar row; narrowed fields and reclaimed plot inset. Narrow screens may wrap. Browser verified desktop row; production build passed.
+
 October 27 — moved Follow pointer and explicit Play/Pause into one visible plot-top group beside range controls. Unified button height, borders, typography, active and focus states; playback buttons explicitly type=button so they do not submit range form. Adjusted plot inset to prevent control/scale-label overlap and wrapped group for narrow screens. Browser verified toggle on/off previously and current placement; production build passes.
 
 October 27 — fixed reported -500..+5 range aliasing: bounded sampler scales intervals with range (1024..16384), shared quadrature spacing, scale-aware finite differences. Wide views disable decorative trails/glow and thin strokes; radial highlight only appears inside its actual 0..4.75 domain. Added regression comparing wide asymmetric sine crossings and integral with analytic reference, plus budget bound. Build and 72 frontend tests pass. Browser reproduced -500..+5 with 16,161 samples. Approximately 177 cycles still appear dense at screen resolution; zooming remains necessary, general adaptive/certified sampling is not implemented.
