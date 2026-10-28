@@ -89,3 +89,27 @@
 .calculus-deck .research-workbench :is(button,summary,textarea,select,input):focus-visible{outline:2px solid var(--dp-cool);outline-offset:3px}
 @media(max-width:900px){.calculus-deck .research-layout{grid-template-columns:minmax(0,1fr)}.calculus-deck .research-topbar{align-items:flex-start;flex-direction:column}.calculus-deck .research-aside{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
 @media(max-width:600px){.calculus-deck .research-aside{grid-template-columns:minmax(0,1fr)}.calculus-deck .research-form,.calculus-deck .result-body{padding:14px}.calculus-deck .research-switch{width:100%;gap:4px}.calculus-deck .research-switch button{padding:8px;font-size:12px}.calculus-deck .research-math{font-size:21px}}
+
+/* Photo and reviewed notation remain adjacent until the mobile breakpoint. */
+.calculus-deck .scanner-layout{grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:28px}
+.calculus-deck .scan-input-card{border:1px solid #91a3cf22;background:transparent;border-radius:6px}
+.calculus-deck .scan-review{display:block;min-width:0}
+.calculus-deck .scan-body{padding:18px}
+.calculus-deck .scan-drop,.calculus-deck .scan-drop.has-image{background:transparent;border-color:color-mix(in srgb,var(--dp-mid) 35%,transparent);border-radius:6px;min-height:340px}
+.calculus-deck .scan-drop-icon{background:color-mix(in srgb,var(--dp-mid) 6%,transparent);border-color:#91a3cf33;color:var(--dp-cool);border-radius:50%;padding:18px}
+.calculus-deck .scan-drop h2{font:500 20px/1.4 system-ui;margin:8px 0}
+.calculus-deck .scan-drop>span,.calculus-deck .scan-image-meta,.calculus-deck .scan-crop,.calculus-deck .scan-status,.calculus-deck .scan-fine,.calculus-deck .scan-note p{font-size:13px;color:var(--muted)}
+.calculus-deck .scan-actions button,.calculus-deck .scan-image-meta button{font:13px/1.4 system-ui;background:transparent;border-color:#91a3cf44;color:var(--text)}
+.calculus-deck .scanner-layout .scan-primary{background:var(--dp-cool)!important;color:var(--dp-base)!important;border-color:var(--dp-cool)!important;font-size:13px}
+.calculus-deck .scanner-layout button:disabled{opacity:.45;cursor:not-allowed}
+.calculus-deck .scan-label{font-size:13px;letter-spacing:0;text-transform:none;color:var(--muted)}
+.calculus-deck .scan-review textarea,.calculus-deck .scan-review select{background:transparent;color:var(--text);border-color:#91a3cf44;font-size:16px}
+.calculus-deck .scan-review textarea:not([readonly]){font:20px/1.6 Georgia,serif}
+.calculus-deck .scan-confirm{font-size:13px;color:var(--text);align-items:flex-start}
+.calculus-deck .scan-confirm input{margin-top:3px}
+.calculus-deck .scan-note{color:var(--dp-cool);gap:10px}
+.calculus-deck .scan-note h3{font-size:14px}
+.calculus-deck .scan-crop-overlay{border-color:var(--dp-cool)}
+.calculus-deck .scanner-layout :is(button,input,textarea,select,summary):focus-visible{outline:2px solid var(--dp-cool);outline-offset:3px}
+@media(max-width:800px){.calculus-deck .scanner-layout{grid-template-columns:minmax(0,1fr);gap:20px}.calculus-deck .scan-drop,.calculus-deck .scan-drop.has-image{min-height:260px}}
+@media(max-width:450px){.calculus-deck .scan-body{padding:14px}.calculus-deck .scan-actions{gap:6px}.calculus-deck .scan-actions button{padding:9px;font-size:12px}.calculus-deck .scan-crop-grid{grid-template-columns:minmax(0,1fr)}}
