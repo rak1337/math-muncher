@@ -189,3 +189,26 @@
 .calculus-deck .unit-circle-presets button[aria-pressed=true]{background:var(--dp-cool);color:var(--dp-base)}
 .calculus-deck .math-explorer :is(button,a,input,select,summary):focus-visible{outline:2px solid var(--dp-cool);outline-offset:3px}
 @media(max-width:480px){.calculus-deck .unit-circle-heading{flex-wrap:wrap}.calculus-deck .unit-circle-values{gap:8px}.calculus-deck .dice-grid{gap:3px}.calculus-deck .dice-grid>div{font-size:12px}}
+
+/* Exact computations and animation share the same editor and result hierarchy. */
+.calculus-deck .number-theory input,.calculus-deck .animation-grid input{background:var(--dp-base);color:var(--text);border-color:#91a3cf44;font:16px/1.5 ui-monospace,monospace;min-width:0}
+.calculus-deck .number-theory .research-options{gap:16px}
+.calculus-deck .number-theory .research-options label{flex:1 1 200px;min-width:0}
+.calculus-deck .nt-presets{gap:8px;margin:18px 0}
+.calculus-deck .nt-presets button{font:13px/1.4 system-ui;background:transparent;color:var(--text);border-color:#91a3cf44}
+.calculus-deck .nt-result{background:transparent;border:0;border-top:1px solid #91a3cf33;border-radius:0;padding:22px 0}
+.calculus-deck .nt-result h3{font:500 21px/1.5 ui-monospace,monospace;color:var(--dp-warm);overflow-wrap:anywhere}
+.calculus-deck .nt-result li{font-size:13px;padding:9px 0}
+.calculus-deck .step-player{border-color:#91a3cf33;border-radius:6px;background:color-mix(in srgb,var(--dp-mid) 3%,transparent)}
+.calculus-deck .step-player p{font:14px/1.7 ui-monospace,monospace;overflow-wrap:anywhere}
+.calculus-deck .step-player progress{accent-color:var(--dp-cool)}
+.calculus-deck .step-player select,.calculus-deck .animation-controls select{background:var(--dp-base);color:var(--text);border:1px solid #91a3cf44;border-radius:5px;font:13px/1.4 system-ui}
+.calculus-deck .animation-grid{gap:24px}
+.calculus-deck .animation-grid h3{font:500 16px/1.4 system-ui;color:var(--text)}
+.calculus-deck .animation-grid label,.calculus-deck .animation-controls{font-size:13px;color:var(--muted)}
+.calculus-deck .animation-grid canvas{border-color:#91a3cf33;border-radius:6px}
+.calculus-deck .animation-controls{gap:20px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:16px 0;border-block:1px solid #91a3cf22}
+.calculus-deck .animation-controls label{min-width:0}
+.calculus-deck .animation-controls input{width:100%;accent-color:var(--dp-mid)}
+@media(max-width:800px){.calculus-deck .animation-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){.calculus-deck .animation-controls{grid-template-columns:minmax(0,1fr)}.calculus-deck .nt-result h3{font-size:18px}}

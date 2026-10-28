@@ -24,6 +24,8 @@ Updated: 2026-10-26. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 28 — number-theory and animation editors/results/control layouts now share deck colors/type and deliberate responsive columns. Removed integer-page tagline, exposed selected arithmetic operation via aria-pressed, named algorithm progress. Build and72 tests pass (progress aria-label added after checks, no logic change). Browser checks remain pending; exact arithmetic/playback semantics unchanged. Do not count this CSS migration as verified final acceptance.
+
 October 28 — learning topic cards, filters, fractions/probability sections and unit-circle controls now follow deck spacing/type. Topic grid avoids250px minimum overflow on narrow screens. UnitCircle consumes shared PlaybackButton with existing reset/replay behavior. Build and72 tests pass. Browser inventory still confirms error page; no new live verification claimed. docs/ui-overhaul.md now has per-workspace implementation/evidence/remaining ledger; follow that rather than treating shell migration as completion.
 
 October 28 — complex/implicit plot controls and inspector now use deck styling with larger labels and plot-first column proportions; mathematical phase palette unchanged. Build passed; browser checks still pending reopening. Restored backend: old .venv pointed at removed Python3.14; preserved at /tmp/omd-venv-recovery-20261028, rebuilt using installed Python3.15.1 and pinned requirements. All25 backend tests passed. Service session16307 on localhost5178; health ready and live zeta(2) returned pi**2/6 with assumptions/warnings. Frontend listenerPID7664 on5177. Recheck process state next turn; no persistent launch claim.

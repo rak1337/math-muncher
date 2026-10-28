@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-28
 
+- Unified number-theory results and animation controls with deck typography and responsive layout; labelled algorithm progress.
+
 - Unified learning-topic and lab styling; unit-circle playback now uses the shared control. Added a workspace verification ledger.
 
 - Brought complex/implicit plot controls and inspector into the flight-deck theme without changing domain-colour meaning.
