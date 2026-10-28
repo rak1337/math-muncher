@@ -212,3 +212,17 @@
 .calculus-deck .animation-controls input{width:100%;accent-color:var(--dp-mid)}
 @media(max-width:800px){.calculus-deck .animation-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:450px){.calculus-deck .animation-controls{grid-template-columns:minmax(0,1fr)}.calculus-deck .nt-result h3{font-size:18px}}
+
+/* Matrix mode has no equation bar: return its space to the transformation plane. */
+.calculus-deck .main-column.vector-plane{padding-top:0}
+.calculus-deck .main-column.vector-plane>.graph-card{top:0}
+.calculus-deck .workspace:has(.vector-plane)>.controls{grid-template-columns:minmax(0,620px)}
+.calculus-deck .matrix{max-width:320px;margin:18px 0;border-color:var(--dp-mid);gap:12px;padding:8px 14px}
+.calculus-deck .matrix input,.calculus-deck .vector-input input{background:transparent;color:var(--text);border-color:#91a3cf44;font:20px/1.5 ui-monospace,monospace;padding:8px}
+.calculus-deck .vector-input{max-width:320px;margin:18px 0;font:18px Georgia;gap:12px}
+.calculus-deck .workspace:has(.vector-plane) .chips{display:flex;gap:8px;flex-wrap:wrap}
+.calculus-deck .workspace:has(.vector-plane) .chips button{background:transparent;border:1px solid #91a3cf44;color:var(--text);border-radius:5px;padding:8px 12px;font-size:13px}
+.calculus-deck .legend.green{background:var(--dp-cool)}
+.calculus-deck .legend.gold{background:var(--dp-warm)}
+.calculus-deck .legend.purple{background:var(--dp-mid)}
+.calculus-deck .workspace :is(input,button):focus-visible{outline:2px solid var(--dp-cool);outline-offset:3px}

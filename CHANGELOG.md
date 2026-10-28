@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-28
 
+- Reclaimed matrix plot space, clarified transformed-vector output and synchronized main plot colours with the selected palette.
+
 - Unified number-theory results and animation controls with deck typography and responsive layout; labelled algorithm progress.
 
 - Unified learning-topic and lab styling; unit-circle playback now uses the shared control. Added a workspace verification ledger.

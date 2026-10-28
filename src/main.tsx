@@ -100,7 +100,7 @@ const presets = [
     params: { a: 2, b: 1, c: 0 },
   },
 ];
-const colors = ["#edb867", "#b89afa", "#63cccf"];
+const colors = ["var(--dp-warm, #edb867)", "var(--dp-mid, #b89afa)", "var(--dp-cool, #63cccf)"];
 function App() {
   const deckAppearance = useDeckAppearance();
   const [secantDelta, setSecantDelta] = useState(1);
@@ -373,7 +373,7 @@ function App() {
                             <path
                               d="M0,0 L6,3 L0,6"
                               fill="none"
-                              stroke={i === 0 ? colors[0] : "#75a7ff"}
+                              stroke={i === 0 ? colors[0] : "var(--dp-cool, #75a7ff)"}
                             />
                           </marker>
                         ))}
@@ -401,7 +401,7 @@ function App() {
                                 c = transform(matrix, [-extent, t]),
                                 d = transform(matrix, [extent, t]);
                               return (
-                                <g key={t} stroke="#75a7ff" opacity="0.18">
+                                <g key={t} stroke="var(--dp-cool, #75a7ff)" opacity="0.18">
                                   <line
                                     x1={sx(a[0])}
                                     y1={sy(a[1])}
@@ -418,7 +418,7 @@ function App() {
                               );
                             })}
                             {line(vector, colors[0], "v")}
-                            {line(out, "#75a7ff", "Av")}
+                            {line(out, "var(--dp-cool, #75a7ff)", "Av")}
                           </>
                         ) : (
                           <>
@@ -434,9 +434,9 @@ function App() {
                                     y={Math.min(sy(y), sy(0))}
                                     width={Math.abs(dx * scale)}
                                     height={Math.abs(y * scale)}
-                                    fill="#75a7ff"
+                                    fill="var(--dp-cool, #75a7ff)"
                                     fillOpacity="0.15"
-                                    stroke="#75a7ff"
+                                    stroke="var(--dp-cool, #75a7ff)"
                                     strokeOpacity="0.3"
                                   />
                                 ) : null;
@@ -458,7 +458,7 @@ function App() {
                             <path
                               d={mainCurvePath}
                               fill="none"
-                              stroke="#75a7ff"
+                              stroke="var(--dp-cool, #75a7ff)"
                               strokeWidth="3"
                             />
                             {mode === "Derivatives" && Number.isFinite(f(point + secantDelta)) && Number.isFinite(value) && <><path d={straightLine(value,(f(point+secantDelta)-value)/secantDelta,point)} fill="none" stroke="var(--dp-cool)" strokeWidth="1.4" strokeDasharray="4 5"/><circle cx={sx(point+secantDelta)} cy={sy(f(point+secantDelta))} r="4" fill="var(--dp-cool)"/></>}
@@ -484,7 +484,7 @@ function App() {
                                         cx={sx(point)}
                                         cy={sy(value)}
                                         r="6"
-                                        fill="#75a7ff"
+                                        fill="var(--dp-cool, #75a7ff)"
                                         stroke="#111722"
                                         strokeWidth="3"
                                       />
@@ -641,6 +641,7 @@ function App() {
                           <span>Determinant</span>
                           <strong>{fmt(det)}</strong>
                         </div>
+                        <div className="stat"><span>Transformed vector Av</span><strong>({fmt(out[0])}, {fmt(out[1])})</strong></div>
                       </>
                     ) : (
                       <>
@@ -862,7 +863,7 @@ function Slider({
   max,
   step,
   onChange,
-  color = "#75a7ff",
+  color = "var(--dp-cool, #75a7ff)",
 }: {
   label: string;
   description: string;
