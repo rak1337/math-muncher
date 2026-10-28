@@ -24,6 +24,8 @@ Updated: 2026-10-26. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 28 — learning topic cards, filters, fractions/probability sections and unit-circle controls now follow deck spacing/type. Topic grid avoids250px minimum overflow on narrow screens. UnitCircle consumes shared PlaybackButton with existing reset/replay behavior. Build and72 tests pass. Browser inventory still confirms error page; no new live verification claimed. docs/ui-overhaul.md now has per-workspace implementation/evidence/remaining ledger; follow that rather than treating shell migration as completion.
+
 October 28 — complex/implicit plot controls and inspector now use deck styling with larger labels and plot-first column proportions; mathematical phase palette unchanged. Build passed; browser checks still pending reopening. Restored backend: old .venv pointed at removed Python3.14; preserved at /tmp/omd-venv-recovery-20261028, rebuilt using installed Python3.15.1 and pinned requirements. All25 backend tests passed. Service session16307 on localhost5178; health ready and live zeta(2) returned pi**2/6 with assumptions/warnings. Frontend listenerPID7664 on5177. Recheck process state next turn; no persistent launch claim.
 
 October 28 — comparison layout migrated to deck palette, equation cards, readable values table and responsive editor grid. Pack buttons expose selected state. Numerical comparison behavior unchanged. Build and72 tests pass; final palette constant extraction is structural only. Browser preview had stopped (no5177 listener), restarted via managed session42389. Browser remains on URL-policy-blocked error document; reopening requested. Comparison visual/interaction checks pending.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Pause, Play, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
+import { PlaybackButton } from './interface/DeckControls';
 import { COMMON_ANGLES, unitCircle } from './unit-circle';
 import './unit-circle.css';
 const display = (n: number) => Math.abs(n) < 0.0000005 ? '0' : Number(n.toFixed(6)).toString();
@@ -27,9 +28,7 @@ export function UnitCircle() {
   return <section id="unit-circle" className="unit-circle-lab" aria-labelledby="unit-circle-title">
     <div className="unit-circle-heading"><h2 id="unit-circle-title">Unit circle</h2>
       <div className="unit-circle-playback">
-        <button onClick={() => { if (angle >= 360) setAngle(0); setPlaying(p => !p); }} aria-label={playing ? 'Pause rotation' : 'Play rotation'}>
-          {playing ? <Pause size={16} /> : <Play size={16} />}{playing ? 'Pause' : 'Play'}
-        </button>
+        <PlaybackButton playing={playing} subject="rotation" onToggle={() => { if (angle >= 360) setAngle(0); setPlaying(p => !p); }} />
         <button aria-label="Reset angle" onClick={() => choose(0)}><RotateCcw size={16} /></button>
       </div>
     </div>

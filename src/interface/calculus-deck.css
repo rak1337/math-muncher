@@ -165,3 +165,27 @@
 .calculus-deck .research-plots :is(input,button,select):focus-visible{outline:2px solid var(--dp-cool);outline-offset:3px}
 @media(max-width:850px){.calculus-deck .rp-grid{grid-template-columns:minmax(0,1fr)}.calculus-deck .rp-plot-card{max-width:none}.calculus-deck .rp-inspector{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.calculus-deck .rp-inspector{grid-template-columns:minmax(0,1fr)}.calculus-deck .rp-tabs{gap:14px;flex-wrap:wrap}}
+
+/* Topic navigation and teaching labs share the research typography. */
+.calculus-deck .math-explorer{color:var(--text);font-size:14px;line-height:1.65}
+.calculus-deck .math-explorer>p{max-width:80ch;color:var(--muted)}
+.calculus-deck .math-explorer h2{font:500 20px/1.4 system-ui;margin:0 0 16px;color:var(--text)}
+.calculus-deck .math-explorer h3{font:500 16px/1.4 system-ui;color:var(--text)}
+.calculus-deck .topic-grid{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px}
+.calculus-deck .topic-grid article{display:flex;flex-direction:column;align-items:flex-start;background:transparent;border:1px solid #91a3cf22;border-radius:6px;padding:18px;min-width:0}
+.calculus-deck .topic-grid article p{font-size:13px;color:var(--muted);margin:6px 0 12px}
+.calculus-deck .topic-grid small{font-size:12px;color:var(--dp-cool)}
+.calculus-deck .topic-grid :is(button,a){margin-top:auto;font-size:13px;color:var(--dp-cool);background:color-mix(in srgb,var(--dp-mid) 7%,transparent);border:1px solid #91a3cf33;border-radius:5px;padding:8px 12px;text-decoration:none}
+.calculus-deck .explorer-filters{gap:12px}
+.calculus-deck .explorer-filters label{min-width:0;flex:1 1 150px;color:var(--muted)}
+.calculus-deck .explorer-filters input,.calculus-deck .explorer-filters select{width:100%;min-width:0;background:var(--dp-base);color:var(--text);border-color:#91a3cf44;font:14px/1.4 system-ui}
+.calculus-deck :is(#fraction-lab,.probability-lab,.unit-circle-lab){background:transparent;border:0;border-top:1px solid #91a3cf33;border-radius:0;padding:24px 0;margin-top:32px}
+.calculus-deck :is(#fraction-lab,.probability-lab)>p{max-width:80ch;color:var(--muted)}
+.calculus-deck .unit-circle-heading h2{font:500 20px/1.4 system-ui;margin:0}
+.calculus-deck .unit-circle-playback{align-items:center}
+.calculus-deck .unit-circle-playback>button{height:32px;min-height:32px;min-width:32px;padding:6px;border-radius:6px;border-color:#91a3cf44}
+.calculus-deck .unit-circle-values dt{color:var(--muted);font-size:13px}
+.calculus-deck .unit-circle-presets button{border-radius:5px;min-height:36px;font-size:13px;border-color:#91a3cf44}
+.calculus-deck .unit-circle-presets button[aria-pressed=true]{background:var(--dp-cool);color:var(--dp-base)}
+.calculus-deck .math-explorer :is(button,a,input,select,summary):focus-visible{outline:2px solid var(--dp-cool);outline-offset:3px}
+@media(max-width:480px){.calculus-deck .unit-circle-heading{flex-wrap:wrap}.calculus-deck .unit-circle-values{gap:8px}.calculus-deck .dice-grid{gap:3px}.calculus-deck .dice-grid>div{font-size:12px}}

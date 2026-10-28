@@ -23,6 +23,21 @@ Preserve the current Functions composition. Plots receive the largest share of s
 
 Commit working milestones with actual dates. Run relevant frontend tests and build; run backend tests when kernel behavior changes and report unavailable services honestly. Browser-check each migrated workspace, including navigation, controls, overflow and retained workflows. Add tests only for meaningful regressions/invariants. Keep HANDOFF.md current. Never replace functioning tools with cosmetic demonstrations or silently remove features.
 
-## Next implementation
+## Verification ledger — October 28
 
-Shared shell and initial calculus layout are implemented; playback controls are shared across animation, physics and algorithm views. Remaining gates: live browser interaction/responsive verification, theme-state synchronization, individual research/scanner/learning and dimensional layouts, and final user review. Check HANDOFF.md for the precise browser state.
+Implementation is not acceptance. Unchecked delivery items above include outstanding verification or integration work.
+
+| Workspace | Implemented | Live evidence | Remaining |
+| --- | --- | --- | --- |
+| Shared shell | Logo, navigation, four palettes, Quiet/Starfield, Appearance, playback | Navigation and theme controls inspected | Consolidate duplicated style tokens; audit keyboard/mobile across all tools |
+| Functions | Approved flight deck, bounded sampling, opt-in pointer, playback | User rated 8.5; ranges and playback checked | Carry equation consistently between landing and legacy editor |
+| Derivatives / Integrals | Linked curves, convergence controls, retained calculus navigation | Pause holds; secant approaches tangent; known quadratic integral checked | Complete responsive and cross-palette audit |
+| Symbolic research | Readable editor/result, collapsible examples and file controls | Saved result loaded; restored service returns zeta(2)=pi²/6 | Fresh browser calculation, notes/import/export and narrow layout |
+| Scanner | Deck controls, photo/review layout | Sample OCR through required review to Functions passed | Camera/file workflows; mobile override reported actual288 rather than requested390 |
+| Comparison | Palette-aware curves, editors, values table | Pending | Verify editing, visibility, packs and mobile layout |
+| Complex / implicit | Deck inspector and larger controls | Pending | Render, inspect, contour/notebook flows and mobile layout |
+| Learning | Topic cards, readable labs, shared unit-circle playback | Pending | Filters, exact fractions, unit-circle playback, probability and navigation |
+| Linear algebra / dimensions | Shared outer shell only | Prior engine evidence, not current redesign acceptance | Body integration and projection/slice audit |
+| Number theory / animation / physics | Shared outer shell and selected playback controls | Prior functional evidence | Body integration, mathematical colours and representative journeys |
+
+Next: finish body integration, restore live browser access, work through this ledger, then ask for the user's whole-app visual rating. Do not mark this goal complete from build/test results alone.
