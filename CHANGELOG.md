@@ -2,6 +2,10 @@
 
 Dates below record repository milestones, not an inferred start date for development.
 
+## 2026-10-28
+
+- Refined calculus linked-view spacing and made rectangle playback start from the current count.
+
 ## 2026-10-27
 
 - Added linked calculus views with secant-to-tangent playback, accumulation curves and animated midpoint refinement.

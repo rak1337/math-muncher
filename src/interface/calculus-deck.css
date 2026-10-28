@@ -42,3 +42,20 @@
 .calculus-linked svg{display:block;width:100%;height:200px;overflow:hidden}.calculus-scale{display:flex;justify-content:space-between;font:11px ui-monospace,monospace;color:var(--muted)}
 .calculus-experiment label{display:block;margin:24px 0 16px;font-size:13px}.calculus-experiment output{float:right;font-variant-numeric:tabular-nums}.calculus-experiment input{display:block;width:100%;margin-top:12px}.calculus-experiment dl{display:grid;gap:10px;margin:20px 0 0}.calculus-experiment dl>div{display:flex;justify-content:space-between;gap:16px}.calculus-experiment dt{color:var(--muted);font-size:12px}.calculus-experiment dd{margin:0;color:var(--dp-warm);font:16px ui-monospace,monospace}.calculus-experiment p{font-size:12px;color:var(--muted)}.calculus-count{font:32px/1.3 system-ui;color:var(--dp-warm);margin-top:18px}.calculus-count span{font-size:12px;color:var(--muted);margin-left:12px}
 @media(max-width:700px){.calculus-linked{grid-template-columns:1fr;gap:24px}.calculus-linked svg{height:180px}}
+
+/* Keep the calculus experiment visible beside its linked curve. */
+.calculus-deck .workspace:has(.calculus-linked) .main-column{height:clamp(340px,52svh,620px)}
+.calculus-deck .workspace:has(.calculus-linked) .controls{gap:32px;padding-top:18px}
+.calculus-deck .calculus-linked{grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:32px;padding:16px 0}
+.calculus-linked-plot,.calculus-experiment{min-width:0}
+.calculus-deck .calculus-linked svg{height:180px}
+.calculus-deck .calculus-experiment{border-left:1px solid #91a3cf22;padding-left:24px}
+.calculus-deck .calculus-experiment dl{gap:8px;margin-top:14px}
+.calculus-deck .calculus-experiment label{margin:18px 0 12px}
+.calculus-deck .calculus-count{font-size:28px;margin-top:12px}
+@media(max-width:700px){
+ .calculus-deck .workspace:has(.calculus-linked) .main-column{height:400px}
+ .calculus-deck .calculus-linked{grid-template-columns:minmax(0,1fr);gap:20px}
+ .calculus-deck .calculus-experiment{border-left:0;border-top:1px solid #91a3cf22;padding:16px 0 0}
+ .calculus-deck .calculus-linked svg{height:160px}
+}

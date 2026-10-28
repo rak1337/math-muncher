@@ -551,7 +551,7 @@ function App() {
                     </form>
                   )}
                 </div>
-                {(mode === "Derivatives" || mode === "Integrals") && <CalculusViews mode={mode} formula={formula} params={params} point={point} lower={lower} upper={upper} rectangles={rectangles} onPoint={setPoint} onRectangles={setRectangles} onDelta={setSecantDelta}/>}
+                {(mode === "Derivatives" || mode === "Integrals") && <CalculusViews mode={mode} formula={formula} params={params} point={point} lower={lower} upper={upper} rectangles={rectangles} onRectangles={setRectangles} onDelta={setSecantDelta}/>}
                 <aside className="controls">
                   <section className="control-card">
                     <div className="panel-title">
