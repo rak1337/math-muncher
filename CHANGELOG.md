@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-28
 
+- Applied flight-deck styling to the symbolic research editor and results, with readable controls and collapsible examples/file tools.
+
 - Preserved equation state when switching calculus pages and reduced repeated curve/integral work during playback.
 
 - Linked derivative domain to main pan/zoom and paused refinement on manual rectangle edits.

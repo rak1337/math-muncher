@@ -59,3 +59,33 @@
  .calculus-deck .calculus-experiment{border-left:0;border-top:1px solid #91a3cf22;padding:16px 0 0}
  .calculus-deck .calculus-linked svg{height:160px}
 }
+
+/* Research uses the same quiet control rail and gives results the main canvas. */
+.calculus-deck .research-topbar{gap:16px;margin-bottom:20px;border-bottom:1px solid #91a3cf22;padding-bottom:12px}
+.calculus-deck .research-switch{background:none;border:0;padding:0;gap:8px}
+.calculus-deck .research-switch button{font:13px/1.4 system-ui;padding:8px 12px;color:var(--muted);border:1px solid transparent;background:none}
+.calculus-deck .research-switch button.selected{color:var(--text);border-color:color-mix(in srgb,var(--dp-mid) 35%,transparent);background:color-mix(in srgb,var(--dp-mid) 8%,transparent)}
+.calculus-deck .kernel-status{font-size:12px;color:var(--muted)}
+.calculus-deck .research-layout{grid-template-columns:minmax(0,1fr) 260px;gap:28px}
+.calculus-deck .research-aside{display:block}
+.calculus-deck .research-workbench .scan-primary{background:var(--dp-cool)!important;color:var(--dp-base)!important;border-color:var(--dp-cool)!important;font-size:13px}
+.calculus-deck .experiment-list button.selected{background:color-mix(in srgb,var(--dp-mid) 12%,transparent)}
+.calculus-deck .research-card{border-radius:6px;background:transparent}
+.calculus-deck .research-form,.calculus-deck .result-body{padding:20px}
+.calculus-deck .research-form textarea{background:transparent;border-color:#91a3cf44;color:var(--text);font:22px/1.6 Georgia,serif;min-height:112px}
+.calculus-deck .research-options label,.calculus-deck .research-form>label{font-size:13px;color:var(--muted)}
+.calculus-deck .research-options select,.calculus-deck .experiment-notes input,.calculus-deck .experiment-notes textarea{background:var(--dp-base);color:var(--text);border-color:#91a3cf44;font-size:14px}
+.calculus-deck .notation-toolbar button,.calculus-deck .result-actions button{background:color-mix(in srgb,var(--dp-mid) 8%,transparent);border:1px solid #91a3cf33;color:var(--dp-cool)}
+.calculus-deck .notation-toolbar span,.calculus-deck .research-run p,.calculus-deck .kernel-help,.calculus-deck .result-meta,.calculus-deck .plain-result,.calculus-deck .result-actions button,.calculus-deck .result-actions>span{font-size:12px}
+.calculus-deck .research-math{padding:32px 0;color:var(--text);font-size:26px}
+.calculus-deck .result-assumptions p,.calculus-deck .result-assumptions li,.calculus-deck .experiment-notes small,.calculus-deck .research-reading p,.calculus-deck .research-scope{font-size:13px;color:var(--muted)}
+.calculus-deck .result-input span{text-transform:none;letter-spacing:0;font-size:12px}
+.calculus-deck .result-input code,.calculus-deck .research-examples strong,.calculus-deck .experiment-list code{font-size:13px;color:var(--text)}
+.calculus-deck .research-examples code,.calculus-deck .experiment-list span,.calculus-deck .history-empty{font-size:12px;color:var(--muted)}
+.calculus-deck .research-disclosure>summary,.calculus-deck .research-file-tools>summary{padding:14px 16px;font-size:13px;cursor:pointer;color:var(--text)}
+.calculus-deck .research-file-tools{border-bottom:1px solid #91a3cf22}
+.calculus-deck .experiment-import input{width:100%;min-width:0;color:var(--text);background:transparent;font:12px system-ui}
+.calculus-deck .research-reading{max-width:75ch}
+.calculus-deck .research-workbench :is(button,summary,textarea,select,input):focus-visible{outline:2px solid var(--dp-cool);outline-offset:3px}
+@media(max-width:900px){.calculus-deck .research-layout{grid-template-columns:minmax(0,1fr)}.calculus-deck .research-topbar{align-items:flex-start;flex-direction:column}.calculus-deck .research-aside{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
+@media(max-width:600px){.calculus-deck .research-aside{grid-template-columns:minmax(0,1fr)}.calculus-deck .research-form,.calculus-deck .result-body{padding:14px}.calculus-deck .research-switch{width:100%;gap:4px}.calculus-deck .research-switch button{padding:8px;font-size:12px}.calculus-deck .research-math{font-size:21px}}

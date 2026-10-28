@@ -24,6 +24,8 @@ Updated: 2026-10-26. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 28 — research editor/result layout now consumes deck colors and readable control sizes, with collapsible Examples and Import & encryption controls. Fixed inherited tablet sidebar grid that squeezed examples/history into 120px columns. Live browser verified navigation and loading existing saved zeta(2) result; service reports offline, so fresh symbolic calculation remains unverified. Build and 72 tests pass. Desktop layout inspected; mobile verification and complex/number-theory/other bodies remain pending.
+
 October 28 — calculus navigation now changes workspace without a document reload; equation/parameters remain in App state between Derivatives and Integrals. Cached stationary main/derivative paths and numerical integral; tangent/secant lines use two endpoints instead of 1,201 samples per frame. Build and 72 frontend tests pass. Live browser restored: derivative playback reached h=.001, pause held h=.726 across separate observations, and calculus round trip retained equation. Desktop derivative screenshot inspected. Responsive verification, remaining workspace bodies, Functions landing state transfer and measured animation profiling remain outstanding; whole overhaul is not complete.
 
 October 28 — linked derivative x-domain now follows main pan/zoom instead of fixed [-8,8]. Manual rectangle-count edits pause refinement instead of competing with animation. Build and 72 frontend tests pass. Preview had stopped; detached launch did not survive (HTTP check failed), restarted through managed execution. Browser remains on error page; live/mobile verification still pending. Do not claim detached persistence works.
