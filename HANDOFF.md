@@ -24,6 +24,8 @@ Updated: 2026-10-26. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 28 — comparison layout migrated to deck palette, equation cards, readable values table and responsive editor grid. Pack buttons expose selected state. Numerical comparison behavior unchanged. Build and72 tests pass; final palette constant extraction is structural only. Browser preview had stopped (no5177 listener), restarted via managed session42389. Browser remains on URL-policy-blocked error document; reopening requested. Comparison visual/interaction checks pending.
+
 October 28 — scanner migrated to deck controls/palette and readable photo/review layout. Local sample OCR browser flow passed: y =2*sin(x) + 1, review checkbox required, then opened matching Functions graph. Narrow viewport had clientWidth=scrollWidth=288 (requested390; browser override scales unexpectedly); no horizontal overflow at actual288, not proof of390. Override reset. Build and72 frontend tests pass. Camera/new user-file flow untested; no OCR semantics changed. Remaining: comparison, linear algebra, complex/integer/animation, learning/physics bodies and complete responsive journey audit.
 
 October 28 — research editor/result layout now consumes deck colors and readable control sizes, with collapsible Examples and Import & encryption controls. Fixed inherited tablet sidebar grid that squeezed examples/history into 120px columns. Live browser verified navigation and loading existing saved zeta(2) result; service reports offline, so fresh symbolic calculation remains unverified. Build and 72 tests pass. Desktop layout inspected; mobile verification and complex/number-theory/other bodies remain pending.
