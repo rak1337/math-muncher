@@ -137,7 +137,7 @@ function App() {
   const f = (x: number) => formula.evaluate(x, params);
   const slope = formula.slope(point, params),
     value = f(point),
-    area = integrate(f, lower, upper);
+    area = useMemo(()=>integrate(x=>formula.evaluate(x,params),lower,upper),[formula,params,lower,upper]);
   const linear = mode === "Vectors & matrices";
   const out = transform(matrix, vector),
     det = matrix[0] * matrix[3] - matrix[1] * matrix[2];
@@ -172,6 +172,13 @@ function App() {
       last = y;
     }
     return s;
+  };
+  const mainCurvePath = useMemo(()=>path(x=>formula.evaluate(x,params)),[formula,params,W,H,extent,center]);
+  const derivativeCurvePath = useMemo(()=>path(x=>formula.slope(x,params)),[formula,params,W,H,extent,center]);
+  const straightLine = (y:number,gradient:number,x0:number) => {
+    const left=center[0]-extent,right=center[0]+extent;
+    const y1=sy(y+gradient*(left-x0)),y2=sy(y+gradient*(right-x0));
+    return Number.isFinite(y1)&&Number.isFinite(y2)?`M0 ${y1}L${W} ${y2}`:'';
   };
   const termFunctions = useMemo(
     () => formula.terms.map((t) => compileFormula(t)),
@@ -229,7 +236,7 @@ function App() {
       <a className="skip-link" href="#workspace-content">
         Skip to workspace
       </a>
-      {calculusDeck && <DeckNavigation active={mode} appearance={deckAppearance} onHome={() => openWorkspace("Functions")} onExit={() => setToolsOpen(value => !value)} />}
+      {calculusDeck && <DeckNavigation active={mode} appearance={deckAppearance} onNavigate={openWorkspace} onHome={() => openWorkspace("Functions")} onExit={() => setToolsOpen(value => !value)} />}
       <header className="appbar" hidden={calculusDeck && !toolsOpen}>
         <nav aria-label="Workspaces">
         <a className="brand" href="?workspace=Functions" aria-label="One More Dimension home" title="One More Dimension" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openWorkspace("Functions"); }}>
@@ -449,16 +456,16 @@ function App() {
                                 />
                               ))}
                             <path
-                              d={path(f)}
+                              d={mainCurvePath}
                               fill="none"
                               stroke="#75a7ff"
                               strokeWidth="3"
                             />
-                            {mode === "Derivatives" && Number.isFinite(f(point + secantDelta)) && Number.isFinite(value) && <><path d={path(x => value + (f(point + secantDelta)-value)/secantDelta*(x-point))} fill="none" stroke="var(--dp-cool)" strokeWidth="1.4" strokeDasharray="4 5"/><circle cx={sx(point+secantDelta)} cy={sy(f(point+secantDelta))} r="4" fill="var(--dp-cool)"/></>}
+                            {mode === "Derivatives" && Number.isFinite(f(point + secantDelta)) && Number.isFinite(value) && <><path d={straightLine(value,(f(point+secantDelta)-value)/secantDelta,point)} fill="none" stroke="var(--dp-cool)" strokeWidth="1.4" strokeDasharray="4 5"/><circle cx={sx(point+secantDelta)} cy={sy(f(point+secantDelta))} r="4" fill="var(--dp-cool)"/></>}
                             {mode === "Derivatives" && (
                               <>
                                 <path
-                                  d={path((x) => formula.slope(x, params))}
+                                  d={derivativeCurvePath}
                                   fill="none"
                                   stroke={colors[1]}
                                   strokeWidth="2"
@@ -468,9 +475,7 @@ function App() {
                                   Number.isFinite(value) && (
                                     <>
                                       <path
-                                        d={path(
-                                          (x) => value + slope * (x - point),
-                                        )}
+                                        d={straightLine(value,slope,point)}
                                         fill="none"
                                         stroke={colors[0]}
                                         strokeWidth="2"

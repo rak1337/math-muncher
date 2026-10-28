@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-28
 
+- Preserved equation state when switching calculus pages and reduced repeated curve/integral work during playback.
+
 - Linked derivative domain to main pan/zoom and paused refinement on manual rectangle edits.
 
 - Refined calculus linked-view spacing and made rectangle playback start from the current count.
