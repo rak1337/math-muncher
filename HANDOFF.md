@@ -24,6 +24,8 @@ Updated: 2026-10-26. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 28 — linked derivative x-domain now follows main pan/zoom instead of fixed [-8,8]. Manual rectangle-count edits pause refinement instead of competing with animation. Build and 72 frontend tests pass. Preview had stopped; detached launch did not survive (HTTP check failed), restarted through managed execution. Browser remains on error page; live/mobile verification still pending. Do not claim detached persistence works.
+
 October 28 — tightened calculus plot/linked-view proportions, separated experiment readouts with a quiet divider, and stacked layout at narrow widths. Integral playback starts from current rectangle count; parameter/bound changes pause refinement. Removed unused point callback. Build and 72 tests pass; desktop integral screenshot inspected. Mobile measurement and pause/resume browser checks remain pending.
 
 October 27 — user rated Functions 8.5/10 and rejected bland calculus pages. Added CalculusViews: linked derivative curve and animated secant-to-tangent separation (visible secant in main plot); accumulation curve and midpoint rectangle refinement for integrals. One Play/Pause toggle with retained progress, reset on formula/mode change; sampled numerical caveats preserved. Browser verified x^2 secant slope 2.911 vs tangent 2 at h=.911 and integral midpoint 5.324 vs numerical 5.333 on [-2,2]. Build passes; 72 tests passed before final playback-resume adjustment. Browser access restored. Remaining: responsive visual refinement, parameter-change/playback interactions and other workspace overhaul.
