@@ -4,6 +4,8 @@ Dates below record repository milestones, not an inferred start date for develop
 
 ## 2026-10-28
 
+- Brought complex/implicit plot controls and inspector into the flight-deck theme without changing domain-colour meaning.
+
 - Aligned formula comparison curves, editors and values table with the selected deck palette.
 
 - Updated scanner photo/review layout and controls to the flight deck; verified local sample recognition through reviewed plotting.

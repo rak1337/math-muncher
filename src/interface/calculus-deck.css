@@ -138,3 +138,30 @@
 .calculus-deck .compare-layout :is(button,input):focus-visible{outline:2px solid var(--dp-cool);outline-offset:3px}
 @media(max-width:1000px){.calculus-deck .compare-layout{grid-template-columns:minmax(0,1fr)}.calculus-deck .formula-stack{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.calculus-deck .formula-stack{grid-template-columns:minmax(0,1fr)}.calculus-deck .compare-layout .two-ranges{grid-template-columns:minmax(0,1fr)}}
+/* Complex/implicit plots keep their mathematical colour legend independent of UI theme. */
+.calculus-deck .rp-intro{margin-bottom:16px}
+.calculus-deck .rp-intro h2{font:500 18px/1.4 system-ui;margin:0}
+.calculus-deck .rp-tabs{gap:20px}
+.calculus-deck .rp-tabs button{font-size:13px}
+.calculus-deck .rp-form{background:transparent;border-color:#91a3cf44;border-radius:6px}
+.calculus-deck .rp-form>label{font-size:13px;letter-spacing:0}
+.calculus-deck .rp-form>label>span,.calculus-deck .rp-input-help,.calculus-deck .rp-presets button{font-size:12px}
+.calculus-deck .rp-primary{background:var(--dp-cool);color:var(--dp-base);border-color:var(--dp-cool);font-size:13px}
+.calculus-deck .rp-presets button.selected{color:var(--text);background:color-mix(in srgb,var(--dp-mid) 10%,transparent);border-color:var(--dp-mid)}
+.calculus-deck .rp-grid{grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+.calculus-deck :is(.rp-plot-card,.rp-point-card,.rp-parameter-card,.rp-reading-card){border-color:#91a3cf22;background:transparent;border-radius:6px}
+.calculus-deck .rp-plot-heading{height:44px;font-size:13px}
+.calculus-deck .rp-plot-heading>label,.calculus-deck .rp-plot-footer,.calculus-deck .rp-plot-footer button{font-size:12px}
+.calculus-deck .rp-plot-footer{flex-wrap:wrap}
+.calculus-deck .rp-plot-heading select,.calculus-deck .rp-coordinates input,.calculus-deck .rp-slider output{background:var(--dp-base);color:var(--text);border-color:#91a3cf44;font-size:13px}
+.calculus-deck .rp-coordinates label,.calculus-deck .rp-value>span,.calculus-deck .rp-metrics>div,.calculus-deck .rp-inspector-note,.calculus-deck .rp-reading-card p{font-size:13px}
+.calculus-deck .rp-value output{font-size:21px;color:var(--dp-warm)}
+.calculus-deck .rp-inspector h3{font-size:14px;color:var(--text)}
+.calculus-deck .rp-phase-labels,.calculus-deck .rp-slider>span{font-size:11px}
+.calculus-deck .rp-explanation{background:transparent;border:0;border-top:1px solid #91a3cf22;border-radius:0;padding:20px 0;max-width:80ch}
+.calculus-deck .rp-explanation p{font-size:14px;color:var(--muted)}
+.calculus-deck .rp-evidence-note{font-size:12px;letter-spacing:0}
+.calculus-deck .rp-kicker{font-size:12px;letter-spacing:0;font-weight:400}
+.calculus-deck .research-plots :is(input,button,select):focus-visible{outline:2px solid var(--dp-cool);outline-offset:3px}
+@media(max-width:850px){.calculus-deck .rp-grid{grid-template-columns:minmax(0,1fr)}.calculus-deck .rp-plot-card{max-width:none}.calculus-deck .rp-inspector{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.calculus-deck .rp-inspector{grid-template-columns:minmax(0,1fr)}.calculus-deck .rp-tabs{gap:14px;flex-wrap:wrap}}
