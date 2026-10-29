@@ -230,6 +230,10 @@ function App() {
     window.scrollTo({ top: 0 });
   };
   const calculusDeck = mode !== "Functions" || !showFold;
+  if (showFold && designStudies && (mode === "Functions" || mode === "Derivatives" || mode === "Integrals")) {
+    return <CosmicHome active={mode} study={{expression,params}} onStudyChange={study=>{setExpression(study.expression);setInput(study.expression);setParams(study.params);}} onNavigate={openWorkspace} onWorkbench={()=>setShowFold(false)}/>;
+  }
+
   return (
     <div className={`app${calculusDeck ? ` calculus-deck dp-palette-${deckAppearance.palette} dp-atmosphere-${deckAppearance.atmosphere}` : ""}${plotMode ? " canvas-workbench" : " document-workbench"}${mode === "Reality lab" ? " physics-workbench" : ""}`}>
       <a className="skip-link" href="#workspace-content">

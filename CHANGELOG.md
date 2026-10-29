@@ -2,6 +2,8 @@
 
 ## 2026-10-29
 
+- Give Functions, Derivatives and Integrals the same flight-deck composition and persistent view state. Add calculus overlays and retain convergence/bounds tools below the shared equation dock.
+
 - Close All tools after choosing a workspace; show calculation-service status only where the symbolic service is needed.
 
 - Removed duplicate legacy navigation and unrelated formula presets around Dimensions, found during live browser verification.

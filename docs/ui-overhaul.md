@@ -30,8 +30,8 @@ Implementation is not acceptance. Unchecked delivery items above include outstan
 | Workspace | Implemented | Live evidence | Remaining |
 | --- | --- | --- | --- |
 | Shared shell | Logo, navigation, four palettes, Quiet/Starfield, Appearance, playback | Navigation inspected; all four palette bases verified; Escape closes Appearance and restores focus | Consolidate duplicated style tokens; audit keyboard/mobile across all tools |
-| Functions | Approved flight deck, bounded sampling, opt-in pointer, playback | User rated 8.5; ranges/playback checked; x² calculus round trip retained formula | Verify shared equation/parameter round trips; reconcile range and inspection state |
-| Derivatives / Integrals | Linked curves, convergence controls, retained calculus navigation | Pause holds; secant approaches tangent; known quadratic integral checked | 288px no-overflow check passed; finish visual responsive and cross-palette audit |
+| Functions | Approved flight deck, bounded sampling, opt-in pointer, playback | User rated 9.1; ranges/playback checked; x² calculus round trip retained formula | Verify shared equation/parameter round trips; reconcile range and inspection state |
+| Derivatives / Integrals | Shared Functions composition, tangent/rectangle overlays, linked convergence controls | Previous layout: pause/convergence/quadratic checked. New shared-layout pass awaits browser audit | User rated previous calculus7.5 due layout jump; verify new shared composition and obtain rating |
 | Symbolic research | Readable editor/result, collapsible examples and file controls | Saved result loaded; restored service returns zeta(2)=pi²/6 | Fresh browser calculation, notes/import/export and narrow layout |
 | Scanner | Deck controls, photo/review layout | Sample OCR through required review to Functions passed | Camera/file workflows; mobile override reported actual288 rather than requested390 |
 | Comparison | Palette-aware curves, editors, values table | Hidden curve retains labelled table row; growth pack updates equations and values | Verify manual editing and mobile layout |
