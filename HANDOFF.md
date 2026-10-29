@@ -10,7 +10,7 @@ Updated: 2026-10-29. This file is the model-independent checkpoint. Verify live 
 - Latest implementation milestone: `52f6730`, physics presentation and verified migrated workflows. Shared controls, calculus, scanner, comparison, research, learning, matrix, integer and animation presentation have implementation passes; see `docs/ui-overhaul.md` for gaps.
 - Last recorded checks: production build and 72 frontend tests passed at the latest implementation milestone. Earlier backend recovery passed 25 tests. These are recorded results, not checks rerun on October 29. Current remote CI is unverified.
 - Browser inventory sees the local Compare formulas page, but inspection now fails with `browser.user is unavailable`. This is a tool connection failure, not evidence of an app failure or a reason to ask the user to reopen repeatedly.
-- Next implementation: integrate dimensional navigation with the approved shell. Functions “All tools” currently enters an older CosmicHome design; preserve dimensional features while removing this detour. Then complete equation transfer, shared-style consolidation, responsive/keyboard/theme checks and remaining browser journeys.
+- Next implementation: refine the dimensional workspace body and verify the new direct tool navigation. Complete equation transfer, shared-style consolidation, responsive/keyboard/theme checks and remaining browser journeys.
 - Services use localhost ports 5177 and 5178. Check listeners before starting anything; old process/session identifiers are historical only.
 
 ## Resume procedure
@@ -23,6 +23,8 @@ Updated: 2026-10-29. This file is the model-independent checkpoint. Verify live 
 6. Before stopping for a limit or interruption, record partial files, commands still running, failures and the very next action. Never store passwords or private experiment contents here.
 
 ## Active work
+
+October 29 — removed the obsolete CosmicHome landing detour. Functions All tools now opens a compact workspace strip; Dimensions uses shared navigation, brand and Appearance. Equation tools now opens the existing editor directly rather than another intermediate Fold screen. Engine and rendering unchanged. Build and 72 frontend tests passed; the build also passed after the final editor routing change. Live navigation/visual checks remain pending the browser connection failure. Functions-to-calculus state transfer and dimensional body styling are still outstanding.
 
 October 28 — physics presentation now places stage first with compact controls and matching playback/readout styling. Browser restored; orbit Play/Pause held time0.129, reset returned0, Pendulum switch reset and displayed expected controls. Matrix90deg preset returned Av=(-1,2), determinant1. Comparison hide retained labelled hidden row and growth pack updated values; screenshots inspected. Build and72 tests pass. Frontend restarted session15770 after process absent; temporary logs from prior execution were gone. Full mobile/theme and remaining dimensional integration still pending.
 

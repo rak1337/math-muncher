@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-10-29
+
+- Replaced the obsolete Functions landing detour with a compact tool strip; dimensional exploration now shares the deck navigation and Appearance menu. Equation tools opens the editor directly.
+
 Dates below record repository milestones, not an inferred start date for development.
 
 ## 2026-10-28

@@ -74,3 +74,16 @@ export function DeckNavigation({ active, onExit, onHome, onNavigate, appearance 
     <button type="button" onClick={onExit} className="dp-tools">All tools ↗</button>
   </header>;
 }
+
+export function DeckToolList({ onDimensions, onWorkbench }: { onDimensions: () => void; onWorkbench: () => void }) {
+  const tools = [
+    ['Vectors & matrices', 'Linear algebra'], ['Compare formulas', 'Compare formulas'],
+    ['Research workbench', 'Research'], ['Scan formula', 'Scan formula'],
+    ['Math explorer', 'Learn'], ['Reality lab', 'Physics'],
+  ];
+  return <nav className="dp-tool-list" aria-label="All workspaces">
+    <button type="button" onClick={onDimensions}>Dimensions</button>
+    <button type="button" onClick={onWorkbench}>Equation tools</button>
+    {tools.map(([workspace, label]) => <a key={workspace} href={`?workspace=${encodeURIComponent(workspace)}`}>{label}</a>)}
+  </nav>;
+}

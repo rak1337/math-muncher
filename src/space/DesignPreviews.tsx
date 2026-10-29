@@ -3,10 +3,11 @@ import { sampleFlight } from './sample-flight';
 import { scalar } from './engine';
 import { EquationLabel } from './EquationLabel';
 import './design-previews.css';
-import { DeckNavigation, PlaybackButton, useDeckAppearance } from '../interface/DeckControls';
+import { DeckNavigation, DeckToolList, PlaybackButton, useDeckAppearance } from '../interface/DeckControls';
 const names=['Curve','Radial surface','Slope','Accumulated area'];
-export function DesignPreviews({onExit}:{onExit:()=>void}){
+export function DesignPreviews({onExit,onDimensions}:{onExit:()=>void;onDimensions:()=>void}){
  const design=3;
+ const [toolsOpen,setToolsOpen]=useState(false);
  const appearance=useDeckAppearance();
  const {palette,atmosphere}=appearance;
  const [followPointer,setFollowPointer]=useState(false);
@@ -58,7 +59,8 @@ export function DesignPreviews({onExit}:{onExit:()=>void}){
   </div>
  </section>;
  return <div className={`design-preview dp-design-${design} dp-focus-${focus} dp-palette-${palette} dp-atmosphere-${atmosphere}`}>
-  <DeckNavigation active="Functions" onExit={onExit} appearance={appearance} />
+  <DeckNavigation active="Functions" onExit={()=>setToolsOpen(value=>!value)} onHome={()=>setToolsOpen(false)} appearance={appearance} />
+  {toolsOpen && <DeckToolList onDimensions={onDimensions} onWorkbench={onExit} />}
 
   <main className="dp-universe">
    <div className="dp-stars" aria-hidden="true">{Array.from({length:180},(_,i)=><i key={i} style={{left:`${(i*37.73)%100}%`,top:`${(i*61.17)%100}%`,opacity:.15+(i%5)*.1,width:i%17===0?2:1,height:i%17===0?2:1}}/>)}</div>

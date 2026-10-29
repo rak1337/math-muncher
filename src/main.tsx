@@ -254,7 +254,7 @@ function App() {
       </header>
       <main id="workspace-content" tabIndex={-1}>
         <section className="heading"><h1>{mode}</h1></section>
-        {mode === "Functions" && showFold && (designStudies?<CosmicHome onWorkbench={()=>setDesignStudies(false)}/>:<><button className="fold-return" onClick={()=>setDesignStudies(true)}>Dimensional space</button><Fold onPlot={() => setShowFold(false)} /></>)}
+        {mode === "Functions" && showFold && (designStudies?<CosmicHome onWorkbench={()=>setShowFold(false)}/>:<><button className="fold-return" onClick={()=>setDesignStudies(true)}>Dimensional space</button><Fold onPlot={() => setShowFold(false)} /></>)}
         {mode === "Functions" && !showFold && <button className="fold-return" onClick={() => setShowFold(true)}>eⁱθ · Open the Fold</button>}
         {mode === "Math explorer" && (
           <MathExplorer
