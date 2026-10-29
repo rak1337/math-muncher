@@ -2,6 +2,8 @@
 
 ## 2026-10-29
 
+- Removed duplicate legacy navigation and unrelated formula presets around Dimensions, found during live browser verification.
+
 - Use shared bounded adaptive ticks across Functions and calculus grids, preserving distinct numeric labels at large offsets.
 
 - Share applied equations and parameter values between the Functions flight deck, calculus and equation editor; calculus navigation no longer reloads the page from Functions.

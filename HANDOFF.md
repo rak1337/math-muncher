@@ -24,6 +24,8 @@ Updated: 2026-10-29. This file is the model-independent checkpoint. Verify live 
 
 ## Active work
 
+October 29 — browser access restored by cua_repl reset. Verified x^2 Functions→Derivatives→Integrals→Functions round trip, derivative slope2 atx1, direct Dimensions access, tesseract projection16 vertices/32 edges and w0 slice8 vertices/12 edges with honest caption. Live audit caught duplicate legacy navigation/presets around Dimensions; hidden now and screenshot verified. Snapshot /tmp/omd-dimensions-deck.png. Remaining: mobile/palette/keyboard and other workspace journeys, playback/range state continuity. Browser failures above are superseded by this recovery.
+
 October 29 — Functions and calculus/matrix grids share bounded adaptive 1/2/5 tick generation and numeric labels. Replaced fixed calculus spacing; regression covers asymmetric -500..5, tiny ranges, large offsets and distinct labels. Build and73 tests pass. No browser label-spacing verification claimed. Range/inspection state remains separate; finish that and resume full visual audit when browser works.
 
 October 29 — Functions deck now consumes App equation/parameter state and uses same-document calculus navigation. Applied formulas and parameter edits carry both directions; equation editor receives the same state. Default state matches the approved Functions sine example. Plot ranges, inspection position and unapplied drafts are still local to each view; no persistence across reloads claimed. Build and72 tests pass. Browser round-trip verification remains pending the connection failure. Next: audit range/inspection continuity, keyboard controls, shared styles and remaining live workflows.

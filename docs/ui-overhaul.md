@@ -30,7 +30,7 @@ Implementation is not acceptance. Unchecked delivery items above include outstan
 | Workspace | Implemented | Live evidence | Remaining |
 | --- | --- | --- | --- |
 | Shared shell | Logo, navigation, four palettes, Quiet/Starfield, Appearance, playback | Navigation and theme controls inspected | Consolidate duplicated style tokens; audit keyboard/mobile across all tools |
-| Functions | Approved flight deck, bounded sampling, opt-in pointer, playback | User rated 8.5; ranges and playback checked | Verify shared equation/parameter round trips; reconcile range and inspection state |
+| Functions | Approved flight deck, bounded sampling, opt-in pointer, playback | User rated 8.5; ranges/playback checked; x² calculus round trip retained formula | Verify shared equation/parameter round trips; reconcile range and inspection state |
 | Derivatives / Integrals | Linked curves, convergence controls, retained calculus navigation | Pause holds; secant approaches tangent; known quadratic integral checked | Complete responsive and cross-palette audit |
 | Symbolic research | Readable editor/result, collapsible examples and file controls | Saved result loaded; restored service returns zeta(2)=pi²/6 | Fresh browser calculation, notes/import/export and narrow layout |
 | Scanner | Deck controls, photo/review layout | Sample OCR through required review to Functions passed | Camera/file workflows; mobile override reported actual288 rather than requested390 |
@@ -38,7 +38,7 @@ Implementation is not acceptance. Unchecked delivery items above include outstan
 | Complex / implicit | Deck inspector and larger controls | Pending | Render, inspect, contour/notebook flows and mobile layout |
 | Learning | Topic cards, readable labs, shared unit-circle playback | Pending | Filters, exact fractions, unit-circle playback, probability and navigation |
 | Linear algebra | Deck inputs, plot colours and Av readout | 90° rotation sends (2,1) to (-1,2), determinant 1 | Cross-palette and responsive audit |
-| Dimensions | Existing engine with shared deck navigation, palette, layout and rotation playback | Prior engine evidence, not current redesign acceptance | Browser-audit shared shell/body, responsive layout and projection/slice controls |
+| Dimensions | Existing engine with shared deck navigation, palette, layout and rotation playback | Live tesseract projection16/32 and w0 slice8/12; caption and single navigation inspected | Browser-audit shared shell/body, responsive layout and projection/slice controls |
 | Number theory / animation | Deck editors, results and playback controls | Current presentation not yet browser-verified | Representative journeys and responsive audit |
 | Physics | Stage-first deck, compact controls and shared playback | Orbit pause holds time; reset returns zero; pendulum switch resets controls | Responsive/theme audit; no engine expansion |
 

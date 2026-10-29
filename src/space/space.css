@@ -52,3 +52,9 @@
 @keyframes space-unfold{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.space-stage{animation:none}}
 @media(max-width:700px){.space-rail{gap:10px;padding-right:0;padding-top:48px}.space-controls{top:12px}.space-dimensions{gap:14px}.space-presets{gap:8px 16px}.space-stage-heading>span:first-child{font-size:18px}.space-webgl,.space-canvas{height:460px}.space-input{gap:10px}.space-input input{font-size:16px}.space-input>div{gap:8px}.space-input button{padding:7px 12px}.space-probe{font-size:12px;width:164px}}
+
+/* Dimensions owns its navigation; suppress the legacy host framing. */
+.app:has(.dimensional-deck)>.appbar,
+.app:has(.dimensional-deck)>main>.heading,
+.dimensional-deck~.formula-notes,
+.dimensional-deck~.presets{display:none}
