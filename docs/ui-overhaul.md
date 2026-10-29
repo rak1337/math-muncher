@@ -38,7 +38,7 @@ Implementation is not acceptance. Unchecked delivery items above include outstan
 | Complex / implicit | Deck inspector and larger controls | Pending | Render, inspect, contour/notebook flows and mobile layout |
 | Learning | Topic cards, readable labs, shared unit-circle playback | Pending | Filters, exact fractions, unit-circle playback, probability and navigation |
 | Linear algebra | Deck inputs, plot colours and Av readout | 90° rotation sends (2,1) to (-1,2), determinant 1 | Cross-palette and responsive audit |
-| Dimensions | Existing engine with shared deck navigation and direct tool access | Prior engine evidence, not current redesign acceptance | Audit shared shell, refine body and verify projection/slice controls |
+| Dimensions | Existing engine with shared deck navigation, palette, layout and rotation playback | Prior engine evidence, not current redesign acceptance | Browser-audit shared shell/body, responsive layout and projection/slice controls |
 | Number theory / animation | Deck editors, results and playback controls | Current presentation not yet browser-verified | Representative journeys and responsive audit |
 | Physics | Stage-first deck, compact controls and shared playback | Orbit pause holds time; reset returns zero; pendulum switch resets controls | Responsive/theme audit; no engine expansion |
 

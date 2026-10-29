@@ -4,7 +4,7 @@ import { EquationLabel } from "./EquationLabel";
 import { Passage } from "./Passage";
 import { Viewport } from "./Viewport";
 import "./space.css";
-import "./compositions.css";
+import { PlaybackButton } from "../interface/DeckControls";
 const choices:Record<number,[Shape,string][]>={
  1:[["mapping","sin(x) mapping"],["prime-gaps","Prime gaps"]],
  2:[["rose","Rose curve"],["lissajous","Lissajous"],["cube","Square"]],
@@ -63,7 +63,7 @@ export function SpaceWorkspace({onWorkbench,initialDimension=3,initialExpression
    {n>1&&technique==="projection"&&<div className="space-rotation">
     <label className="space-select">Rotate plane<select aria-label="Rotation plane" value={plane} onChange={e=>setPlane(e.target.value)}>{pairs.map(([a,b])=><option key={`${a},${b}`} value={`${a},${b}`}>{axis(a).toUpperCase()}{axis(b).toUpperCase()}</option>)}</select></label>
     <input aria-label="Rotation angle" type="range" min="-180" max="180" step=".1" value={(rotations[plane]??0)*180/Math.PI} onChange={e=>{setAuto(false);interactive();setRotations(r=>({...r,[plane]:+e.target.value*Math.PI/180}));}}/>
-    <div className="space-views">{mode==="matrix"&&<button onClick={()=>{const [a,b]=plane.split(",").map(Number);setOut(2);setProjection([Array.from({length:n},(_,i)=>+(i===a)),Array.from({length:n},(_,i)=>+(i===b))]);setMode("space");setTour(false);setAuto(false);}}>Open selected plane</button>}<button aria-pressed={auto} onClick={()=>setAuto(!auto)}>{auto?"Pause spin":"Auto-spin"}</button><button onClick={()=>{setRotations({});setAuto(false);setTour(false);setProjection(null);}}>Reset</button></div>
+    <div className="space-views">{mode==="matrix"&&<button onClick={()=>{const [a,b]=plane.split(",").map(Number);setOut(2);setProjection([Array.from({length:n},(_,i)=>+(i===a)),Array.from({length:n},(_,i)=>+(i===b))]);setMode("space");setTour(false);setAuto(false);}}>Open selected plane</button>}<button onClick={()=>{setRotations({});setAuto(false);setTour(false);setProjection(null);}}>Reset</button></div>
    </div>}
    {n>3&&<details className="space-axes" open={technique==="slice"}><summary>Hidden axes</summary>{Array.from({length:n-3},(_,i)=>i+3).map(i=><div key={i}><label>{axis(i)} <output>{slices[i].toFixed(2)}</output><input aria-label={`Slice ${axis(i)}`} type="range" min="-1.2" max="1.2" step=".02" value={slices[i]} disabled={technique!=="slice"} onChange={e=>{interactive();setSlices(s=>s.map((v,j)=>j===i?+e.target.value:v));}}/></label>{technique==="projection"&&<label className="space-include"><input type="checkbox" checked={included.includes(i)} onChange={()=>{setProjection(null);setIncluded(list=>list.includes(i)?list.filter(j=>j!==i):[...list,i]);}}/>Include in projection</label>}</div>)}</details>}
    {n>1&&technique==="projection"&&<div className="space-views"><button aria-pressed={tour} onClick={()=>{setAuto(false);setTour(!tour);}}>{tour?"Pause tour":"Grand Tour"}</button><button disabled={!tour} onClick={()=>setTour(false)}>Freeze view</button></div>}
@@ -73,7 +73,7 @@ export function SpaceWorkspace({onWorkbench,initialDimension=3,initialExpression
   <div className="space-stage" key={n}>
    <div className="space-stage-heading"><span>{shape==="equation"?<EquationLabel expression={applied}/>:((choices[n]??choices[6]).find(([key])=>key===shape)?.[1]??applied)}</span><span>ℝ<sup>{n}</sup></span></div>
    <div className="space-readout" aria-label="Space coordinates"><span>ℝ{n} → ℝ{Math.min(n,out)}</span><span>{technique === "slice" ? "Axis section" : "Orthogonal projection"}</span><span>{data?.points.length ?? "—"} {shape === "cube" ? "vertices" : "samples"}</span></div>
-   {n>1&&technique==="projection"&&<button className="space-motion" aria-pressed={auto} onClick={()=>{setTour(false);setAuto(!auto);}}>{auto?"Ⅱ Pause rotation":"▷ Rotate space"}</button>}
+   {n>1&&technique==="projection"&&<div className="space-motion"><PlaybackButton playing={auto} subject="rotation" onToggle={()=>{setTour(false);setAuto(!auto);}} /></div>}
    {composition==="folio"&&<Passage data={data}/>}
    <div className="space-primary"><Viewport data={data} three={out===3&&n>=3} mode={mode} n={n} brush={brushing?{axis:brushAxis,min:brushMin,max:brushMax}:null} onPair={(a,b)=>{setOut(2);setProjection([Array.from({length:n},(_,i)=>+(i===a)),Array.from({length:n},(_,i)=>+(i===b))]);setMode("space");setTour(false);setAuto(false);}}/></div>
    {composition==="atlas"&&data&&n>1&&<div className="atlas-projections">{([[0,1],[0,Math.min(2,n-1)],[1,Math.min(2,n-1)]] as [number,number][]).filter(([a,b],i,all)=>a!==b&&all.findIndex(([c,d])=>c===a&&d===b)===i).map(([a,b])=><section className="atlas-cell" key={`${a},${b}`}><header><span>{axis(a)} × {axis(b)}</span><button aria-label={`Expand ${axis(a)} ${axis(b)} projection`} onClick={()=>{setRotations({});setOut(2);setProjection([Array.from({length:n},(_,i)=>+(i===a)),Array.from({length:n},(_,i)=>+(i===b))]);setMode("space");setAuto(false);setTour(false);}}>↗</button></header><Viewport data={{...data,projected:data.points.map(p=>[p[a],p[b]])}} three={false} mode="space" n={2} brush={null} onPair={()=>{}}/></section>)}</div>}
