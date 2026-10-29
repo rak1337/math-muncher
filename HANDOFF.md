@@ -24,6 +24,8 @@ Updated: 2026-10-29. This file is the model-independent checkpoint. Verify live 
 
 ## Active work
 
+October 29 — responsive/appearance live audit: Dimensions, Derivatives and Integrals each clientWidth=scrollWidth=288 under requested390 viewport (tool scaling means this is288 evidence, not390). Override reset. Four palette buttons applied distinct expected CSS bases; Quiet selected, Starfield restored. Escape closed Appearance and returned focus to summary. Screenshot /tmp/omd-integrals-audit.png. Browser may again report browser.user unavailable across turns; resetting cua runtime restored it. No code changes this checkpoint. Remaining: full responsive screenshots, other workspace workflows, state continuity and visual acceptance.
+
 October 29 — browser access restored by cua_repl reset. Verified x^2 Functions→Derivatives→Integrals→Functions round trip, derivative slope2 atx1, direct Dimensions access, tesseract projection16 vertices/32 edges and w0 slice8 vertices/12 edges with honest caption. Live audit caught duplicate legacy navigation/presets around Dimensions; hidden now and screenshot verified. Snapshot /tmp/omd-dimensions-deck.png. Remaining: mobile/palette/keyboard and other workspace journeys, playback/range state continuity. Browser failures above are superseded by this recovery.
 
 October 29 — Functions and calculus/matrix grids share bounded adaptive 1/2/5 tick generation and numeric labels. Replaced fixed calculus spacing; regression covers asymmetric -500..5, tiny ranges, large offsets and distinct labels. Build and73 tests pass. No browser label-spacing verification claimed. Range/inspection state remains separate; finish that and resume full visual audit when browser works.
