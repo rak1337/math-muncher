@@ -23,7 +23,7 @@ Preserve the current Functions composition. Plots receive the largest share of s
 
 Commit working milestones with actual dates. Run relevant frontend tests and build; run backend tests when kernel behavior changes and report unavailable services honestly. Browser-check each migrated workspace, including navigation, controls, overflow and retained workflows. Add tests only for meaningful regressions/invariants. Keep HANDOFF.md current. Never replace functioning tools with cosmetic demonstrations or silently remove features.
 
-## Verification ledger — October 28
+## Verification ledger — updated October 29
 
 Implementation is not acceptance. Unchecked delivery items above include outstanding verification or integration work.
 
@@ -34,10 +34,12 @@ Implementation is not acceptance. Unchecked delivery items above include outstan
 | Derivatives / Integrals | Linked curves, convergence controls, retained calculus navigation | Pause holds; secant approaches tangent; known quadratic integral checked | Complete responsive and cross-palette audit |
 | Symbolic research | Readable editor/result, collapsible examples and file controls | Saved result loaded; restored service returns zeta(2)=pi²/6 | Fresh browser calculation, notes/import/export and narrow layout |
 | Scanner | Deck controls, photo/review layout | Sample OCR through required review to Functions passed | Camera/file workflows; mobile override reported actual288 rather than requested390 |
-| Comparison | Palette-aware curves, editors, values table | Pending | Verify editing, visibility, packs and mobile layout |
+| Comparison | Palette-aware curves, editors, values table | Hidden curve retains labelled table row; growth pack updates equations and values | Verify manual editing and mobile layout |
 | Complex / implicit | Deck inspector and larger controls | Pending | Render, inspect, contour/notebook flows and mobile layout |
 | Learning | Topic cards, readable labs, shared unit-circle playback | Pending | Filters, exact fractions, unit-circle playback, probability and navigation |
-| Linear algebra / dimensions | Shared outer shell only | Prior engine evidence, not current redesign acceptance | Body integration and projection/slice audit |
-| Number theory / animation / physics | Shared outer shell and selected playback controls | Prior functional evidence | Body integration, mathematical colours and representative journeys |
+| Linear algebra | Deck inputs, plot colours and Av readout | 90° rotation sends (2,1) to (-1,2), determinant 1 | Cross-palette and responsive audit |
+| Dimensions | Existing engine and older navigation | Prior engine evidence, not current redesign acceptance | Integrate shared shell and audit projection/slice controls |
+| Number theory / animation | Deck editors, results and playback controls | Current presentation not yet browser-verified | Representative journeys and responsive audit |
+| Physics | Stage-first deck, compact controls and shared playback | Orbit pause holds time; reset returns zero; pendulum switch resets controls | Responsive/theme audit; no engine expansion |
 
 Next: finish body integration, restore live browser access, work through this ledger, then ask for the user's whole-app visual rating. Do not mark this goal complete from build/test results alone.

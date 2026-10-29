@@ -1,17 +1,17 @@
 # One More Dimension continuation tracker
 
-Updated: 2026-10-26. This file is the model-independent checkpoint. Read it before implementing; verify live Git and process state rather than assuming this snapshot is current. It does not automatically switch models or bypass account limits.
+Updated: 2026-10-29. This file is the model-independent checkpoint. Verify live Git and process state; earlier dated entries below are historical evidence, not current service-health claims.
 
 ## Current checkpoint
 
 - Branch: `main`; remote: `git@github.com:rak1337/one-more-dimension.git`.
-- Local checkout: `/Users/5thdimension/Documents/ChatGPT/one-more-dimension`. The chat was detached from Sentry and still needs a dedicated Codex project assigned to this folder; project creation and source-folder access require a user sidebar action. Do not use the Sentry vault as the source workspace.
-- Latest milestone: full-canvas plotting interface revision. Prior milestones: One More Dimension rename, independent checkout, imported Azmuth design skills, and bounded Rust/WASM domain colouring. Find its exact commit with `git log -5 --oneline` (no self-referential commit hash needed).
-- Previous pushed checkpoint: `6e6f042`, probability lab.
-- The dimensional engine has a working foundation; the full user brief is partial. See the active-work delivery matrix.
-- Local app was restarted on October 23: frontend 5177, Python service 5178. Processes can stop between sessions; check before starting duplicates.
-- Validation: 60 TypeScript tests, 25 Python tests, production build and Rust clippy passed. Production browser confirmed the WASM renderer, with no console errors. Development browser verified calculus, matrix rotation, symbolic output, exact integers, animation playback, probability zero-conditioning and local sample OCR through reviewed plotting. All nine workspaces fit a 390 CSS-pixel viewport without document overflow. Existing bundle-size warning remains.
-- Remote CI: an earlier Linux/macOS run was verified successful; current milestone CI has not been verified. Do not equate local checks with remote CI success.
+- Source: `/Users/5thdimension/Documents/ChatGPT/one-more-dimension`. This chat still reports Sentry as its working directory; explicitly use the source directory for every command.
+- Active goal: complete the approved Research flight deck UI/UX overhaul. Functions was rated 8.5/10. Final whole-app acceptance is still pending; do not restart concept exploration or mark the goal complete.
+- Latest implementation milestone: `52f6730`, physics presentation and verified migrated workflows. Shared controls, calculus, scanner, comparison, research, learning, matrix, integer and animation presentation have implementation passes; see `docs/ui-overhaul.md` for gaps.
+- Last recorded checks: production build and 72 frontend tests passed at the latest implementation milestone. Earlier backend recovery passed 25 tests. These are recorded results, not checks rerun on October 29. Current remote CI is unverified.
+- Browser inventory sees the local Compare formulas page, but inspection now fails with `browser.user is unavailable`. This is a tool connection failure, not evidence of an app failure or a reason to ask the user to reopen repeatedly.
+- Next implementation: integrate dimensional navigation with the approved shell. Functions “All tools” currently enters an older CosmicHome design; preserve dimensional features while removing this detour. Then complete equation transfer, shared-style consolidation, responsive/keyboard/theme checks and remaining browser journeys.
+- Services use localhost ports 5177 and 5178. Check listeners before starting anything; old process/session identifiers are historical only.
 
 ## Resume procedure
 
