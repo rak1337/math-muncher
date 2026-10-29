@@ -24,6 +24,8 @@ Updated: 2026-10-26. This file is the model-independent checkpoint. Read it befo
 
 ## Active work
 
+October 28 — physics presentation now places stage first with compact controls and matching playback/readout styling. Browser restored; orbit Play/Pause held time0.129, reset returned0, Pendulum switch reset and displayed expected controls. Matrix90deg preset returned Av=(-1,2), determinant1. Comparison hide retained labelled hidden row and growth pack updated values; screenshots inspected. Build and72 tests pass. Frontend restarted session15770 after process absent; temporary logs from prior execution were gone. Full mobile/theme and remaining dimensional integration still pending.
+
 October 28 — matrix plane no longer reserves unused equation-bar height; inputs/presets use deck controls and output shows Av beside determinant. Main SVG curves, vectors, markers and legend colors now follow palette variables with legacy fallbacks. Build and72 tests pass. Live matrix/palette checks pending browser recovery. Dimensional workspace and physics body still need integration; shared token consolidation and full visual acceptance remain open.
 
 October 28 — number-theory and animation editors/results/control layouts now share deck colors/type and deliberate responsive columns. Removed integer-page tagline, exposed selected arithmetic operation via aria-pressed, named algorithm progress. Build and72 tests pass (progress aria-label added after checks, no logic change). Browser checks remain pending; exact arithmetic/playback semantics unchanged. Do not count this CSS migration as verified final acceptance.
