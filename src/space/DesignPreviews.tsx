@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
+import { plotTicks, tickLabel } from '../plot-ticks';
 import { sampleFlight } from './sample-flight';
 import { scalar } from './engine';
 import { EquationLabel } from './EquationLabel';
@@ -23,9 +24,7 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
  const values=parameterNames.map(name=>params[name]);
  const span=bounds.max-bounds.min;
  const screenX=(v:number)=>36+(v-bounds.min)/span*528;
- const tickStep=10**Math.floor(Math.log10(span/4));
- const niceStep=[1,2,5,10].map(v=>v*tickStep).find(v=>v>=span/4)??tickStep*10;
- const ticks=Array.from({length:8},(_,i)=>(Math.ceil(bounds.min/niceStep)+i)*niceStep).filter(v=>v<=bounds.max);
+ const ticks=plotTicks(bounds.min,bounds.max,4);
  const animationClock=useRef<number|null>(null);
  const compile=useMemo(()=>scalar(expression,['x',...parameterNames]),[expression,parameterNames.join(',')]);
  const f=(v:number)=>compile([v,...values]);
@@ -63,7 +62,7 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
     })}
    </>}
   </svg>
-  {kind!==1&&<div className="dp-ticks" aria-hidden="true"><small className="dp-y-scale">±{yLimits[kind].toPrecision(3)}</small>{ticks.map(v=><span key={v} style={{left:`${screenX(v)/6}%`}}>{Number(v.toPrecision(5)).toLocaleString('en',{maximumSignificantDigits:5})}</span>)}</div>}
+  {kind!==1&&<div className="dp-ticks" aria-hidden="true"><small className="dp-y-scale">±{yLimits[kind].toPrecision(3)}</small>{ticks.map(v=><span key={v} style={{left:`${screenX(v)/6}%`}}>{tickLabel(v)}</span>)}</div>}
   </div>
  </section>;
  return <div className={`design-preview dp-design-${design} dp-focus-${focus} dp-palette-${palette} dp-atmosphere-${atmosphere}`}>

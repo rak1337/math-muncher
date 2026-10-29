@@ -10,6 +10,7 @@ import {
   Layers,
   Check,
 } from "lucide-react";
+import { plotTicks, tickLabel } from "./plot-ticks";
 import { compileFormula, integrate, transform, fmt } from "./math";
 import "./style.css";
 import { Compare, Explanation } from "./Explore";
@@ -193,12 +194,9 @@ function App() {
       setError((e as Error).message);
     }
   };
-  const gridStep = extent > 12 ? 4 : extent > 6 ? 2 : 1;
-  const ticks = Array.from({ length: Math.ceil(2 * extent / gridStep) + 1 }, (_, i) =>
-    (Math.ceil((center[0] - extent) / gridStep) + i) * gridStep);
+  const ticks = plotTicks(center[0] - extent, center[0] + extent, Math.max(2, Math.floor(W / 100)));
   const halfHeight = H / (2 * scale);
-  const yTicks = Array.from({ length: Math.ceil(2 * halfHeight / gridStep) + 1 }, (_, i) =>
-    (Math.ceil((center[1] - halfHeight) / gridStep) + i) * gridStep);
+  const yTicks = plotTicks(center[1] - halfHeight, center[1] + halfHeight, Math.max(2, Math.floor(H / 70)));
   const line = (v: number[], color: string, label: string) => (
     <g>
       <line
@@ -381,11 +379,11 @@ function App() {
                       <g clipPath="url(#clip)">
                         {ticks.map(t => <g key={`x-${t}`}>
                           <line x1={sx(t)} x2={sx(t)} y1="0" y2={H} className={t === 0 ? "axis" : "grid"} />
-                          {t !== 0 && <text x={sx(t)} y={Math.max(22, Math.min(H - 60, sy(0) + 23))} className="tick" textAnchor="middle">{t}</text>}
+                          {t !== 0 && <text x={sx(t)} y={Math.max(22, Math.min(H - 60, sy(0) + 23))} className="tick" textAnchor="middle">{tickLabel(t)}</text>}
                         </g>)}
                         {yTicks.map(t => <g key={`y-${t}`}>
                           <line x1="0" x2={W} y1={sy(t)} y2={sy(t)} className={t === 0 ? "axis" : "grid"} />
-                          {t !== 0 && <text x={Math.max(28, Math.min(W - 20, sx(0) - 13))} y={sy(t) + 4} className="tick" textAnchor="end">{t}</text>}
+                          {t !== 0 && <text x={Math.max(28, Math.min(W - 20, sx(0) - 13))} y={sy(t) + 4} className="tick" textAnchor="end">{tickLabel(t)}</text>}
                         </g>)}
                         <text x={W - 20} y={sy(0) - 12} className="tick">
                           x
@@ -395,7 +393,7 @@ function App() {
                         </text>
                         {linear ? (
                           <>
-                            {Array.from({ length: Math.floor(2 * extent / gridStep) + 1 }, (_, i) => -extent + i * gridStep).map((t) => {
+                            {plotTicks(-extent, extent, 10).map((t) => {
                               const a = transform(matrix, [t, -extent]),
                                 b = transform(matrix, [t, extent]),
                                 c = transform(matrix, [-extent, t]),

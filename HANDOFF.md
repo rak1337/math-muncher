@@ -24,6 +24,8 @@ Updated: 2026-10-29. This file is the model-independent checkpoint. Verify live 
 
 ## Active work
 
+October 29 — Functions and calculus/matrix grids share bounded adaptive 1/2/5 tick generation and numeric labels. Replaced fixed calculus spacing; regression covers asymmetric -500..5, tiny ranges, large offsets and distinct labels. Build and73 tests pass. No browser label-spacing verification claimed. Range/inspection state remains separate; finish that and resume full visual audit when browser works.
+
 October 29 — Functions deck now consumes App equation/parameter state and uses same-document calculus navigation. Applied formulas and parameter edits carry both directions; equation editor receives the same state. Default state matches the approved Functions sine example. Plot ranges, inspection position and unapplied drafts are still local to each view; no persistence across reloads claimed. Build and72 tests pass. Browser round-trip verification remains pending the connection failure. Next: audit range/inspection continuity, keyboard controls, shared styles and remaining live workflows.
 
 October 29 — dimensional body now uses a single deck stylesheet rather than accumulated composition overrides: inherited palettes, Quiet/Starfield, larger main viewport, readable captions and sample coordinates, compact rail and inspector. Rotation uses shared PlaybackButton; duplicate inspector spin button removed. Geometry/worker/rendering unchanged. Production build and72 tests pass. Browser inspection retried and still returns browser.user unavailable; visual/mobile/rotation journey checks remain unverified. Next: preserve Functions equation through calculus navigation and complete remaining live audits when browser recovers.
