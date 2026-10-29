@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import './deck-theme.css';
 
 export const palettes = ['Moonlight', 'Aurora', 'Ultraviolet', 'Solar dust'];
 export const atmospheres = ['Quiet', 'Starfield'];

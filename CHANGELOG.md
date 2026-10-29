@@ -2,6 +2,8 @@
 
 ## 2026-10-29
 
+- Consolidate all four flight-deck palettes into one shared stylesheet without changing their values.
+
 - Distinguish curve inspection, secant convergence and rectangle refinement playback for assistive technology. Verified identical plot geometry across the three calculus modes.
 
 - Give Functions, Derivatives and Integrals the same flight-deck composition and persistent view state. Add calculus overlays and retain convergence/bounds tools below the shared equation dock.

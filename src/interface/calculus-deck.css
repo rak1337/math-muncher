@@ -1,8 +1,5 @@
 /* Real calculus tools inside the approved plot-first deck. */
-.app.calculus-deck{--dp-cool:#9acde9;--dp-mid:#bcc6ee;--dp-warm:#e2d8c8;--dp-base:#03060d;--bg:var(--dp-base);--surface:var(--dp-base);--text:#e0e6f6;--muted:#91a0bc;--accent:var(--dp-cool);background:var(--dp-base);color:var(--text);padding:0 24px;min-height:100svh;font:14px/1.45 system-ui,sans-serif}
-.app.calculus-deck.dp-palette-1{--dp-cool:#66dbc7;--dp-mid:#97cce0;--dp-warm:#d4ebbe;--dp-base:#02090c}
-.app.calculus-deck.dp-palette-2{--dp-cool:#93adff;--dp-mid:#c7a5ef;--dp-warm:#f0b7d0;--dp-base:#070510}
-.app.calculus-deck.dp-palette-3{--dp-cool:#d0a477;--dp-mid:#eccca0;--dp-warm:#f3dfc2;--dp-base:#090706}
+.app.calculus-deck{--bg:var(--dp-base);--surface:var(--dp-base);--text:#e0e6f6;--muted:#91a0bc;--accent:var(--dp-cool);background:var(--dp-base);color:var(--text);padding:0 24px;min-height:100svh;font:14px/1.45 system-ui,sans-serif}
 .calculus-deck .dp-nav{position:relative;z-index:8;display:flex;align-items:center;height:48px;gap:25px;font-size:13px}
 .calculus-deck .dp-nav button,.calculus-deck .dp-nav a,.calculus-deck .dp-nav summary{color:var(--muted);background:none;border:0;font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
 .calculus-deck .dp-nav .dp-active{color:var(--text);border-bottom:1px solid var(--dp-mid)}

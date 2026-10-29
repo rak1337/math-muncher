@@ -1,0 +1,5 @@
+/* Shared palette tokens for every flight-deck workspace. */
+.dp-palette-0{--dp-cool:#9acde9;--dp-mid:#bcc6ee;--dp-warm:#e2d8c8;--dp-cloud:84,112,173;--dp-cloud2:126,117,161;--dp-base:#03060d}
+.dp-palette-1{--dp-cool:#66dbc7;--dp-mid:#97cce0;--dp-warm:#d4ebbe;--dp-cloud:32,137,123;--dp-cloud2:51,87,145;--dp-base:#02090c}
+.dp-palette-2{--dp-cool:#93adff;--dp-mid:#c7a5ef;--dp-warm:#f0b7d0;--dp-cloud:104,57,157;--dp-cloud2:52,88,162;--dp-base:#070510}
+.dp-palette-3{--dp-cool:#d0a477;--dp-mid:#eccca0;--dp-warm:#f3dfc2;--dp-cloud:135,87,49;--dp-cloud2:70,96,129;--dp-base:#090706}

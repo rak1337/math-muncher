@@ -29,7 +29,7 @@ Implementation is not acceptance. Unchecked delivery items above include outstan
 
 | Workspace | Implemented | Live evidence | Remaining |
 | --- | --- | --- | --- |
-| Shared shell | Logo, navigation, four palettes, Quiet/Starfield, Appearance, playback | Navigation inspected; all four palette bases verified; Escape closes Appearance and restores focus | Consolidate duplicated style tokens; audit keyboard/mobile across all tools |
+| Shared shell | Logo, navigation, four palettes, Quiet/Starfield, Appearance, playback | Navigation inspected; all four palette bases verified; Escape closes Appearance and restores focus | Palette tokens consolidated; verify extraction live and audit keyboard/mobile across all tools |
 | Functions | Approved flight deck, bounded sampling, opt-in pointer, playback | User rated 9.1; ranges/playback checked; x² calculus round trip retained formula | Verify shared equation/parameter round trips; reconcile range and inspection state |
 | Derivatives / Integrals | Shared Functions composition, tangent/rectangle overlays, linked convergence controls | Shared layout identical measured plot bounds; quadratic integral/reversed bounds and secant pause verified | Revised calculus rating requested; responsive and cross-palette audit of shared composition remains |
 | Symbolic research | Readable editor/result, collapsible examples and file controls | Saved result loaded; restored service returns zeta(2)=pi²/6 | Fresh browser calculation, notes/import/export and narrow layout |

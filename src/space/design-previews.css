@@ -13,10 +13,7 @@
 @media(prefers-reduced-motion:reduce){.design-preview *{transition:none!important}}
 .dp-design-1 .dp-view{opacity:.7}.dp-design-1 .dp-view.is-focus{opacity:1}.dp-view-title span{color:#8a98b3}
 /* Selected flight deck: colour and atmosphere are independent presentation controls. */
-.design-preview{--dp-cool:#9acde9;--dp-mid:#bcc6ee;--dp-warm:#e2d8c8;--dp-cloud:84,112,173;--dp-cloud2:126,117,161;--dp-base:#03060d;background:var(--dp-base)}
-.dp-palette-1{--dp-cool:#66dbc7;--dp-mid:#97cce0;--dp-warm:#d4ebbe;--dp-cloud:32,137,123;--dp-cloud2:51,87,145;--dp-base:#02090c}
-.dp-palette-2{--dp-cool:#93adff;--dp-mid:#c7a5ef;--dp-warm:#f0b7d0;--dp-cloud:104,57,157;--dp-cloud2:52,88,162;--dp-base:#070510}
-.dp-palette-3{--dp-cool:#d0a477;--dp-mid:#eccca0;--dp-warm:#f3dfc2;--dp-cloud:135,87,49;--dp-cloud2:70,96,129;--dp-base:#090706}
+.design-preview{background:var(--dp-base)}
 .dp-theme-bar{position:relative;z-index:4;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:1px solid #ffffff10;padding:8px 0 16px}.dp-theme-bar>div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.dp-theme-bar>div>span{font-size:10px;color:#8994aa;margin-right:10px}.dp-theme-bar button{display:flex;align-items:center;gap:7px;font-size:11px;padding:7px 10px;border:1px solid transparent;border-radius:20px}.dp-theme-bar button[aria-pressed=true]{color:#edf1fb;border-color:color-mix(in srgb,var(--dp-mid) 35%,transparent);background:color-mix(in srgb,var(--dp-mid) 8%,transparent)}.dp-swatch{width:7px;height:7px;border-radius:50%;background:#b8ccef}.dp-swatch-1{background:#7bd9be}.dp-swatch-2{background:#bf9ce8}.dp-swatch-3{background:#dbb17e}
 .dp-atmosphere-0 .dp-stars,.dp-atmosphere-0 .dp-universe:before{opacity:0}.dp-atmosphere-1 .dp-stars i:nth-child(n+65){display:none}
 .dp-dock{background:linear-gradient(transparent,var(--dp-base) 25%)}.dp-dock input[type=range]{accent-color:var(--dp-mid)}.dp-active{border-color:var(--dp-mid)}.dp-view svg circle{fill:var(--dp-warm)}.dp-universe:before{background:radial-gradient(ellipse at 65% 55%,rgba(var(--dp-cloud),.08),transparent 65%)}
