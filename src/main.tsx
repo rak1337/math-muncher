@@ -220,6 +220,7 @@ function App() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
   const openWorkspace = (next: Mode) => {
+    setToolsOpen(false);
     setMode(next);
 
     const url = new URL(location.href);

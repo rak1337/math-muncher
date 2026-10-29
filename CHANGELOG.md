@@ -2,6 +2,8 @@
 
 ## 2026-10-29
 
+- Close All tools after choosing a workspace; show calculation-service status only where the symbolic service is needed.
+
 - Removed duplicate legacy navigation and unrelated formula presets around Dimensions, found during live browser verification.
 
 - Use shared bounded adaptive ticks across Functions and calculus grids, preserving distinct numeric labels at large offsets.

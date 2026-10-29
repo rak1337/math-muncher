@@ -35,11 +35,11 @@ Implementation is not acceptance. Unchecked delivery items above include outstan
 | Symbolic research | Readable editor/result, collapsible examples and file controls | Saved result loaded; restored service returns zeta(2)=pi²/6 | Fresh browser calculation, notes/import/export and narrow layout |
 | Scanner | Deck controls, photo/review layout | Sample OCR through required review to Functions passed | Camera/file workflows; mobile override reported actual288 rather than requested390 |
 | Comparison | Palette-aware curves, editors, values table | Hidden curve retains labelled table row; growth pack updates equations and values | Verify manual editing and mobile layout |
-| Complex / implicit | Deck inspector and larger controls | Pending | Render, inspect, contour/notebook flows and mobile layout |
+| Complex / implicit | Deck inspector and larger controls | Reciprocal contour≈2πi, normalized residue≈1 | Render, inspect, contour/notebook flows and mobile layout |
 | Learning | Topic cards, readable labs, shared unit-circle playback | Pending | Filters, exact fractions, unit-circle playback, probability and navigation |
 | Linear algebra | Deck inputs, plot colours and Av readout | 90° rotation sends (2,1) to (-1,2), determinant 1 | Cross-palette and responsive audit |
 | Dimensions | Existing engine with shared deck navigation, palette, layout and rotation playback | Live tesseract projection16/32 and w0 slice8/12; caption and single navigation inspected | 288px no-overflow check passed; finish visual responsive, playback and palette checks |
-| Number theory / animation | Deck editors, results and playback controls | Current presentation not yet browser-verified | Representative journeys and responsive audit |
+| Number theory / animation | Deck editors, results and playback controls | Exact gcd/Bézout example passed; animation Play/Pause reachedt2.7121 | Representative journeys and responsive audit |
 | Physics | Stage-first deck, compact controls and shared playback | Orbit pause holds time; reset returns zero; pendulum switch resets controls | Responsive/theme audit; no engine expansion |
 
 Next: finish body integration, restore live browser access, work through this ledger, then ask for the user's whole-app visual rating. Do not mark this goal complete from build/test results alone.
