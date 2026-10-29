@@ -5,29 +5,37 @@ import { EquationLabel } from './EquationLabel';
 import './design-previews.css';
 import { DeckNavigation, DeckToolList, PlaybackButton, useDeckAppearance } from '../interface/DeckControls';
 const names=['Curve','Radial surface','Slope','Accumulated area'];
-export function DesignPreviews({onExit,onDimensions}:{onExit:()=>void;onDimensions:()=>void}){
+export type FunctionStudy = { expression: string; params: Record<string, number> };
+export type FunctionStudyProps = { study: FunctionStudy; onStudyChange: (study: FunctionStudy) => void; onNavigate: (name: "Functions" | "Derivatives" | "Integrals") => void };
+export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNavigate}:FunctionStudyProps & {onExit:()=>void;onDimensions:()=>void}){
  const design=3;
  const [toolsOpen,setToolsOpen]=useState(false);
  const appearance=useDeckAppearance();
  const {palette,atmosphere}=appearance;
  const [followPointer,setFollowPointer]=useState(false);
- const [focus,setFocus]=useState(0),[draft,setDraft]=useState('a*sin(b*x)'),[expression,setExpression]=useState(draft),[a,setA]=useState(1.3),[b,setB]=useState(2.2),[x,setX]=useState(1.2),[error,setError]=useState(''),[playing,setPlaying]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches),[time,setTime]=useState(0);
+ const [focus,setFocus]=useState(0),[draft,setDraft]=useState(study.expression),[x,setX]=useState(1.2),[error,setError]=useState(''),[playing,setPlaying]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches),[time,setTime]=useState(0);
  const [bounds,setBounds]=useState({min:-6,max:6}),[rangeMin,setRangeMin]=useState('-6'),[rangeMax,setRangeMax]=useState('6');
+ const {expression,params}=study;
+ const a=params.a??1,b=params.b??1;
+ const setA=(value:number)=>onStudyChange({...study,params:{...params,a:value}});
+ const setB=(value:number)=>onStudyChange({...study,params:{...params,b:value}});
+ const parameterNames=Object.keys(params).filter(name=>name!=="x");
+ const values=parameterNames.map(name=>params[name]);
  const span=bounds.max-bounds.min;
  const screenX=(v:number)=>36+(v-bounds.min)/span*528;
  const tickStep=10**Math.floor(Math.log10(span/4));
  const niceStep=[1,2,5,10].map(v=>v*tickStep).find(v=>v>=span/4)??tickStep*10;
  const ticks=Array.from({length:8},(_,i)=>(Math.ceil(bounds.min/niceStep)+i)*niceStep).filter(v=>v<=bounds.max);
  const animationClock=useRef<number|null>(null);
- const compile=useMemo(()=>scalar(expression,['x','a','b']),[expression]);
- const f=(v:number)=>compile([v,a,b]);
+ const compile=useMemo(()=>scalar(expression,['x',...parameterNames]),[expression,parameterNames.join(',')]);
+ const f=(v:number)=>compile([v,...values]);
  useEffect(()=>{animationClock.current=null;if(!playing)return;let id=0;const tick=(now:number)=>{const previous=animationClock.current;animationClock.current=now;if(previous!==null){const dt=Math.min((now-previous)/1000,.05);setTime(t=>t+dt);setX(v=>bounds.min+((v-bounds.min+span*dt/18)%span+span)%span);}id=requestAnimationFrame(tick);};id=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(id);animationClock.current=null;};},[playing,bounds.min,bounds.max,span]);
- const sampled=useMemo(()=>sampleFlight(v=>compile([v,a,b]),bounds.min,bounds.max),[compile,a,b,bounds.min,bounds.max]);
+ const sampled=useMemo(()=>sampleFlight(v=>compile([v,...values]),bounds.min,bounds.max),[compile,params,bounds.min,bounds.max]);
  const graph=useMemo(()=>[sampled.values,sampled.values,sampled.derivative,sampled.integral],[sampled]);
  const yLimits=useMemo(()=>graph.map(values=>values.reduce((limit,v)=>Number.isFinite(v.y)?Math.max(limit,Math.min(Math.abs(v.y),1e100)):limit,1)*1.15),[graph]);
  const path=(values:{x:number;y:number}[],height=100)=>{let pen=false;return values.map(v=>{if(!Number.isFinite(v.y)||Math.abs(v.y)>height){pen=false;return '';}const command=pen?'L':'M';pen=true;return `${command}${screenX(v.x)},${150-v.y/height*120}`;}).join(' ');};
  const curvePaths=useMemo(()=>graph.map((values,i)=>path(values,yLimits[i])),[graph,yLimits,bounds.min,bounds.max]);
- const radialHeights=useMemo(()=>Array.from({length:40},(_,i)=>compile([i/8,a,b])),[compile,a,b]);
+ const radialHeights=useMemo(()=>Array.from({length:40},(_,i)=>compile([i/8,...values])),[compile,params]);
  const yaw=time*.16-.6,cosYaw=Math.cos(yaw),sinYaw=Math.sin(yaw);
  const projectSurface=(radius:number,angle:number,z:number)=>{
   const xx=radius*Math.cos(angle),yy=radius*Math.sin(angle);
@@ -59,7 +67,7 @@ export function DesignPreviews({onExit,onDimensions}:{onExit:()=>void;onDimensio
   </div>
  </section>;
  return <div className={`design-preview dp-design-${design} dp-focus-${focus} dp-palette-${palette} dp-atmosphere-${atmosphere}`}>
-  <DeckNavigation active="Functions" onExit={()=>setToolsOpen(value=>!value)} onHome={()=>setToolsOpen(false)} appearance={appearance} />
+  <DeckNavigation active="Functions" onNavigate={onNavigate} onExit={()=>setToolsOpen(value=>!value)} onHome={()=>setToolsOpen(false)} appearance={appearance} />
   {toolsOpen && <DeckToolList onDimensions={onDimensions} onWorkbench={onExit} />}
 
   <main className="dp-universe">
@@ -70,7 +78,7 @@ export function DesignPreviews({onExit,onDimensions}:{onExit:()=>void;onDimensio
    <div className="dp-views">{[0,1,2,3].map(figure)}</div>
 
   </main>
-  <footer className="dp-dock"><form onSubmit={e=>{e.preventDefault();try{scalar(draft,['x','a','b']);setExpression(draft);setError('');}catch(err){setError((err as Error).message);}}}><label><span>y =</span><input aria-label="Preview equation" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={240} spellCheck={false} aria-invalid={!!error}/></label><div className="dp-form-bottom"><span>{draft!==expression?'Unapplied changes':`x = ${x.toFixed(2)} · f(x) = ${Number.isFinite(f(x))?f(x).toFixed(3):'undefined'}`}</span><button>Plot</button></div>{error&&<p role="alert">{error}</p>}</form>
+  <footer className="dp-dock"><form onSubmit={e=>{e.preventDefault();try{scalar(draft,['x',...parameterNames]);onStudyChange({...study,expression:draft});setError('');}catch(err){setError((err as Error).message);}}}><label><span>y =</span><input aria-label="Preview equation" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={240} spellCheck={false} aria-invalid={!!error}/></label><div className="dp-form-bottom"><span>{draft!==expression?'Unapplied changes':`x = ${x.toFixed(2)} · f(x) = ${Number.isFinite(f(x))?f(x).toFixed(3):'undefined'}`}</span><button>Plot</button></div>{error&&<p role="alert">{error}</p>}</form>
   <div className="dp-inspect"><label>Inspect x<input type="range" min={bounds.min} max={bounds.max} step={span/1200} value={x} onChange={e=>{setPlaying(false);setX(+e.target.value);}}/></label></div>
   <div className="dp-parameters">{[{name:'a',value:a,set:setA,min:.2,max:2.4},{name:'b',value:b,set:setB,min:.5,max:6}].map(p=><label key={p.name}><span>{p.name}</span><input aria-label={`Parameter ${p.name}`} type="range" min={p.min} max={p.max} step=".01" value={p.value} onChange={e=>p.set(+e.target.value)}/><output>{p.value.toFixed(2)}</output></label>)}</div></footer>
  </div>;

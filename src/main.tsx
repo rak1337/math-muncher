@@ -113,12 +113,12 @@ function App() {
   const [center, setCenter] = useState<[number, number]>([0, 0]);
   const [dimensions, setDimensions] = useState([900, 600]);
   const [mode, setMode] = useState<Mode>(readMode),
-    [input, setInput] = useState(presets[0].expression),
+    [input, setInput] = useState("a*sin(b*x)"),
     [expression, setExpression] = useState(input),
     [params, setParams] = useState<Record<string, number>>({
-      a: 2,
-      b: 1,
-      c: 0.5,
+      a: 1.3,
+      b: 2.2,
+      c: 0,
       d: 0,
       k: 1,
       m: 1,
@@ -254,7 +254,7 @@ function App() {
       </header>
       <main id="workspace-content" tabIndex={-1}>
         <section className="heading"><h1>{mode}</h1></section>
-        {mode === "Functions" && showFold && (designStudies?<CosmicHome onWorkbench={()=>setShowFold(false)}/>:<><button className="fold-return" onClick={()=>setDesignStudies(true)}>Dimensional space</button><Fold onPlot={() => setShowFold(false)} /></>)}
+        {mode === "Functions" && showFold && (designStudies?<CosmicHome study={{expression,params}} onStudyChange={study=>{setExpression(study.expression);setInput(study.expression);setParams(study.params);}} onNavigate={openWorkspace} onWorkbench={()=>setShowFold(false)}/>:<><button className="fold-return" onClick={()=>setDesignStudies(true)}>Dimensional space</button><Fold onPlot={() => setShowFold(false)} /></>)}
         {mode === "Functions" && !showFold && <button className="fold-return" onClick={() => setShowFold(true)}>eⁱθ · Open the Fold</button>}
         {mode === "Math explorer" && (
           <MathExplorer

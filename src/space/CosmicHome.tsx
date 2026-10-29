@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { DesignPreviews } from './DesignPreviews';
+import { DesignPreviews, type FunctionStudyProps } from './DesignPreviews';
 import { SpaceWorkspace } from './SpaceWorkspace';
 import { DeckNavigation, DeckToolList, useDeckAppearance } from '../interface/DeckControls';
 
-export function CosmicHome({ onWorkbench }: { onWorkbench: () => void }) {
+export function CosmicHome({ onWorkbench, ...studyProps }: FunctionStudyProps & { onWorkbench: () => void }) {
   const [dimensions, setDimensions] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const appearance = useDeckAppearance();
-  if (!dimensions) return <DesignPreviews onExit={onWorkbench} onDimensions={() => setDimensions(true)} />;
+  if (!dimensions) return <DesignPreviews {...studyProps} onExit={onWorkbench} onDimensions={() => setDimensions(true)} />;
   return <div className={`app calculus-deck dp-palette-${appearance.palette} dp-atmosphere-${appearance.atmosphere}`}>
-    <DeckNavigation active="Dimensions" appearance={appearance} onHome={() => setDimensions(false)} onExit={() => setToolsOpen(value => !value)} />
+    <DeckNavigation active="Dimensions" onNavigate={studyProps.onNavigate} appearance={appearance} onHome={() => setDimensions(false)} onExit={() => setToolsOpen(value => !value)} />
     {toolsOpen && <DeckToolList onDimensions={() => setToolsOpen(false)} onWorkbench={onWorkbench} />}
     <SpaceWorkspace initialDimension={3} initialExpression="z = sin(x) * cos(y)" onWorkbench={onWorkbench} />
   </div>;

@@ -30,7 +30,7 @@ Implementation is not acceptance. Unchecked delivery items above include outstan
 | Workspace | Implemented | Live evidence | Remaining |
 | --- | --- | --- | --- |
 | Shared shell | Logo, navigation, four palettes, Quiet/Starfield, Appearance, playback | Navigation and theme controls inspected | Consolidate duplicated style tokens; audit keyboard/mobile across all tools |
-| Functions | Approved flight deck, bounded sampling, opt-in pointer, playback | User rated 8.5; ranges and playback checked | Carry equation consistently between landing and legacy editor |
+| Functions | Approved flight deck, bounded sampling, opt-in pointer, playback | User rated 8.5; ranges and playback checked | Verify shared equation/parameter round trips; reconcile range and inspection state |
 | Derivatives / Integrals | Linked curves, convergence controls, retained calculus navigation | Pause holds; secant approaches tangent; known quadratic integral checked | Complete responsive and cross-palette audit |
 | Symbolic research | Readable editor/result, collapsible examples and file controls | Saved result loaded; restored service returns zeta(2)=pi²/6 | Fresh browser calculation, notes/import/export and narrow layout |
 | Scanner | Deck controls, photo/review layout | Sample OCR through required review to Functions passed | Camera/file workflows; mobile override reported actual288 rather than requested390 |
