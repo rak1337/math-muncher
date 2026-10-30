@@ -2,6 +2,8 @@
 
 ## 2026-10-30
 
+- Make All tools keyboard-dismissible with restored focus and accessible expanded state across every deck. Verify learning filters, signed fractions, singular angles, conditional-probability boundaries and paused playback.
+
 - Keep calculus motion local: shortened tangent/secant segments, subdued inspection guides, removed decorative trails, and paused direct calculus entry. Added a tangent/secant legend and linked slope readout without changing the shared layout.
 
 ## 2026-10-29

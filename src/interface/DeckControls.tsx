@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import './deck-theme.css';
 
 export const palettes = ['Moonlight', 'Aurora', 'Ultraviolet', 'Solar dust'];
@@ -45,6 +45,7 @@ export function useDeckAppearance() {
 export function AppearanceMenu({ palette, atmosphere, setPalette, setAtmosphere }: ReturnType<typeof useDeckAppearance>) {
   return <details className="dp-appearance" onKeyDown={event => {
     if (event.key === 'Escape') {
+      event.stopPropagation();
       event.currentTarget.open = false;
       event.currentTarget.querySelector('summary')?.focus();
     }
@@ -63,16 +64,28 @@ export function PlaybackButton({ playing, onToggle, disabled = false, subject = 
   return <div className="dp-playback"><button type="button" disabled={disabled} aria-label={`${playing ? "Pause" : "Play"} ${subject}`} onClick={onToggle}>{playing ? 'Ⅱ Pause' : '▷ Play'}</button></div>;
 }
 
-export function DeckNavigation({ active, onExit, onHome, onNavigate, appearance }: {
-  active: string; onExit: () => void; onHome?: () => void; onNavigate?: (name: "Functions" | "Derivatives" | "Integrals") => void;
+export function DeckNavigation({ active, onExit, onHome, onNavigate, appearance, toolsOpen }: {
+  toolsOpen: boolean; active: string; onExit: () => void; onHome?: () => void; onNavigate?: (name: "Functions" | "Derivatives" | "Integrals") => void;
   appearance: ReturnType<typeof useDeckAppearance>;
 }) {
+  const toolsButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!toolsOpen) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      onExit();
+      toolsButton.current?.focus();
+    };
+    document.addEventListener('keydown', dismiss);
+    return () => document.removeEventListener('keydown', dismiss);
+  }, [toolsOpen, onExit]);
   return <header className="dp-nav">
     <button type="button" className="dp-brand" aria-label="One More Dimension home" onClick={onHome ?? onExit}><img src="/one-more-dimension-mark.svg" width="28" height="28" alt="" /><span>One More Dimension</span></button>
     {(['Functions', 'Derivatives', 'Integrals'] as const).map(name => <a key={name} href={`?workspace=${name}`} onClick={event=>{if(!onNavigate || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;event.preventDefault();onNavigate(name);}} className={active === name ? 'dp-active' : undefined} aria-current={active === name ? 'page' : undefined}>{name}</a>)}
     {!["Functions", "Derivatives", "Integrals"].includes(active) && <span className="dp-current-workspace" aria-current="page">{active}</span>}
     <AppearanceMenu {...appearance} />
-    <button type="button" onClick={onExit} className="dp-tools">All tools ↗</button>
+    <button ref={toolsButton} type="button" aria-expanded={toolsOpen} aria-controls="deck-workspaces" onClick={onExit} className="dp-tools">All tools ↗</button>
   </header>;
 }
 
@@ -82,7 +95,7 @@ export function DeckToolList({ onDimensions, onWorkbench }: { onDimensions: () =
     ['Research workbench', 'Research'], ['Scan formula', 'Scan formula'],
     ['Math explorer', 'Learn'], ['Reality lab', 'Physics'],
   ];
-  return <nav className="dp-tool-list" aria-label="All workspaces">
+  return <nav id="deck-workspaces" className="dp-tool-list" aria-label="All workspaces">
     <button type="button" onClick={onDimensions}>Dimensions</button>
     <button type="button" onClick={onWorkbench}>Equation tools</button>
     {tools.map(([workspace, label]) => <a key={workspace} href={`?workspace=${encodeURIComponent(workspace)}`}>{label}</a>)}

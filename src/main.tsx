@@ -239,8 +239,8 @@ function App() {
       <a className="skip-link" href="#workspace-content">
         Skip to workspace
       </a>
-      {calculusDeck && <DeckNavigation active={mode} appearance={deckAppearance} onNavigate={openWorkspace} onHome={() => openWorkspace("Functions")} onExit={() => setToolsOpen(value => !value)} />}
-      <header className="appbar" hidden={calculusDeck && !toolsOpen}>
+      {calculusDeck && <DeckNavigation toolsOpen={toolsOpen} active={mode} appearance={deckAppearance} onNavigate={openWorkspace} onHome={() => openWorkspace("Functions")} onExit={() => setToolsOpen(value => !value)} />}
+      <header id="deck-workspaces" className="appbar" hidden={calculusDeck && !toolsOpen}>
         <nav aria-label="Workspaces">
         <a className="brand" href="?workspace=Functions" aria-label="One More Dimension home" title="One More Dimension" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openWorkspace("Functions"); }}>
           <img src="/one-more-dimension-mark.svg" alt="" width="30" height="30" />

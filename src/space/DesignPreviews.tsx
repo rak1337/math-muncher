@@ -87,7 +87,7 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
   </div>
  </section>;
  return <div className={`design-preview dp-design-${design} dp-focus-${focus} dp-palette-${palette} dp-atmosphere-${atmosphere}`}>
-  <DeckNavigation active={active} onNavigate={onNavigate} onExit={()=>setToolsOpen(value=>!value)} onHome={()=>setToolsOpen(false)} appearance={appearance} />
+  <DeckNavigation toolsOpen={toolsOpen} active={active} onNavigate={onNavigate} onExit={()=>setToolsOpen(value=>!value)} onHome={()=>setToolsOpen(false)} appearance={appearance} />
   {toolsOpen && <DeckToolList onDimensions={onDimensions} onWorkbench={onExit} />}
 
   <main className="dp-universe">
