@@ -5,13 +5,14 @@ Updated: 2026-10-29. This file is the model-independent checkpoint. Verify live 
 ## Current checkpoint
 
 - Branch: `main`; remote: `git@github.com:rak1337/one-more-dimension.git`.
-- Source: `/Users/5thdimension/Documents/ChatGPT/one-more-dimension`. This chat still reports Sentry as its working directory; explicitly use the source directory for every command.
-- Active goal: complete the approved Research flight deck UI/UX overhaul. Functions was rated 9.1/10; shared calculus nearly9/10 with motion refinements requested. Final whole-app acceptance is still pending; do not restart concept exploration or mark the goal complete.
-- Latest implementation milestone: `52f6730`, physics presentation and verified migrated workflows. Shared controls, calculus, scanner, comparison, research, learning, matrix, integer and animation presentation have implementation passes; see `docs/ui-overhaul.md` for gaps.
-- Last recorded checks: production build and 72 frontend tests passed at the latest implementation milestone. Earlier backend recovery passed 25 tests. These are recorded results, not checks rerun on October 29. Current remote CI is unverified.
-- Browser inventory sees the local Compare formulas page, but inspection now fails with `browser.user is unavailable`. This is a tool connection failure, not evidence of an app failure or a reason to ask the user to reopen repeatedly.
-- Next implementation: refine the dimensional workspace body and verify the new direct tool navigation. Complete equation transfer, shared-style consolidation, responsive/keyboard/theme checks and remaining browser journeys.
-- Services use localhost ports 5177 and 5178. Check listeners before starting anything; old process/session identifiers are historical only.
+- Source: `/Users/5thdimension/Documents/ChatGPT/one-more-dimension`. Chat cwd is unrelated Sentry; always use the explicit source directory.
+- Active goal: complete the approved Research flight deck UI/UX overhaul. Functions is rated9.1/10; shared calculus nearly9/10. Final whole-app acceptance remains pending.
+- Implemented: shared navigation, appearance tokens, playback; persistent Functions/calculus composition; dimensional and legacy workspace styling. Latest pushed milestone before this turn: `c982247`.
+- Verified: shared calculus geometry/state, signed integral and secant playback; scanner sample review; comparison presets; matrix rotation; complex contour; integer arithmetic; animation/physics pause; learning exact arithmetic, singularities and conditional probability. See `docs/ui-overhaul.md` for remaining scope.
+- Latest checks: production build and73 frontend tests at menu milestone;25 backend tests at calculus refinement. Remote CI not audited.
+- Current remaining work: fresh symbolic calculation and notebook export/import, shared-calculus responsive checks, palette extraction live recheck, other workspace responsive/theme review and final user acceptance. Do not count camera hardware availability as guaranteed.
+- Browser handle may report `browser.user unavailable` across turns. Resetting cua runtime has restored inspection; do not repeatedly ask user to reopen.
+- Services use localhost5177/5178. Check listeners before starting anything; old session identifiers are historical.
 
 ## Resume procedure
 
@@ -23,6 +24,8 @@ Updated: 2026-10-29. This file is the model-independent checkpoint. Verify live 
 6. Before stopping for a limit or interruption, record partial files, commands still running, failures and the very next action. Never store passwords or private experiment contents here.
 
 ## Active work
+
+October 30 — symbolic offline recovery now has Retry connection, announces connection status and updates offline state after transport failure. Health retry does not abort an active calculation; unmount still does. Build/73 tests passed before final transport-error status addition; TypeScript checked afterward. Live recovery remains unverified because browser handle again unavailable; reset cua before next browser audit. Reconciled stale Current checkpoint with authoritative completed milestones and remaining work.
 
 October 30 — shared All tools now exposes expanded state and controlled region; Escape closes it and returns focus, verified live. Appearance handles Escape without dismissing the separate tools list. Learning audit passed search filtering, exact negative multiplication (-1/18), tangent undefined at90°, impossible conditional probability, and play/pause holding212.85°. Actual369CSSpx viewport had no document overflow; restored viewport. Build/73 tests passed; backend unchanged. Next: symbolic fresh calculation/notebook and remaining responsive/theme workflows; final overall rating still required.
 
