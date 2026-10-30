@@ -101,3 +101,5 @@
 @media(max-width:700px){.dp-calculus-tools .calculus-linked{grid-template-columns:1fr}.dp-integral-bounds{gap:12px}}
 
 .dp-calculus-tools header,.dp-calculus-tools .calculus-scale{display:flex;justify-content:space-between;align-items:center;gap:12px}.dp-calculus-tools .calculus-scale{font-size:12px;color:#91a0bc}.dp-calculus-tools .calculus-experiment>label{display:grid;grid-template-columns:1fr auto;gap:10px;color:#91a0bc}.dp-calculus-tools .calculus-experiment>label input{grid-column:1/-1;width:100%}.dp-calculus-tools .calculus-count{display:flex;gap:8px;align-items:baseline;color:var(--dp-warm);font-size:24px}.dp-calculus-tools .calculus-count span{font-size:13px;color:#91a0bc}
+
+.dp-tangent-key{position:absolute;left:12px;top:8px;z-index:1;display:flex;gap:16px;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dp-warm);pointer-events:none}.dp-tangent-key span{display:flex;align-items:center;gap:7px}.dp-tangent-key span:before{content:"";width:18px;border-top:1px solid currentColor}.dp-tangent-key span+span{color:var(--dp-mid)}.dp-tangent-key span+span:before{border-top-style:dashed}

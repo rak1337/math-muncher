@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-10-30
+
+- Keep calculus motion local: shortened tangent/secant segments, subdued inspection guides, removed decorative trails, and paused direct calculus entry. Added a tangent/secant legend and linked slope readout without changing the shared layout.
+
 ## 2026-10-29
 
 - Consolidate all four flight-deck palettes into one shared stylesheet without changing their values.

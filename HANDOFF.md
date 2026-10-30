@@ -6,7 +6,7 @@ Updated: 2026-10-29. This file is the model-independent checkpoint. Verify live 
 
 - Branch: `main`; remote: `git@github.com:rak1337/one-more-dimension.git`.
 - Source: `/Users/5thdimension/Documents/ChatGPT/one-more-dimension`. This chat still reports Sentry as its working directory; explicitly use the source directory for every command.
-- Active goal: complete the approved Research flight deck UI/UX overhaul. Functions was rated 8.5/10. Final whole-app acceptance is still pending; do not restart concept exploration or mark the goal complete.
+- Active goal: complete the approved Research flight deck UI/UX overhaul. Functions was rated 9.1/10; shared calculus nearly9/10 with motion refinements requested. Final whole-app acceptance is still pending; do not restart concept exploration or mark the goal complete.
 - Latest implementation milestone: `52f6730`, physics presentation and verified migrated workflows. Shared controls, calculus, scanner, comparison, research, learning, matrix, integer and animation presentation have implementation passes; see `docs/ui-overhaul.md` for gaps.
 - Last recorded checks: production build and 72 frontend tests passed at the latest implementation milestone. Earlier backend recovery passed 25 tests. These are recorded results, not checks rerun on October 29. Current remote CI is unverified.
 - Browser inventory sees the local Compare formulas page, but inspection now fails with `browser.user is unavailable`. This is a tool connection failure, not evidence of an app failure or a reason to ask the user to reopen repeatedly.
@@ -23,6 +23,8 @@ Updated: 2026-10-29. This file is the model-independent checkpoint. Verify live 
 6. Before stopping for a limit or interruption, record partial files, commands still running, failures and the very next action. Never store passwords or private experiment contents here.
 
 ## Active work
+
+October 30 — user rated shared calculus almost9/10; requested quieter oversized moving lines and clearer derivative identity. Bounded tangent/secant segments around the inspected point, added compact line legend and linked slope marker/readout, removed decorative trails in calculus, reduced inspection guides, and made direct calculus entry paused. Shared layout preserved. Browser confirmed legend and paused initial state; screenshot /tmp/omd-refined-tangent.png. Build,73 frontend and25 backend tests passed before final paused-initial-state one-line adjustment; final build below. Full workflow audit and final acceptance remain open.
 
 October 29 — consolidated duplicate Functions/calculus palette definitions into src/interface/deck-theme.css imported by DeckControls. Existing four palettes retained exactly. Build/73 tests pass; browser computed-token recheck pending. Symbolic service had no5178 listener; started backend session67287 and GET /api/health reports SymPy1.14 ready. Fresh symbolic browser journey remains pending. User revised calculus rating remains unanswered. Next: verify palette parity, symbolic calculation and learning workflows; do not restart design direction while rating pending.
 

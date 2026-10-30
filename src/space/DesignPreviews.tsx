@@ -18,7 +18,7 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
  const appearance=useDeckAppearance();
  const {palette,atmosphere}=appearance;
  const [followPointer,setFollowPointer]=useState(false);
- const [focus,setFocus]=useState(0),[draft,setDraft]=useState(study.expression),[x,setX]=useState(1.2),[error,setError]=useState(''),[playing,setPlaying]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches),[time,setTime]=useState(0);
+ const [focus,setFocus]=useState(0),[draft,setDraft]=useState(study.expression),[x,setX]=useState(1.2),[error,setError]=useState(''),[playing,setPlaying]=useState(()=>active==='Functions'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches),[time,setTime]=useState(0);
  const [bounds,setBounds]=useState({min:-6,max:6}),[rangeMin,setRangeMin]=useState('-6'),[rangeMax,setRangeMax]=useState('6');
  const {expression,params}=study;
  const a=params.a??1,b=params.b??1;
@@ -53,8 +53,9 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
  const surfacePath=(radius:number)=>{const z=f(radius);if(!Number.isFinite(z)||Math.abs(z)>4)return '';return Array.from({length:81},(_,j)=>{const q=projectSurface(radius,j*Math.PI/40,z);return `${j?'L':'M'}${q.x},${q.y}`;}).join(' ');};
  const spokePath=(angle:number)=>{let pen=false;return radialHeights.map((z,i)=>{if(!Number.isFinite(z)||Math.abs(z)>=4){pen=false;return '';}const p=projectSurface(i/8,angle,z),command=pen?'L':'M';pen=true;return `${command}${p.x},${p.y}`;}).join(' ');};
  const figure=(kind:number)=> <section key={kind} className={`dp-view dp-view-${kind} ${focus===kind?'is-focus':''}`}>
-  <button className="dp-view-title" onClick={()=>setFocus(kind)} aria-pressed={focus===kind}>{names[kind]} <span>{kind===1?'z = f(r) · 0 ≤ r ≤ 4.75':kind===2?'numerical derivative':kind===3?`∫ from ${bounds.min} to x · sampled`:''}</span></button>
+  <button className="dp-view-title" onClick={()=>setFocus(kind)} aria-pressed={focus===kind}>{kind===0&&active==='Derivatives'?'Tangent & secant':names[kind]} <span>{kind===1?'z = f(r) · 0 ≤ r ≤ 4.75':kind===2?'numerical derivative':kind===3?`∫ from ${bounds.min} to x · sampled`:''}</span></button>
   <div className="dp-plot">
+  {kind===0&&active==='Derivatives'&&<div className="dp-tangent-key"><span>Tangent</span><span>Secant</span></div>}
   <svg viewBox={kind===1?"65 38 470 250":"0 0 600 300"} preserveAspectRatio={kind===1?"xMidYMid meet":"none"} role="img" aria-label={`${names[kind]} of ${expression}`} onPointerMove={e=>{if(kind===1||!followPointer)return;setPlaying(false);const r=e.currentTarget.getBoundingClientRect();setX(Math.max(bounds.min,Math.min(bounds.max,bounds.min+((e.clientX-r.left)/r.width*600-36)/528*span)));}}>
    <defs><linearGradient id={`dp-light-${kind}`}><stop stopColor="var(--dp-cool)"/><stop offset=".55" stopColor="var(--dp-mid)"/><stop offset="1" stopColor="var(--dp-warm)"/></linearGradient></defs>
    {kind===1?<>{Array.from({length:19},(_,i)=><path key={i} d={surfacePath((i+1)*.25)} fill="none" stroke={`url(#dp-light-${kind})`} strokeOpacity={.22+i*.025} strokeWidth=".8"/>)}{Array.from({length:20},(_,j)=><path key={j} d={spokePath(j*Math.PI/10)} fill="none" stroke="var(--dp-mid)" strokeOpacity=".18" strokeWidth=".6"/>)}{x>=0&&x<=4.75&&<path d={surfacePath(x)} fill="none" stroke="var(--dp-warm)" strokeWidth="1.6"/>}</>:<>
@@ -62,11 +63,19 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
 
     {span<=48&&<path d={curvePaths[kind]} stroke={`url(#dp-light-${kind})`} fill="none" strokeWidth="7" opacity=".08"/>}
     <path d={curvePaths[kind]} stroke={`url(#dp-light-${kind})`} fill="none" strokeWidth={span>48?.55:1.3} opacity={span>48?.7:1}/>
-    {kind===0&&active==='Derivatives'&&[slope,secant].map((m,i)=>Number.isFinite(m)&&Number.isFinite(f(x))?<line key={i} x1={screenX(bounds.min)} x2={screenX(bounds.max)} y1={150-(f(x)+m*(bounds.min-x))/yLimits[0]*120} y2={150-(f(x)+m*(bounds.max-x))/yLimits[0]*120} stroke={i?'var(--dp-mid)':'var(--dp-warm)'} strokeDasharray={i?'4 4':undefined} strokeWidth="1"/>:null)}
+    {kind===0&&active==='Derivatives'&&[slope,secant].map((m,i)=>{
+     const value=f(x);
+     if(!Number.isFinite(m)||!Number.isFinite(value)||Math.abs(value)>yLimits[0])return null;
+     // Bound the segment in plot coordinates: steep slopes must not sweep across the whole panel.
+     const half=58/Math.hypot(528/span,m*120/yLimits[0]);
+     const left=Math.max(bounds.min,x-half),right=Math.min(bounds.max,x+half);
+     return <line key={i} x1={screenX(left)} x2={screenX(right)} y1={150-(value+m*(left-x))/yLimits[0]*120} y2={150-(value+m*(right-x))/yLimits[0]*120} stroke={i?'var(--dp-mid)':'var(--dp-warm)'} strokeDasharray={i?'3 4':undefined} strokeOpacity={i?.55:1} strokeWidth={i?.8:1.4}/>;
+    })}
     {kind===0&&active==='Integrals'&&Array.from({length:rectangles},(_,i)=>{const dx=(upper-lower)/rectangles,left=lower+i*dx,h=f(left+dx/2);if(!Number.isFinite(h))return null;const y=150-h/yLimits[0]*120;return <rect key={i} x={screenX(Math.min(left,left+dx))} y={Math.max(0,Math.min(150,y))} width={Math.abs(dx/span*528)} height={Math.min(300,Math.abs(y-150))} fill="var(--dp-mid)" fillOpacity=".14" stroke="var(--dp-mid)" strokeOpacity=".3" strokeWidth=".4"/>;})}
-    <path d={`M${screenX(x)} 35V265`} stroke="#b8c6e0" strokeWidth=".7" strokeDasharray="2 5" opacity=".5"/>
+    <path d={`M${screenX(x)} 35V265`} stroke="#b8c6e0" strokeWidth=".6" strokeDasharray="2 5" opacity=".22"/>
+    {kind===2&&active==='Derivatives'&&Number.isFinite(slope)&&Math.abs(slope)<yLimits[2]&&<circle cx={screenX(x)} cy={150-slope/yLimits[2]*120} r="3" fill="var(--dp-warm)"/>}
     {kind===0&&Number.isFinite(f(x))&&Math.abs(f(x))<yLimits[0]&&<circle cx={screenX(x)} cy={150-f(x)/yLimits[0]*120} r="3.5" fill="#fff2df"/>}
-    {kind===0&&span<=48&&Array.from({length:72},(_,i)=>{
+    {kind===0&&active==='Functions'&&span<=48&&Array.from({length:72},(_,i)=>{
      const q=bounds.min+((i/72+time*(.03+(i%7)*.006))%1)*span;
      const offset=Math.sin(i*12.71)*.11;
      const points=Array.from({length:7},(_,j)=>{const u=q-j*span*.003;return {x:u,y:u<bounds.min?NaN:f(u)+offset};});
@@ -89,7 +98,7 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
    <div className="dp-views">{[0,1,2,3].map(figure)}</div>
 
   </main>
-  <footer className="dp-dock"><form onSubmit={e=>{e.preventDefault();try{scalar(draft,['x',...parameterNames]);compileFormula(draft);onStudyChange({...study,expression:draft});setError('');}catch(err){setError((err as Error).message);}}}><label><span>y =</span><input aria-label="Preview equation" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={240} spellCheck={false} aria-invalid={!!error}/></label><div className="dp-form-bottom"><span>{draft!==expression?'Unapplied changes':`x = ${x.toFixed(2)} · f(x) = ${Number.isFinite(f(x))?f(x).toFixed(3):'undefined'}`}</span><button>Plot</button></div>{error&&<p role="alert">{error}</p>}</form>
+  <footer className="dp-dock"><form onSubmit={e=>{e.preventDefault();try{scalar(draft,['x',...parameterNames]);compileFormula(draft);onStudyChange({...study,expression:draft});setError('');}catch(err){setError((err as Error).message);}}}><label><span>y =</span><input aria-label="Preview equation" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={240} spellCheck={false} aria-invalid={!!error}/></label><div className="dp-form-bottom"><span>{draft!==expression?'Unapplied changes':`x = ${x.toFixed(2)} · f(x) = ${Number.isFinite(f(x))?f(x).toFixed(3):'undefined'}${active==='Derivatives'?` · f′(x) ≈ ${Number.isFinite(slope)?slope.toPrecision(4):'undefined'}`:''}`}</span><button>Plot</button></div>{error&&<p role="alert">{error}</p>}</form>
   <div className="dp-inspect"><label>Inspect x<input type="range" min={bounds.min} max={bounds.max} step={span/1200} value={x} onChange={e=>{setPlaying(false);setX(+e.target.value);}}/></label></div>
   <div className="dp-parameters">{[{name:'a',value:a,set:setA,min:.2,max:2.4},{name:'b',value:b,set:setB,min:.5,max:6}].map(p=><label key={p.name}><span>{p.name}</span><input aria-label={`Parameter ${p.name}`} type="range" min={p.min} max={p.max} step=".01" value={p.value} onChange={e=>p.set(+e.target.value)}/><output>{p.value.toFixed(2)}</output></label>)}</div></footer>
  {active!=='Functions'&&<section className="dp-calculus-tools" aria-label={`${active} controls`}>
