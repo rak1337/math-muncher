@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-10-31
+
+- Use adaptive, independently bounded horizontal and vertical ticks in formula comparison; remove offscreen numeric labels.
+
 ## 2026-10-30
 
 - Add retryable, announced symbolic-service connection status while preserving the current editor and notebook.
