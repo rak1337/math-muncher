@@ -6,10 +6,10 @@ import { sampleFlight } from './sample-flight';
 import { scalar } from './engine';
 import { EquationLabel } from './EquationLabel';
 import './design-previews.css';
-import { DeckNavigation, DeckToolList, PlaybackButton, useDeckAppearance } from '../interface/DeckControls';
+import { DeckNavigation, DeckToolList, PlaybackButton, useDeckAppearance, type DeckWorkspace } from '../interface/DeckControls';
 const names=['Curve','Radial surface','Slope','Accumulated area'];
 export type FunctionStudy = { expression: string; params: Record<string, number> };
-export type FunctionStudyProps = { active?: "Functions" | "Derivatives" | "Integrals"; study: FunctionStudy; onStudyChange: (study: FunctionStudy) => void; onNavigate: (name: "Functions" | "Derivatives" | "Integrals") => void };
+export type FunctionStudyProps = { active?: "Functions" | "Derivatives" | "Integrals"; study: FunctionStudy; onStudyChange: (study: FunctionStudy) => void; onNavigate: (name: DeckWorkspace) => void };
 export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNavigate,active="Functions"}:FunctionStudyProps & {onExit:()=>void;onDimensions:()=>void}){
  const design=3;
  const [lower,setLower]=useState(-2),[upper,setUpper]=useState(2),[rectangles,setRectangles]=useState(24),[delta,setDelta]=useState(1);
@@ -30,9 +30,9 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
  const screenX=(v:number)=>36+(v-bounds.min)/span*528;
  const ticks=plotTicks(bounds.min,bounds.max,4);
  const animationClock=useRef<number|null>(null);
- const compile=useMemo(()=>scalar(expression,['x',...parameterNames]),[expression,parameterNames.join(',')]);
- const f=(v:number)=>compile([v,...values]);
  const formula=useMemo(()=>compileFormula(expression),[expression]);
+ const compile=useMemo(()=>scalar(formula.expression,['x',...parameterNames]),[formula,parameterNames.join(',')]);
+ const f=(v:number)=>compile([v,...values]);
  const previousMode=useRef(active);
  useEffect(()=>{if(previousMode.current!==active)setPlaying(false);previousMode.current=active;},[active]);
  const slope=formula.slope(x,params);
@@ -88,7 +88,7 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
  </section>;
  return <div className={`design-preview dp-design-${design} dp-focus-${focus} dp-palette-${palette} dp-atmosphere-${atmosphere}`}>
   <DeckNavigation toolsOpen={toolsOpen} active={active} onNavigate={onNavigate} onExit={()=>setToolsOpen(value=>!value)} onHome={()=>setToolsOpen(false)} appearance={appearance} />
-  {toolsOpen && <DeckToolList onDimensions={onDimensions} onWorkbench={onExit} />}
+  {toolsOpen && <DeckToolList onNavigate={onNavigate} onDimensions={onDimensions} onWorkbench={onExit} />}
 
   <main className="dp-universe">
    <div className="dp-stars" aria-hidden="true">{Array.from({length:180},(_,i)=><i key={i} style={{left:`${(i*37.73)%100}%`,top:`${(i*61.17)%100}%`,opacity:.15+(i%5)*.1,width:i%17===0?2:1,height:i%17===0?2:1}}/>)}</div>
@@ -98,7 +98,7 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
    <div className="dp-views">{[0,1,2,3].map(figure)}</div>
 
   </main>
-  <footer className="dp-dock"><form onSubmit={e=>{e.preventDefault();try{scalar(draft,['x',...parameterNames]);compileFormula(draft);onStudyChange({...study,expression:draft});setError('');}catch(err){setError((err as Error).message);}}}><label><span>y =</span><input aria-label="Preview equation" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={240} spellCheck={false} aria-invalid={!!error}/></label><div className="dp-form-bottom"><span>{draft!==expression?'Unapplied changes':`x = ${x.toFixed(2)} · f(x) = ${Number.isFinite(f(x))?f(x).toFixed(3):'undefined'}${active==='Derivatives'?` · f′(x) ≈ ${Number.isFinite(slope)?slope.toPrecision(4):'undefined'}`:''}`}</span><button>Plot</button></div>{error&&<p role="alert">{error}</p>}</form>
+  <footer className="dp-dock"><form onSubmit={e=>{e.preventDefault();try{const parsed=compileFormula(draft);scalar(parsed.expression,['x',...parameterNames]);onStudyChange({...study,expression:parsed.expression});setDraft(parsed.expression);setError('');}catch(err){setError((err as Error).message);}}}><label><span>y =</span><input aria-label="Preview equation" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={240} spellCheck={false} aria-invalid={!!error}/></label><div className="dp-form-bottom"><span>{draft!==expression?'Unapplied changes':`x = ${x.toFixed(2)} · f(x) = ${Number.isFinite(f(x))?f(x).toFixed(3):'undefined'}${active==='Derivatives'?` · f′(x) ≈ ${Number.isFinite(slope)?slope.toPrecision(4):'undefined'}`:''}`}</span><button>Plot</button></div>{error&&<p role="alert">{error}</p>}</form>
   <div className="dp-inspect"><label>Inspect x<input type="range" min={bounds.min} max={bounds.max} step={span/1200} value={x} onChange={e=>{setPlaying(false);setX(+e.target.value);}}/></label></div>
   <div className="dp-parameters">{[{name:'a',value:a,set:setA,min:.2,max:2.4},{name:'b',value:b,set:setB,min:.5,max:6}].map(p=><label key={p.name}><span>{p.name}</span><input aria-label={`Parameter ${p.name}`} type="range" min={p.min} max={p.max} step=".01" value={p.value} onChange={e=>p.set(+e.target.value)}/><output>{p.value.toFixed(2)}</output></label>)}</div></footer>
  {active!=='Functions'&&<section className="dp-calculus-tools" aria-label={`${active} controls`}>

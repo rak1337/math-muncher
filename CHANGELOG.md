@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-02
+
+- Preserve applied equations when opening other workspaces from the flight deck.
+- Open learning examples and reviewed scans in the shared Functions/calculus deck. Normalize equation prefixes before scalar rendering to prevent a blank screen after scanned `y = ...` formulas.
+
 ## 2026-10-31
 
 - Use adaptive, independently bounded horizontal and vertical ticks in formula comparison; remove offscreen numeric labels.

@@ -11,7 +11,7 @@ export function CosmicHome({ onWorkbench, ...studyProps }: FunctionStudyProps & 
   if (!dimensions) return <DesignPreviews {...studyProps} onExit={onWorkbench} onDimensions={() => setDimensions(true)} />;
   return <div className={`app calculus-deck dimensional-deck dp-palette-${appearance.palette} dp-atmosphere-${appearance.atmosphere}`}>
     <DeckNavigation toolsOpen={toolsOpen} active="Dimensions" onNavigate={studyProps.onNavigate} appearance={appearance} onHome={() => setDimensions(false)} onExit={() => setToolsOpen(value => !value)} />
-    {toolsOpen && <DeckToolList onDimensions={() => setToolsOpen(false)} onWorkbench={onWorkbench} />}
+    {toolsOpen && <DeckToolList onNavigate={studyProps.onNavigate} onDimensions={() => setToolsOpen(false)} onWorkbench={onWorkbench} />}
     <SpaceWorkspace initialDimension={3} initialExpression="z = sin(x) * cos(y)" onWorkbench={onWorkbench} />
   </div>;
 }

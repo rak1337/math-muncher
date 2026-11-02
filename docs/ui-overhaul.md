@@ -9,7 +9,7 @@ Preserve the current Functions composition. Plots receive the largest share of s
 ## Delivery sequence
 
 - [x] Replace dotted-circle placeholder with the existing SVG mark; retain accessible branding when text hides on mobile.
-- [ ] Extract shared navigation, palette/atmosphere tokens and control styles from the approved deck.
+- [x] Extract shared navigation, palette/atmosphere tokens and control styles from the approved deck.
 - [ ] Functions: preserve input, sampling, ranges and linked inspection; reconcile access to all existing function tools.
 - [ ] Derivatives: apply the deck with working tangent, derivative and inspection controls.
 - [ ] Integrals: apply the deck with bounds, signed area and numerical limitations.
@@ -34,12 +34,12 @@ Implementation is not acceptance. Unchecked delivery items above include outstan
 | Derivatives / Integrals | Shared Functions composition, tangent/rectangle overlays, linked convergence controls | Shared layout identical measured plot bounds; quadratic integral/reversed bounds and secant pause verified | User rated shared calculus nearly9; local motion refinement delivered; actual369px no-overflow checks passed for both modes; all four extracted palette values verified; final visual acceptance remains |
 | Symbolic research | Readable editor/result, collapsible examples and file controls | Saved result loaded; restored service returns zeta(2)=pi²/6 | Fresh browser zeta(2)=pi²/6 and service retry passed; notes retained on record load; actual369px no-overflow passed. File export/import review remains |
 | Scanner | Deck controls, photo/review layout | Sample OCR through required review to Functions passed | Camera/file workflows; mobile override reported actual288 rather than requested390 |
-| Comparison | Palette-aware curves, editors, values table | Hidden curve retains labelled table row; growth pack updates equations and values | Actual369px no-overflow passed; adaptive axis ticks implemented after discovering out-of-range labels. Verify revised plot and manual editing |
+| Comparison | Palette-aware curves, editors, values table | Hidden curve retains labelled table row; growth pack updates equations and values | Actual369px no-overflow passed; adaptive axis ticks implemented after discovering out-of-range labels. Revised ticks and manual x²+1 editing verified (value2/slope2 atx1) |
 | Complex / implicit | Deck inspector and larger controls | Reciprocal contour≈2πi, normalized residue≈1 | Render, inspect, contour/notebook flows and mobile layout |
-| Learning | Topic cards, readable labs, shared unit-circle playback | Filter narrowed to fractions; signed multiplication -1/3 × 1/6 = -1/18; 90° tangent undefined; impossible conditioning undefined; rotation play/pause held 212.85°; actual369px no overflow | Remaining topic navigation and cross-palette visual review |
-| Linear algebra | Deck inputs, plot colours and Av readout | 90° rotation sends (2,1) to (-1,2), determinant 1 | Cross-palette and responsive audit |
+| Learning | Topic cards, readable labs, shared unit-circle playback | Filter narrowed to fractions; signed multiplication -1/3 × 1/6 = -1/18; 90° tangent undefined; impossible conditioning undefined; rotation play/pause held 212.85°; actual369px no overflow | Learn→shared Derivatives verified; cross-palette visual review remains |
+| Linear algebra | Deck inputs, plot colours and Av readout | 90° rotation sends (2,1) to (-1,2), determinant 1 | Actual358px no-overflow verified; cross-palette visual review remains |
 | Dimensions | Existing engine with shared deck navigation, palette, layout and rotation playback | Live tesseract projection16/32 and w0 slice8/12; caption and single navigation inspected | 288px no-overflow check passed; finish visual responsive, playback and palette checks |
 | Number theory / animation | Deck editors, results and playback controls | Exact gcd/Bézout example passed; animation Play/Pause reachedt2.7121 | Representative journeys and responsive audit |
-| Physics | Stage-first deck, compact controls and shared playback | Orbit pause holds time; reset returns zero; pendulum switch resets controls | Responsive/theme audit; no engine expansion |
+| Physics | Stage-first deck, compact controls and shared playback | Orbit pause holds time; reset returns zero; pendulum switch resets controls | Actual358px no-overflow verified; theme review remains; no engine expansion |
 
-Next: finish body integration, restore live browser access, work through this ledger, then ask for the user's whole-app visual rating. Do not mark this goal complete from build/test results alone.
+Next: finish outstanding file and responsive/theme workflows in this ledger. User deferred visual review; do not interrupt for ratings. Do not mark this goal complete from build/test results alone.

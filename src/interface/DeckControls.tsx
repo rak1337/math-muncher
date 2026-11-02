@@ -1,6 +1,8 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import './deck-theme.css';
 
+export type DeckWorkspace = 'Functions' | 'Derivatives' | 'Integrals' | 'Vectors & matrices' | 'Compare formulas' | 'Research workbench' | 'Scan formula' | 'Math explorer' | 'Reality lab';
+
 export const palettes = ['Moonlight', 'Aurora', 'Ultraviolet', 'Solar dust'];
 export const atmospheres = ['Quiet', 'Starfield'];
 const preferenceKey = 'omd.appearance.v1';
@@ -89,8 +91,8 @@ export function DeckNavigation({ active, onExit, onHome, onNavigate, appearance,
   </header>;
 }
 
-export function DeckToolList({ onDimensions, onWorkbench }: { onDimensions: () => void; onWorkbench: () => void }) {
-  const tools = [
+export function DeckToolList({ onDimensions, onWorkbench, onNavigate }: { onDimensions: () => void; onWorkbench: () => void; onNavigate: (workspace: DeckWorkspace) => void }) {
+  const tools: [DeckWorkspace, string][] = [
     ['Vectors & matrices', 'Linear algebra'], ['Compare formulas', 'Compare formulas'],
     ['Research workbench', 'Research'], ['Scan formula', 'Scan formula'],
     ['Math explorer', 'Learn'], ['Reality lab', 'Physics'],
@@ -98,6 +100,6 @@ export function DeckToolList({ onDimensions, onWorkbench }: { onDimensions: () =
   return <nav id="deck-workspaces" className="dp-tool-list" aria-label="All workspaces">
     <button type="button" onClick={onDimensions}>Dimensions</button>
     <button type="button" onClick={onWorkbench}>Equation tools</button>
-    {tools.map(([workspace, label]) => <a key={workspace} href={`?workspace=${encodeURIComponent(workspace)}`}>{label}</a>)}
+    {tools.map(([workspace, label]) => <a key={workspace} href={`?workspace=${encodeURIComponent(workspace)}`} onClick={event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onNavigate(workspace);}}>{label}</a>)}
   </nav>;
 }

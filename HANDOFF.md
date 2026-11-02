@@ -1,16 +1,16 @@
 # One More Dimension continuation tracker
 
-Updated: 2026-10-29. This file is the model-independent checkpoint. Verify live Git and process state; earlier dated entries below are historical evidence, not current service-health claims.
+Updated: 2026-11-02. This file is the model-independent checkpoint. Verify live Git and process state; earlier dated entries below are historical evidence, not current service-health claims.
 
 ## Current checkpoint
 
 - Branch: `main`; remote: `git@github.com:rak1337/one-more-dimension.git`.
 - Source: `/Users/5thdimension/Documents/ChatGPT/one-more-dimension`. Chat cwd is unrelated Sentry; always use the explicit source directory.
 - Active goal: complete the approved Research flight deck UI/UX overhaul. Functions is rated9.1/10; shared calculus nearly9/10. Final whole-app acceptance remains pending.
-- Implemented: shared navigation, appearance tokens, playback; persistent Functions/calculus composition; dimensional and legacy workspace styling. Latest pushed milestone before this turn: `c982247`.
+- Implemented: shared navigation, appearance tokens, playback; persistent Functions/calculus composition; dimensional and legacy workspace styling. Navigation handoffs now preserve the applied equation; Learn and Scan enter the shared deck.
 - Verified: shared calculus geometry/state, signed integral and secant playback; scanner sample review; comparison presets; matrix rotation; complex contour; integer arithmetic; animation/physics pause; learning exact arithmetic, singularities and conditional probability. See `docs/ui-overhaul.md` for remaining scope.
-- Latest checks: production build and73 frontend tests at menu milestone;25 backend tests at calculus refinement. Remote CI not audited.
-- Current remaining work: fresh symbolic calculation and notebook export/import, shared-calculus responsive checks, palette extraction live recheck, other workspace responsive/theme review and final user acceptance. Do not count camera hardware availability as guaranteed.
+- Latest checks: production build, 73 frontend tests and 25 backend tests passed during navigation audit. Remote CI not audited.
+- Current remaining work: notebook file export/import, scanner photo-file workflow, remaining complex/dimensional/research responsive and theme checks. Symbolic calculation/retry, palette tokens, calculus responsiveness, comparison editing, matrix/physics/scanner narrow layouts and Learn navigation have passed. User explicitly deferred visual review; do not ask again now. Camera hardware availability is not guaranteed.
 - Browser handle may report `browser.user unavailable` across turns. Resetting cua runtime has restored inspection; do not repeatedly ask user to reopen.
 - Services use localhost5177/5178. Check listeners before starting anything; old session identifiers are historical.
 
@@ -24,6 +24,8 @@ Updated: 2026-10-29. This file is the model-independent checkpoint. Verify live 
 6. Before stopping for a limit or interruption, record partial files, commands still running, failures and the very next action. Never store passwords or private experiment contents here.
 
 ## Active work
+
+November 2 — same-document All tools navigation preserves applied equations (x²+1 round trip through Compare verified). Learn opens x³−3x directly in the shared paused derivative deck. Reviewed Scan now opens the deck and normalizes y= prefixes; browser audit caught and fixed the scalar compiler crash for assignment-prefixed scans. Comparison adaptive ticks and manual x²+1 editing verified (value2, slope2 atx1). Matrix, Physics and Scan show no document overflow at actual358CSSpx. Viewport reset. Build/73 frontend/25 backend checks passed before final normalization adjustment; final checks recorded at commit. User deferred ratings; finish remaining engineering audit without repeated review questions.
 
 October 31 — comparison axes now reuse plotTicks/tickLabel with independent visible x/y bounds, replacing fixed17-line loops that emitted offscreen labels. Build/73 tests pass; revised browser rendering still needs inspection. Prior live audit verified symbolic offline→Retry→online, fresh zeta(2)=pi²/6, saved verification notes on record load, all four extracted palette values, and actual369px no-overflow for research/calculus/comparison. Browser runtime reset during interruption; temporary viewport handle lost, reset viewport when reconnecting. Remaining: comparison manual editing, notebook file round trips, scanner file path, remaining responsive visual review and final whole-app rating.
 

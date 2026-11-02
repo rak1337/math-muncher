@@ -20,20 +20,11 @@ import { ResearchWorkbench } from "./ResearchWorkbench";
 import "./workbench-theme.css";
 import { Fold } from "./Fold";
 import { CalculusViews } from "./interface/CalculusViews";
-import { DeckNavigation, useDeckAppearance } from "./interface/DeckControls";
+import { DeckNavigation, useDeckAppearance, type DeckWorkspace } from "./interface/DeckControls";
 import "./interface/calculus-deck.css";
 import { CosmicHome } from "./space/CosmicHome";
 import { PhysicsStudio as PhysicsLab } from "./PhysicsStudio";
-type Mode =
-  | "Math explorer"
-  | "Functions"
-  | "Derivatives"
-  | "Integrals"
-  | "Vectors & matrices"
-  | "Compare formulas"
-  | "Reality lab"
-  | "Scan formula"
-  | "Research workbench";
+type Mode = DeckWorkspace;
 const navigation: {
   label: string;
   items: { mode: Mode; symbol: string }[];
@@ -258,11 +249,11 @@ function App() {
       <main id="workspace-content" tabIndex={-1}>
         <section className="heading"><h1>{mode}</h1></section>
         {mode === "Functions" && showFold && (designStudies?<CosmicHome study={{expression,params}} onStudyChange={study=>{setExpression(study.expression);setInput(study.expression);setParams(study.params);}} onNavigate={openWorkspace} onWorkbench={()=>setShowFold(false)}/>:<><button className="fold-return" onClick={()=>setDesignStudies(true)}>Dimensional space</button><Fold onPlot={() => setShowFold(false)} /></>)}
-        {mode === "Functions" && !showFold && <button className="fold-return" onClick={() => setShowFold(true)}>eⁱθ · Open the Fold</button>}
+        {mode === "Functions" && !showFold && <button className="fold-return" onClick={() => setShowFold(true)}>Return to flight deck</button>}
         {mode === "Math explorer" && (
           <MathExplorer
             onOpen={(target, formula) => {
-              setShowFold(false);
+              setShowFold(true);
               if (formula) {
                 setInput(formula);
                 setExpression(formula);
@@ -279,9 +270,10 @@ function App() {
           <Scanner
             active={mode === "Scan formula"}
             onPlot={(value) => {
-              setShowFold(false);
-              setInput(value);
-              setExpression(value);
+              const normalized = compileFormula(value).expression;
+              setShowFold(true);
+              setInput(normalized);
+              setExpression(normalized);
               setError("");
               openWorkspace("Functions");
             }}
