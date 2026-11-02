@@ -2,6 +2,8 @@
 
 ## 2026-11-02
 
+- Keep expanded dimensional controls in the page layout so they cannot cover rotation playback or the plot. Verify pointer playback and narrow-screen wrapping.
+
 - Preserve applied equations when opening other workspaces from the flight deck.
 - Open learning examples and reviewed scans in the shared Functions/calculus deck. Normalize equation prefixes before scalar rendering to prevent a blank screen after scanned `y = ...` formulas.
 
