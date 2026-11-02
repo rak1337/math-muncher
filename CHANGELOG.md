@@ -2,6 +2,8 @@
 
 ## 2026-11-02
 
+- Apply shared palettes to dimensional Canvas and WebGL geometry; Quiet now removes their stars. Appearance changes retain the existing 3D camera.
+
 - Keep expanded dimensional controls in the page layout so they cannot cover rotation playback or the plot. Verify pointer playback and narrow-screen wrapping.
 
 - Preserve applied equations when opening other workspaces from the flight deck.

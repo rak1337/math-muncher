@@ -7,11 +7,14 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import type { Rendered } from "./engine";
 
-const ink="#a3baff", amber="#91baff";
+import { useDeckAppearance } from "../interface/DeckControls";
+function plotPalette(el:Element){const style=getComputedStyle(el);return {cool:style.getPropertyValue("--dp-cool").trim()||"#9acde9",mid:style.getPropertyValue("--dp-mid").trim()||"#bcc6ee",warm:style.getPropertyValue("--dp-warm").trim()||"#e2d8c8",base:style.getPropertyValue("--dp-base").trim()||"#03060d"};}
 export function Viewport({data,three,mode,n,onPair,brush}:{data:Rendered|null;three:boolean;mode:"space"|"parallel"|"matrix";n:number;onPair:(a:number,b:number)=>void;brush:{axis:number;min:number;max:number}|null}){
  return three&&mode==="space"?<ThreeView data={data}/>:<CanvasView data={data} mode={mode} n={n} onPair={onPair} brush={brush}/>;
 }
 function ThreeView({data}:{data:Rendered|null}){
+ const {palette,atmosphere}=useDeckAppearance();
+ const atmosphereRef=useRef(atmosphere);atmosphereRef.current=atmosphere;
  const host=useRef<HTMLDivElement>(null),update=useRef<((d:Rendered|null,index:number)=>void)|null>(null);
  const connector=useRef<SVGPathElement>(null),endpoint=useRef<SVGCircleElement>(null);
  const [probe,setProbe]=useState(0);
@@ -39,6 +42,7 @@ function ThreeView({data}:{data:Rendered|null}){
   const clear=()=>{while(group.children.length){const child=group.children[0] as THREE.Mesh;child.geometry?.dispose();const mat=child.material;if(Array.isArray(mat))mat.forEach(m=>m.dispose());else mat?.dispose();group.remove(child);}};
   let probePoint:THREE.Vector3|null=null,framed=false;
   update.current=(d,index)=>{
+   const colorscheme=plotPalette(el);renderer.setClearColor(0x000000,1);starMaterial.opacity=atmosphereRef.current===0?0:.6;starMaterial.color.set(colorscheme.cool);
    clear();probePoint=null;if(!d)return;
    const positions=d.projected.map(p=>[p[0]??0,p[1]??0,p[2]??0]);
    const valid=(i:number)=>positions[i]?.every(Number.isFinite);
@@ -49,14 +53,14 @@ function ThreeView({data}:{data:Rendered|null}){
    if(valid(index)){
     probePoint=new THREE.Vector3(...positions[index] as [number,number,number]);
     const markerGeometry=new THREE.BufferGeometry().setFromPoints([probePoint]);
-    group.add(new THREE.Points(markerGeometry,new THREE.PointsMaterial({color:new THREE.Color(2,1,.65),size:.08,depthTest:false,transparent:true,opacity:.95})));
+    group.add(new THREE.Points(markerGeometry,new THREE.PointsMaterial({color:new THREE.Color(colorscheme.warm).multiplyScalar(1.4),size:.08,depthTest:false,transparent:true,opacity:.95})));
    }
    const points=positions.filter(p=>p.every(Number.isFinite)).flat();
    const pointGeometry=new THREE.BufferGeometry();pointGeometry.setAttribute("position",new THREE.Float32BufferAttribute(points,3));
-   group.add(new THREE.Points(pointGeometry,new THREE.PointsMaterial({color:new THREE.Color(1.6,1.3,2.5),size:d.edges.length?.028:.035,transparent:true,opacity:d.points.length>500?.35:.8})));
+   group.add(new THREE.Points(pointGeometry,new THREE.PointsMaterial({color:new THREE.Color(colorscheme.mid).multiplyScalar(1.4),size:d.edges.length?.028:.035,transparent:true,opacity:d.points.length>500?.35:.8})));
    const lines=d.edges.filter(([a,b])=>valid(a)&&valid(b)).flatMap(([a,b])=>[...positions[a],...positions[b]]);
    const lineGeometry=new THREE.BufferGeometry();lineGeometry.setAttribute("position",new THREE.Float32BufferAttribute(lines,3));
-   const cold=new THREE.Color(.25,.8,1.6),warm=new THREE.Color(1.7,.75,.45);
+   const cold=new THREE.Color(colorscheme.cool).multiplyScalar(1.3),warm=new THREE.Color(colorscheme.warm).multiplyScalar(1.3);
    const colors=[];for(let i=0;i<lines.length;i+=3){const c=cold.clone().lerp(warm,Math.max(0,Math.min(1,(lines[i]+2)/4)));colors.push(c.r,c.g,c.b);}
    lineGeometry.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
    group.add(new THREE.LineSegments(lineGeometry,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:d.edges.length>1000?.5:.8})));
@@ -64,7 +68,7 @@ function ThreeView({data}:{data:Rendered|null}){
     const triangles=d.faces.filter(face=>face.every(valid)).flatMap(face=>face.flatMap(i=>positions[i]));
     const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(triangles,3));
     const heights=positions.filter(p=>p.every(Number.isFinite)).map(p=>p[2]),lo=Math.min(...heights),hi=Math.max(...heights);
-    const low=new THREE.Color(0x2166c2),middle=new THREE.Color(0x8656bc),high=new THREE.Color(0xeab56c),surfaceColors=[];
+    const low=new THREE.Color(colorscheme.cool),middle=new THREE.Color(colorscheme.mid),high=new THREE.Color(colorscheme.warm),surfaceColors=[];
     for(let i=0;i<triangles.length;i+=3){const t=(triangles[i+2]-lo)/Math.max(hi-lo,1e-9);const color=t<.5?low.clone().lerp(middle,t*2):middle.clone().lerp(high,(t-.5)*2);surfaceColors.push(color.r,color.g,color.b);}
     geo.setAttribute("color",new THREE.Float32BufferAttribute(surfaceColors,3));geo.computeVertexNormals();
     group.add(new THREE.Mesh(geo,new THREE.MeshPhongMaterial({vertexColors:true,shininess:35,specular:0x425574,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})));
@@ -83,7 +87,7 @@ function ThreeView({data}:{data:Rendered|null}){
 };animate();
   return()=>{cancelAnimationFrame(frame);observer.disconnect();controls.dispose();clear();grid.geometry.dispose();(grid.material as THREE.Material).dispose();starGeometry.dispose();starMaterial.dispose();bloom.dispose();output.dispose();renderPass.dispose();composer.dispose();renderer.dispose();el.replaceChildren();update.current=null;};
  },[]);
- useEffect(()=>{update.current?.(data,selected);},[data,selected]);
+ useEffect(()=>{update.current?.(data,selected);},[data,selected,palette,atmosphere]);
  return <div className="space-optical-view">
   <div className="space-webgl" ref={host} role="img" aria-label="Interactive three-dimensional projection; drag to orbit, scroll to zoom"/>
   <svg className="space-probe-line" aria-hidden="true"><path ref={connector}/><circle ref={endpoint} r="5"/></svg>
@@ -92,38 +96,40 @@ function ThreeView({data}:{data:Rendered|null}){
  </div>;
 }
 function CanvasView({data,mode,n,onPair,brush}:{data:Rendered|null;mode:"space"|"parallel"|"matrix";n:number;onPair:(a:number,b:number)=>void;brush:{axis:number;min:number;max:number}|null}){
+ const {palette,atmosphere}=useDeckAppearance();
  const ref=useRef<HTMLCanvasElement>(null),drag=useRef<{x:number;y:number}|null>(null);
  const [view,setView]=useState({x:0,y:0,scale:1}),[size,setSize]=useState([800,600]);
  useEffect(()=>{const el=ref.current;if(!el)return;const obs=new ResizeObserver(([entry])=>setSize([entry.contentRect.width,entry.contentRect.height]));obs.observe(el);return()=>obs.disconnect();},[]);
  useEffect(()=>{
   const canvas=ref.current;if(!canvas)return;const ctx=canvas.getContext("2d");if(!ctx)return;
   const [w,h]=size,dpr=Math.min(devicePixelRatio,2);canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
-  for(let i=0;i<85;i++){ctx.fillStyle=i%9?"#8ea6ba33":"#aec6d866";ctx.fillRect((i*137.5)%w,(i*i*17.9)%h,1,1);}
+  const colors=plotPalette(canvas),ink=colors.cool,amber=colors.warm;
+  for(let i=0;i<(atmosphere===0?0:85);i++){ctx.fillStyle=i%9?`${colors.mid}33`:`${colors.cool}66`;ctx.fillRect((i*137.5)%w,(i*i*17.9)%h,1,1);}
   if(!data)return;
   const finite=data.projected.filter(p=>p.every(Number.isFinite)),range=Math.max(1.5,...finite.flat().map(Math.abs));
   if(mode==="parallel"){
    const max=Math.max(1,...data.points.flat().filter(Number.isFinite).map(Math.abs)),x=(i:number)=>40+i/(n-1||1)*(w-80),y=(v:number)=>h/2-v/max*(h/2-50);
-   for(let i=0;i<n;i++){ctx.strokeStyle="#49616b";ctx.beginPath();ctx.moveTo(x(i),35);ctx.lineTo(x(i),h-35);ctx.stroke();ctx.fillStyle="#aab9c8";ctx.fillText(`x${i+1}`,x(i)-6,22);}
-   for(const p of data.points.slice(0,1800)){const selected=!brush||(p[brush.axis]>=brush.min&&p[brush.axis]<=brush.max);ctx.strokeStyle=selected?(brush?amber:"#8ec5c44d"):"#8aa8b20c";ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();}return;
+   for(let i=0;i<n;i++){ctx.strokeStyle=`${colors.mid}66`;ctx.beginPath();ctx.moveTo(x(i),35);ctx.lineTo(x(i),h-35);ctx.stroke();ctx.fillStyle=colors.mid;ctx.fillText(`x${i+1}`,x(i)-6,22);}
+   for(const p of data.points.slice(0,1800)){const selected=!brush||(p[brush.axis]>=brush.min&&p[brush.axis]<=brush.max);ctx.strokeStyle=selected?(brush?amber:`${ink}4d`):`${ink}0c`;ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();}return;
   }
   if(mode==="matrix"){
    const cell=Math.min((w-40)/n,(h-40)/n),left=(w-cell*n)/2,top=20,max=Math.max(1,...data.points.flat().filter(Number.isFinite).map(Math.abs));
-   for(let a=0;a<n;a++)for(let b=0;b<n;b++){const x=left+a*cell,y=top+b*cell;ctx.strokeStyle="#2a424c";ctx.strokeRect(x,y,cell,cell);if(a===b){ctx.fillStyle="#bacbd4";ctx.fillText(`x${a+1}`,x+5,y+15);continue;}ctx.fillStyle="#9ddcd266";for(const p of data.points.slice(0,300))ctx.fillRect(x+cell/2+p[a]/max*cell*.42,y+cell/2-p[b]/max*cell*.42,1.2,1.2);}return;
+   for(let a=0;a<n;a++)for(let b=0;b<n;b++){const x=left+a*cell,y=top+b*cell;ctx.strokeStyle=`${colors.mid}44`;ctx.strokeRect(x,y,cell,cell);if(a===b){ctx.fillStyle=colors.mid;ctx.fillText(`x${a+1}`,x+5,y+15);continue;}ctx.fillStyle=`${ink}66`;for(const p of data.points.slice(0,300))ctx.fillRect(x+cell/2+p[a]/max*cell*.42,y+cell/2-p[b]/max*cell*.42,1.2,1.2);}return;
   }
   if(data.mapping&&mode==="space"){
    const max=Math.max(4,...data.mapping.map(p=>Math.abs(p.output)).filter(Number.isFinite)),scale=w*.36/max*view.scale,x=(v:number)=>w/2+view.x+v*scale;
-   const y1=h*.35+view.y,y2=h*.65+view.y;ctx.strokeStyle="#38515b";ctx.beginPath();ctx.moveTo(30,y1);ctx.lineTo(w-30,y1);ctx.moveTo(30,y2);ctx.lineTo(w-30,y2);ctx.stroke();
-   ctx.fillStyle="#b8ced0";ctx.fillText("x",20,y1-12);ctx.fillText("f(x)",20,y2-12);
+   const y1=h*.35+view.y,y2=h*.65+view.y;ctx.strokeStyle=`${colors.mid}55`;ctx.beginPath();ctx.moveTo(30,y1);ctx.lineTo(w-30,y1);ctx.moveTo(30,y2);ctx.lineTo(w-30,y2);ctx.stroke();
+   ctx.fillStyle=colors.mid;ctx.fillText("x",20,y1-12);ctx.fillText("f(x)",20,y2-12);
    const stride=Math.max(1,Math.ceil(data.mapping.length/32));
-   data.mapping.forEach((p,i)=>{if(i%stride||!Number.isFinite(p.output))return;ctx.strokeStyle="#8ebfc344";ctx.beginPath();ctx.moveTo(x(p.input),y1);ctx.lineTo(x(p.output),y2);ctx.stroke();ctx.fillStyle=ink;ctx.fillRect(x(p.input)-1,y1-3,2,6);ctx.beginPath();ctx.arc(x(p.output),y2,2,0,Math.PI*2);ctx.fill();});return;
+   data.mapping.forEach((p,i)=>{if(i%stride||!Number.isFinite(p.output))return;ctx.strokeStyle=`${ink}44`;ctx.beginPath();ctx.moveTo(x(p.input),y1);ctx.lineTo(x(p.output),y2);ctx.stroke();ctx.fillStyle=ink;ctx.fillRect(x(p.input)-1,y1-3,2,6);ctx.beginPath();ctx.arc(x(p.output),y2,2,0,Math.PI*2);ctx.fill();});return;
   }
   const scale=Math.min(w,h)*.36/range*view.scale,point=(p:number[])=>[w/2+view.x+p[0]*scale,h/2+view.y-(p[1]??0)*scale];
-  ctx.strokeStyle="#344655";ctx.beginPath();ctx.moveTo(0,h/2+view.y);ctx.lineTo(w,h/2+view.y);if(n>1){ctx.moveTo(w/2+view.x,0);ctx.lineTo(w/2+view.x,h);}ctx.stroke();
-  ctx.font="11px monospace";ctx.fillStyle="#8295a7";for(let i=-4;i<=4;i++){if(w<300)continue;const value=i*range/4,x=w/2+view.x+value*scale;ctx.fillText(value.toFixed(1),x+4,h/2+view.y+17);}
-  ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.shadowColor="#625aff";ctx.shadowBlur=12;
+  ctx.strokeStyle=`${colors.mid}44`;ctx.beginPath();ctx.moveTo(0,h/2+view.y);ctx.lineTo(w,h/2+view.y);if(n>1){ctx.moveTo(w/2+view.x,0);ctx.lineTo(w/2+view.x,h);}ctx.stroke();
+  ctx.font="11px monospace";ctx.fillStyle=colors.mid;for(let i=-4;i<=4;i++){if(w<300)continue;const value=i*range/4,x=w/2+view.x+value*scale;ctx.fillText(value.toFixed(1),x+4,h/2+view.y+17);}
+  ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.shadowColor=colors.mid;ctx.shadowBlur=12;
   ctx.beginPath();for(const [a,b] of data.edges){const p=data.projected[a],q=data.projected[b];if(!p.every(Number.isFinite)||!q.every(Number.isFinite))continue;const u=point(p),v=point(q);ctx.moveTo(u[0],u[1]);ctx.lineTo(v[0],v[1]);}ctx.stroke();ctx.shadowBlur=0;
   ctx.fillStyle=ink;for(const p of finite){const q=point(p);ctx.beginPath();ctx.arc(q[0],q[1],data.edges.length?1.3:2,0,Math.PI*2);ctx.fill();}
- },[data,size,view,mode,n,brush]);
+ },[data,size,view,mode,n,brush,palette,atmosphere]);
  return <canvas ref={ref} className="space-canvas" tabIndex={0} aria-label={mode==="space"?"Projected space; drag to pan, plus/minus to zoom, Home to reset":mode==="matrix"?"Pairwise scatter matrix; select a cell":"Parallel coordinates"}
  onKeyDown={e=>{if(e.key==="Home")setView({x:0,y:0,scale:1});if(e.key==="+"||e.key==="=")setView(v=>({...v,scale:Math.min(5,v.scale*1.2)}));if(e.key==="-")setView(v=>({...v,scale:Math.max(.2,v.scale/1.2)}));}}
  onWheel={e=>setView(v=>({...v,scale:Math.max(.2,Math.min(5,v.scale*Math.exp(-e.deltaY*.001)))}))}
