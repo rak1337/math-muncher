@@ -87,10 +87,11 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
   </div>
  </section>;
  return <div className={`design-preview dp-design-${design} dp-focus-${focus} dp-palette-${palette} dp-atmosphere-${atmosphere}`}>
+  <a className="skip-link" href="#workspace-content">Skip to workspace</a>
   <DeckNavigation toolsOpen={toolsOpen} active={active} onNavigate={onNavigate} onExit={()=>setToolsOpen(value=>!value)} onHome={()=>setToolsOpen(false)} appearance={appearance} />
   {toolsOpen && <DeckToolList onNavigate={onNavigate} onDimensions={onDimensions} onWorkbench={onExit} />}
 
-  <main className="dp-universe">
+  <main id="workspace-content" tabIndex={-1} className="dp-universe">
    <div className="dp-stars" aria-hidden="true">{Array.from({length:180},(_,i)=><i key={i} style={{left:`${(i*37.73)%100}%`,top:`${(i*61.17)%100}%`,opacity:.15+(i%5)*.1,width:i%17===0?2:1,height:i%17===0?2:1}}/>)}</div>
    <div className="dp-equation"><EquationLabel expression={`y = ${expression}`}/></div>
    <form className="dp-range" onSubmit={e=>{e.preventDefault();const min=Number(rangeMin),max=Number(rangeMax);if(!Number.isFinite(min)||!Number.isFinite(max)||max<=min||max-min<1e-8||Math.max(Math.abs(min),Math.abs(max))>1e12){setError('Use increasing finite bounds between −10¹² and 10¹², at least 10⁻⁸ apart.');return;}setPlaying(false);setBounds({min,max});setX((min+max)/2);setError('');}}><label>x min<input aria-label="Plot minimum x" value={rangeMin} onChange={e=>setRangeMin(e.target.value)}/></label><label>x max<input aria-label="Plot maximum x" value={rangeMax} onChange={e=>setRangeMax(e.target.value)}/></label><button>Set range</button><div className="dp-interaction-controls"><button type="button" className="dp-follow-toggle" aria-pressed={followPointer} onClick={()=>setFollowPointer(!followPointer)}>Follow pointer: {followPointer?"On":"Off"}</button><PlaybackButton subject="curve inspection" playing={playing} onToggle={()=>setPlaying(value=>!value)} /></div><span className="dp-sample-note">{sampled.count.toLocaleString()} samples{sampled.capped?" · limit reached; zoom in":" · sampled, not certified"}</span></form>

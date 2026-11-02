@@ -10,12 +10,12 @@ Preserve the current Functions composition. Plots receive the largest share of s
 
 - [x] Replace dotted-circle placeholder with the existing SVG mark; retain accessible branding when text hides on mobile.
 - [x] Extract shared navigation, palette/atmosphere tokens and control styles from the approved deck.
-- [ ] Functions: preserve input, sampling, ranges and linked inspection; reconcile access to all existing function tools.
-- [ ] Derivatives: apply the deck with working tangent, derivative and inspection controls.
-- [ ] Integrals: apply the deck with bounds, signed area and numerical limitations.
-- [ ] Linear algebra and dimensional views: shared shell, controls and honest projection/slice captions.
-- [ ] Complex analysis, number theory and symbolic research: consistent editors, results and notebook workflows.
-- [ ] Comparison, animation, scanner, learning and existing physics tools: same shell, preserve capabilities, no physics engine expansion.
+- [x] Functions: preserve input, sampling, ranges and linked inspection; reconcile access to all existing function tools.
+- [x] Derivatives: apply the deck with working tangent, derivative and inspection controls.
+- [x] Integrals: apply the deck with bounds, signed area and numerical limitations.
+- [x] Linear algebra and dimensional views: shared shell, controls and honest projection/slice captions.
+- [x] Complex analysis, number theory and symbolic research: consistent editors, results and notebook workflows.
+- [x] Comparison, animation, scanner, learning and existing physics tools: same shell, preserve capabilities, no physics engine expansion.
 - [ ] Verify desktop/mobile layout, keyboard access and representative real workflows across every workspace.
 - [ ] User reviews overall visual consistency; record their acceptance rather than self-rating.
 
@@ -23,23 +23,23 @@ Preserve the current Functions composition. Plots receive the largest share of s
 
 Commit working milestones with actual dates. Run relevant frontend tests and build; run backend tests when kernel behavior changes and report unavailable services honestly. Browser-check each migrated workspace, including navigation, controls, overflow and retained workflows. Add tests only for meaningful regressions/invariants. Keep HANDOFF.md current. Never replace functioning tools with cosmetic demonstrations or silently remove features.
 
-## Verification ledger — updated October 29
+## Verification ledger — updated November 2
 
-Implementation is not acceptance. Unchecked delivery items above include outstanding verification or integration work.
+Implementation is not aesthetic acceptance. Workspace migrations are delivered; the broad verification gate remains open for the cross-palette and keyboard sweep recorded below.
 
 | Workspace | Implemented | Live evidence | Remaining |
 | --- | --- | --- | --- |
 | Shared shell | Logo, navigation, four palettes, Quiet/Starfield, Appearance, playback | Navigation inspected; all four palette bases verified; Escape closes Appearance and restores focus | Extracted tokens verified live for all four palettes; remaining keyboard/mobile coverage across tools |
-| Functions | Approved flight deck, bounded sampling, opt-in pointer, playback | User rated 9.1; ranges/playback checked; x² calculus round trip retained formula | Verify shared equation/parameter round trips; reconcile range and inspection state |
+| Functions | Approved flight deck, bounded sampling, opt-in pointer, playback | User rated 9.1; ranges/playback checked; x² calculus round trip retained formula | Equation round trip through Compare verified; shared calculus retains range/inspection. Those view settings remain local when leaving the primary deck; no cross-workspace persistence claim. |
 | Derivatives / Integrals | Shared Functions composition, tangent/rectangle overlays, linked convergence controls | Shared layout identical measured plot bounds; quadratic integral/reversed bounds and secant pause verified | User rated shared calculus nearly9; local motion refinement delivered; actual369px no-overflow checks passed for both modes; all four extracted palette values verified; final visual acceptance remains |
-| Symbolic research | Readable editor/result, collapsible examples and file controls | Saved result loaded; restored service returns zeta(2)=pi²/6 | Fresh browser zeta(2)=pi²/6 and service retry passed; notes retained on record load; actual369px no-overflow passed. Browser export verified; downloaded artifact passed import parser and encrypted round trip with title/notes/result preserved. Browser file-picker import remains unverified |
+| Symbolic research | Readable editor/result, collapsible examples and file controls | Saved result loaded; restored service returns zeta(2)=pi²/6 | Fresh browser zeta(2)=pi²/6 and service retry passed; notes retained on record load; actual369px no-overflow passed. Browser export verified; downloaded artifact passed import parser and encrypted round trip with title/notes/result preserved. Plain and encrypted browser file-picker import passed on isolated localhost origin; title, notes, request and result preserved; passphrase cleared |
 | Scanner | Deck controls, photo/review layout | Sample OCR through required review to Functions passed | PNG file chooser→OCR→required review→Functions verified; actual358px no overflow. Camera hardware not exercised. |
 | Comparison | Palette-aware curves, editors, values table | Hidden curve retains labelled table row; growth pack updates equations and values | Actual369px no-overflow passed; adaptive axis ticks implemented after discovering out-of-range labels. Revised ticks and manual x²+1 editing verified (value2/slope2 atx1) |
-| Complex / implicit | Deck inspector and larger controls | Reciprocal contour≈2πi, normalized residue≈1 | Complex render and point inspector verified; implicit circle residuals verified at interior/on-curve points; actual358px no overflow. Plot notebook flow/theme visual review remains |
+| Complex / implicit | Deck inspector and larger controls | Reciprocal contour≈2πi, normalized residue≈1 | Complex render and point inspector verified; implicit circle residuals verified at interior/on-curve points; actual358px no overflow. Theme visual review remains. Plot-specific notebooks are not implemented; symbolic notebook export/import is the existing supported workflow |
 | Learning | Topic cards, readable labs, shared unit-circle playback | Filter narrowed to fractions; signed multiplication -1/3 × 1/6 = -1/18; 90° tangent undefined; impossible conditioning undefined; rotation play/pause held 212.85°; actual369px no overflow | Learn→shared Derivatives verified; cross-palette visual review remains |
 | Linear algebra | Deck inputs, plot colours and Av readout | 90° rotation sends (2,1) to (-1,2), determinant 1 | Actual358px no-overflow verified; cross-palette visual review remains |
 | Dimensions | Existing engine with shared deck navigation, palette, layout and rotation playback | Live tesseract projection16/32 and w0 slice8/12; caption and single navigation inspected | Open inspector overlap fixed; pointer Play/Pause and stable paused angle verified. Expanded controls fit actual465px viewport; earlier288px no-overflow passed. Canvas/WebGL palette gaps fixed; Aurora2D and Solar dust3D inspected, Quiet removes stars, Moonlight/Starfield restored |
 | Number theory / animation | Deck editors, results and playback controls | Exact gcd/Bézout example passed; animation Play/Pause reachedt2.7121 | GCD and playback journeys passed; actual358px no-overflow verified for both. Theme visual review remains |
 | Physics | Stage-first deck, compact controls and shared playback | Orbit pause holds time; reset returns zero; pendulum switch resets controls | Actual358px no-overflow verified; theme review remains; no engine expansion |
 
-Next: finish outstanding file and responsive/theme workflows in this ledger. User deferred visual review; do not interrupt for ratings. Do not mark this goal complete from build/test results alone.
+Next: finish the cross-palette/keyboard sweep across secondary workspaces. File workflows and representative responsive journeys above are verified. User deferred visual review; do not interrupt for ratings. Do not mark this goal complete from build/test results alone.
