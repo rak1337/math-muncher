@@ -35,3 +35,9 @@ The engine owns mathematical semantics. Formatting, matrices, camera state, anim
 `timelineAt(state, now)` evaluates seconds from a finite monotonic clock and an anchor. State specifies duration, position at the anchor, nonnegative speed, playing and optional `clamp`/`loop` mode. Paused positions are fixed. `rebaseTimeline(state, now, changes)` preserves the current position when changing speed or playback. Seeking means constructing a new in-range position and anchor. Invalid clocks/ranges throw RangeError. No global clock, requestAnimationFrame or renderer is read by the package.
 
 Run `node examples/headless/timeline.mjs` after building the core to evaluate nonconsecutive offline frames. The browser Animation lab consumes the same timeline API; hiding the workspace still pauses playback. This is a time primitive, not yet the full scene/object/parameter-track contract.
+
+## Parameter tracks
+
+`compileTrack({version:1, interpolation:'linear'|'step', keyframes:[{time,value}, …]})` returns a pure sampler. Input is serializable JSON data, copied at compilation so later edits do not silently alter the sampler. Times must be finite, nonnegative and strictly increasing; values must be finite. Tracks contain 1–4096 keyframes. Invalid data throws; duplicate times are rejected rather than silently sorted. Sampling outside the track holds the nearest endpoint. Step interpolation takes the new value exactly at its keyframe. Sampling order does not matter; sample time must be finite, and may be negative (holding the first value).
+
+Run `node examples/headless/parameter-track.mjs` after building to drive a calculus parameter across nonsequential frames. This primitive does not yet define a scene graph, bind tracks to browser controls, or export video.

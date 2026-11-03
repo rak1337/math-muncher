@@ -39,3 +39,4 @@ export function calculate(request: ScalarRequest): ScalarResult {
   }
 }
 export { timelineAt, rebaseTimeline, type Timeline } from './timeline.js';
+export { compileTrack, type ParameterTrack } from './track.js';

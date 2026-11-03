@@ -1,5 +1,7 @@
 # Changelog
 
+- Added deterministic, serializable parameter tracks to math-core with bounded validation and a headless calculus animation example.
+
 - Fixed shared Functions/calculus parameter controls: use the applied formula’s parameters, preserve values across mode changes, initialize new parameters, and permit zero/negative slider values.
 
 ## 2026-11-03
