@@ -21,21 +21,19 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
  const [focus,setFocus]=useState(0),[draft,setDraft]=useState(study.expression),[x,setX]=useState(1.2),[error,setError]=useState(''),[playing,setPlaying]=useState(()=>active==='Functions'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches),[time,setTime]=useState(0);
  const [bounds,setBounds]=useState({min:-6,max:6}),[rangeMin,setRangeMin]=useState('-6'),[rangeMax,setRangeMax]=useState('6');
  const {expression,params}=study;
- const a=params.a??1,b=params.b??1;
- const setA=(value:number)=>onStudyChange({...study,params:{...params,a:value}});
- const setB=(value:number)=>onStudyChange({...study,params:{...params,b:value}});
- const parameterNames=Object.keys(params).filter(name=>name!=="x");
- const values=parameterNames.map(name=>params[name]);
+ const formula=useMemo(()=>compileFormula(expression),[expression]);
+ const parameterNames=formula.parameters;
+ const effectiveParams=Object.fromEntries(parameterNames.map(name=>[name,params[name]??1]));
+ const values=parameterNames.map(name=>effectiveParams[name]);
  const span=bounds.max-bounds.min;
  const screenX=(v:number)=>36+(v-bounds.min)/span*528;
  const ticks=plotTicks(bounds.min,bounds.max,4);
  const animationClock=useRef<number|null>(null);
- const formula=useMemo(()=>compileFormula(expression),[expression]);
  const compile=useMemo(()=>scalar(formula.expression,['x',...parameterNames]),[formula,parameterNames.join(',')]);
  const f=(v:number)=>compile([v,...values]);
  const previousMode=useRef(active);
  useEffect(()=>{if(previousMode.current!==active)setPlaying(false);previousMode.current=active;},[active]);
- const slope=formula.slope(x,params);
+ const slope=formula.slope(x,effectiveParams);
  const secant=(f(x+delta)-f(x))/delta;
 
  useEffect(()=>{animationClock.current=null;if(!playing)return;let id=0;const tick=(now:number)=>{const previous=animationClock.current;animationClock.current=now;if(previous!==null){const dt=Math.min((now-previous)/1000,.05);setTime(t=>t+dt);setX(v=>bounds.min+((v-bounds.min+span*dt/18)%span+span)%span);}id=requestAnimationFrame(tick);};id=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(id);animationClock.current=null;};},[playing,bounds.min,bounds.max,span]);
@@ -99,12 +97,12 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
    <div className="dp-views">{[0,1,2,3].map(figure)}</div>
 
   </main>
-  <footer className="dp-dock"><form onSubmit={e=>{e.preventDefault();try{const parsed=compileFormula(draft);scalar(parsed.expression,['x',...parameterNames]);onStudyChange({...study,expression:parsed.expression});setDraft(parsed.expression);setError('');}catch(err){setError((err as Error).message);}}}><label><span>y =</span><input aria-label="Preview equation" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={240} spellCheck={false} aria-invalid={!!error}/></label><div className="dp-form-bottom"><span>{draft!==expression?'Unapplied changes':`x = ${x.toFixed(2)} · f(x) = ${Number.isFinite(f(x))?f(x).toFixed(3):'undefined'}${active==='Derivatives'?` · f′(x) ≈ ${Number.isFinite(slope)?slope.toPrecision(4):'undefined'}`:''}`}</span><button>Plot</button></div>{error&&<p role="alert">{error}</p>}</form>
+  <footer className="dp-dock"><form onSubmit={e=>{e.preventDefault();try{const parsed=compileFormula(draft);scalar(parsed.expression,['x',...parsed.parameters]);onStudyChange({...study,expression:parsed.expression,params:{...params,...Object.fromEntries(parsed.parameters.map(name=>[name,params[name]??1]))}});setDraft(parsed.expression);setError('');}catch(err){setError((err as Error).message);}}}><label><span>y =</span><input aria-label="Preview equation" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={240} spellCheck={false} aria-invalid={!!error}/></label><div className="dp-form-bottom"><span>{draft!==expression?'Unapplied changes':`x = ${x.toFixed(2)} · f(x) = ${Number.isFinite(f(x))?f(x).toFixed(3):'undefined'}${active==='Derivatives'?` · f′(x) ≈ ${Number.isFinite(slope)?slope.toPrecision(4):'undefined'}`:''}`}</span><button>Plot</button></div>{error&&<p role="alert">{error}</p>}</form>
   <div className="dp-inspect"><label>Inspect x<input type="range" min={bounds.min} max={bounds.max} step={span/1200} value={x} onChange={e=>{setPlaying(false);setX(+e.target.value);}}/></label></div>
-  <div className="dp-parameters">{[{name:'a',value:a,set:setA,min:.2,max:2.4},{name:'b',value:b,set:setB,min:.5,max:6}].map(p=><label key={p.name}><span>{p.name}</span><input aria-label={`Parameter ${p.name}`} type="range" min={p.min} max={p.max} step=".01" value={p.value} onChange={e=>p.set(+e.target.value)}/><output>{p.value.toFixed(2)}</output></label>)}</div></footer>
+  {parameterNames.length>0&&<div className="dp-parameters">{parameterNames.map(name=><label key={name}><span>{name}</span><input aria-label={`Parameter ${name}`} type="range" min={Math.min(-10,effectiveParams[name])} max={Math.max(10,effectiveParams[name])} step=".01" value={effectiveParams[name]} onChange={e=>onStudyChange({...study,params:{...params,[name]:+e.target.value}})}/><output>{effectiveParams[name].toFixed(2)}</output></label>)}</div>}</footer>
  {active!=='Functions'&&<section className="dp-calculus-tools" aria-label={`${active} controls`}>
   {active==='Integrals'&&<div className="dp-integral-bounds"><label>Lower bound<input aria-label="Lower integration bound" type="number" value={lower} min={bounds.min} max={bounds.max} onChange={e=>{if(e.target.value!==''&&Number.isFinite(e.target.valueAsNumber)){setPlaying(false);setLower(Math.max(bounds.min,Math.min(bounds.max,e.target.valueAsNumber)));}}}/></label><label>Upper bound<input aria-label="Upper integration bound" type="number" value={upper} min={bounds.min} max={bounds.max} onChange={e=>{if(e.target.value!==''&&Number.isFinite(e.target.valueAsNumber)){setPlaying(false);setUpper(Math.max(bounds.min,Math.min(bounds.max,e.target.valueAsNumber)));}}}/></label><label>Rectangles<input aria-label="Midpoint rectangle count" type="range" min="4" max="100" value={rectangles} onChange={e=>setRectangles(+e.target.value)}/></label></div>}
-  <CalculusViews mode={active} formula={formula} params={params} point={x} viewMin={bounds.min} viewMax={bounds.max} lower={lower} upper={upper} rectangles={rectangles} onRectangles={setRectangles} onDelta={setDelta}/>
+  <CalculusViews mode={active} formula={formula} params={effectiveParams} point={x} viewMin={bounds.min} viewMax={bounds.max} lower={lower} upper={upper} rectangles={rectangles} onRectangles={setRectangles} onDelta={setDelta}/>
  </section>}
  </div>;
 }

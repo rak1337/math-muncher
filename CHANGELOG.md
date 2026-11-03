@@ -1,5 +1,7 @@
 # Changelog
 
+- Fixed shared Functions/calculus parameter controls: use the applied formula’s parameters, preserve values across mode changes, initialize new parameters, and permit zero/negative slider values.
+
 ## 2026-11-03
 
 - Add clock-independent timeline evaluation and rebasing to math-core; use anchored playback in Animation lab and demonstrate direct offline frame evaluation.
