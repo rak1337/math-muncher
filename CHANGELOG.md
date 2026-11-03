@@ -1,5 +1,7 @@
 # Changelog
 
+- Extracted shared Givens rotation and orthonormal projection primitives into math-core; Dimensions and a headless rotating 4D cube example consume the same implementation.
+
 - Connected the linked derivative plot to math-core scene frames; fixed calculus playback stopping on parent rerenders after the parameter-control update.
 
 - Added experimental scalar scene API: versioned curve/derivative objects, parameter tracks, bounded sample frames and explicit undefined gaps, with headless scene export example.

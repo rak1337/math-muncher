@@ -1,24 +1,11 @@
 import { parse } from "mathjs";
-export type Matrix=number[][];
-export type Rotation={a:number;b:number;angle:number};
+import { identity, compose, mul, orthonormal, type Matrix, type Rotation } from '@one-more-dimension/math-core';
+export { identity, compose, mul, orthonormal, type Matrix, type Rotation } from '@one-more-dimension/math-core';
 export type Shape="cube"|"simplex"|"cross"|"sphere"|"ball"|"torus"|"saddle"|"ripple"|"clifford"|"rose"|"lissajous"|"mapping"|"prime-gaps"|"equation";
 export type SpaceObject={kind:Shape;expression?:string};
 export type Space={n:number;objects:SpaceObject[];projection:Matrix;slices:number[];rotation:Rotation[];technique:"projection"|"slice";};
 export type Geometry={points:number[][];edges:[number,number][];faces:[number,number,number][]};
 export const axis=(i:number)=>["x","y","z","w","v"][i]??`x${i+1}`;
-export function identity(n:number):Matrix{return Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>+(i===j)));}
-export function compose(n:number,rotations:Rotation[]):Matrix{
- const m=identity(n);
- for(const {a,b,angle} of rotations){if(!Number.isInteger(a)||!Number.isInteger(b)||a===b||a<0||b<0||a>=n||b>=n||!Number.isFinite(angle))throw Error("Invalid rotation plane.");
- const c=Math.cos(angle),s=Math.sin(angle);for(let j=0;j<n;j++){const x=m[a][j],y=m[b][j];m[a][j]=c*x-s*y;m[b][j]=s*x+c*y;}}
- return m;
-}
-export const mul=(m:Matrix,v:number[])=>m.map(row=>row.reduce((s,x,i)=>s+x*v[i],0));
-export function orthonormal(rows:Matrix):Matrix{
- const basis:Matrix=[];
- for(const row of rows){const v=[...row];for(const q of basis){const dot=v.reduce((s,x,i)=>s+x*q[i],0);v.forEach((_,i)=>v[i]-=dot*q[i]);}const norm=Math.hypot(...v);if(norm<1e-10)throw Error("Projection axes must be independent.");basis.push(v.map(x=>x/norm));}
- return basis;
-}
 export function ballVolume(n:number):number{if(!Number.isInteger(n)||n<0||n>100)throw Error("Invalid dimension.");if(n===0)return 1;if(n===1)return 2;return 2*Math.PI/n*ballVolume(n-2);}
 export function detectDimension(input:string):number{
  const symbols=input.match(/[A-Za-z_][A-Za-z_0-9]*/g)??[];let n=1;
