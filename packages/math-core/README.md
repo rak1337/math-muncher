@@ -41,3 +41,11 @@ Run `node examples/headless/timeline.mjs` after building the core to evaluate no
 `compileTrack({version:1, interpolation:'linear'|'step', keyframes:[{time,value}, …]})` returns a pure sampler. Input is serializable JSON data, copied at compilation so later edits do not silently alter the sampler. Times must be finite, nonnegative and strictly increasing; values must be finite. Tracks contain 1–4096 keyframes. Invalid data throws; duplicate times are rejected rather than silently sorted. Sampling outside the track holds the nearest endpoint. Step interpolation takes the new value exactly at its keyframe. Sampling order does not matter; sample time must be finite, and may be negative (holding the first value).
 
 Run `node examples/headless/parameter-track.mjs` after building to drive a calculus parameter across nonsequential frames. This primitive does not yet define a scene graph, bind tracks to browser controls, or export video.
+
+## Scalar scenes (experimental version 1)
+
+`compileScene(scene)` validates and compiles a serializable scene, returning `at(time): SceneFrame`. Each object has a unique `id`, `kind:'scalar-curve'`, expression, parameter values or tracks, increasing `[min,max]` domain, and sample count. Optional `operation:'derivative'` samples the derivative instead of the function. Missing used parameters are errors. Compilation copies the relevant data; callers can edit source scenes without changing existing evaluators.
+
+Budgets: 1–32 objects, 2–16384 samples each, at most65536 samples per frame. These are allocation/work bounds, not a wall-clock guarantee; use workers for isolation. Frames are JSON-safe, contain explicit evaluated parameter values and carry `evidence:'sampled'`. Undefined/nonfinite samples use `y:null`: renderers must break the curve there. Unsampled singularities can still be missed; adjacent finite points do not certify continuity. Domain endpoints are included. Invalid scenes/times throw; this is a typed experimental API, not a hardened public network parser.
+
+Run `node examples/headless/scene.mjs` for a wave and its derivative driven by the same amplitude track. Camera, colour, layout and playback clock stay outside scene data. Browser scene consumption, surfaces, rotating projections and offline video rendering remain future work.
