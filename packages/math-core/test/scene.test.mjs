@@ -19,3 +19,15 @@ test('scene rejects invalid identities, domains, missing parameters and work bud
  assert.throws(()=>compileScene({version:1,objects:Array.from({length:5},(_,i)=>({...curve,id:String(i),samples:16384}))}));
  assert.throws(()=>compileScene({version:1,objects:[curve]})(Infinity));
 });
+test('projection scenes compose rotation tracks, preserve metadata and isolate frame mutations',()=>{
+ const object={id:'cube',kind:'projection',dimension:4,points:[[1,0,0,0]],edges:[],projection:[[1,0,0,0],[0,0,0,1]],rotations:[{a:0,b:3,angle:{version:1,interpolation:'linear',keyframes:[{time:0,value:0},{time:2,value:Math.PI}]}}]};
+ const at=compileScene({version:1,objects:[object]});
+ const frame=at(1).objects[0];
+ assert.equal(frame.sourceDimension,4);assert.equal(frame.targetDimension,2);
+ assert.ok(Math.abs(frame.points[0][0])<1e-12);assert.ok(Math.abs(frame.points[0][1]-1)<1e-12);
+ frame.projection[0][0]=99;object.points[0][0]=99;
+ assert.deepEqual(at(0).objects[0].points,[[1,0]]);
+ assert.equal(at(0).objects[0].projection[0][0],1);
+ assert.deepEqual(JSON.parse(JSON.stringify(at(1))),at(1));
+ for(const patch of [{dimension:13},{edges:[[0,4]]},{projection:[[1,0]]},{rotations:[{a:0,b:4,angle:0}]}])assert.throws(()=>compileScene({version:1,objects:[{...object,...patch}]}));
+});

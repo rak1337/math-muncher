@@ -42,3 +42,4 @@ export { timelineAt, rebaseTimeline, type Timeline } from './timeline.js';
 export { compileTrack, type ParameterTrack } from './track.js';
 export { compileScene, type MathScene, type CurveObject, type SceneFrame } from './scene.js';
 export { identity, compose, mul, orthonormal, type Matrix, type Rotation } from './linear.js';
+export { type ProjectionObject, type ProjectionFrame } from './projection.js';
