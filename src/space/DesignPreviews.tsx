@@ -23,7 +23,7 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
  const {expression,params}=study;
  const formula=useMemo(()=>compileFormula(expression),[expression]);
  const parameterNames=formula.parameters;
- const effectiveParams=Object.fromEntries(parameterNames.map(name=>[name,params[name]??1]));
+ const effectiveParams=useMemo(()=>Object.fromEntries(parameterNames.map(name=>[name,params[name]??1])),[formula,params]);
  const values=parameterNames.map(name=>effectiveParams[name]);
  const span=bounds.max-bounds.min;
  const screenX=(v:number)=>36+(v-bounds.min)/span*528;

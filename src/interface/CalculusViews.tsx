@@ -1,3 +1,4 @@
+import { compileScene } from '@one-more-dimension/math-core';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { type Formula, integrate, fmt } from '../math';
 import { PlaybackButton } from './DeckControls';
@@ -19,7 +20,10 @@ export function CalculusViews(p: Props) {
  };frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);},[playing,p.mode,p.onDelta,p.onRectangles]);
  const data=useMemo(()=>{
   const f=(x:number)=>p.formula.evaluate(x,p.params);
-  if(p.mode==='Derivatives')return Array.from({length:241},(_,i)=>{const x=p.viewMin+(p.viewMax-p.viewMin)*i/240;return {x,y:p.formula.slope(x,p.params)};});
+  if(p.mode==='Derivatives') {
+   const at=compileScene({version:1,objects:[{id:'derivative',kind:'scalar-curve',expression:p.formula.expression,operation:'derivative',parameters:p.params,domain:[p.viewMin,p.viewMax],samples:241}]});
+   return at(0).objects[0].points.map(q=>({x:q.x,y:q.y??NaN}));
+  }
   return Array.from({length:241},(_,i)=>{const x=p.lower+(p.upper-p.lower)*i/240;return {x,y:integrate(f,p.lower,x,80)};});
  },[p.mode,p.formula,p.params,p.lower,p.upper,p.viewMin,p.viewMax]);
  const low=p.mode==='Derivatives'?p.viewMin:p.lower,high=p.mode==='Derivatives'?p.viewMax:p.upper;

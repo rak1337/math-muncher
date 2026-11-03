@@ -1,5 +1,7 @@
 # Changelog
 
+- Connected the linked derivative plot to math-core scene frames; fixed calculus playback stopping on parent rerenders after the parameter-control update.
+
 - Added experimental scalar scene API: versioned curve/derivative objects, parameter tracks, bounded sample frames and explicit undefined gaps, with headless scene export example.
 
 - Added deterministic, serializable parameter tracks to math-core with bounded validation and a headless calculus animation example.
