@@ -4,6 +4,8 @@ Updated: 2026-11-02. This file is the model-independent checkpoint. Verify live 
 
 ## Current checkpoint
 
+**Priority changed 3 November:** the user made the reusable math engine the product and the UI its demo. Follow `docs/engine-first.md`; next is scalar-calculus package extraction and a second headless consumer. Do not continue the old cosmetic audit as the main task. UI goal aesthetic acceptance remains deferred, not complete.
+
 - Branch: `main`; remote: `git@github.com:rak1337/one-more-dimension.git`.
 - Source: `/Users/5thdimension/Documents/ChatGPT/one-more-dimension`. Chat cwd is unrelated Sentry; always use the explicit source directory.
 - Active goal: complete the approved Research flight deck UI/UX overhaul. Functions is rated9.1/10; shared calculus nearly9/10. Final whole-app acceptance remains pending.

@@ -19,3 +19,7 @@ Make the best decision that will elevate all three: the user experience (UX), de
 ## Current priority
 
 The user approved the Research flight deck on October 27. Use it as the shared UI/UX baseline: plot-first layout, compact horizontal navigation, consistent readable typography, one-row range and interaction controls, one Play/Pause toggle, opt-in Follow pointer, and one Appearance menu. Keep all four palettes and only Quiet/Starfield. Do not restart visual concept exploration. Follow docs/ui-overhaul.md; migrate Functions, Derivatives and Integrals before other workspaces. Preserve mathematical behavior and existing tools. Final whole-app visual acceptance remains the user's judgment.
+
+## Engine-first priority — 3 November 2026
+
+The user reprioritized the reusable mathematics engine as the product and this UI as its reference demo. Follow docs/engine-first.md. Preserve the approved flight deck; repair regressions, but do not continue aesthetic expansion ahead of engine extraction. Start with an independently consumable scalar-calculus core and prove reuse through the app and a headless consumer. Keep renderers and React outside the mathematical API. Earlier UI completion evidence remains valid; aesthetic acceptance is deferred, not achieved.
