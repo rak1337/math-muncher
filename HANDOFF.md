@@ -4,7 +4,7 @@ Updated: 2026-11-02. This file is the model-independent checkpoint. Verify live 
 
 ## Current checkpoint
 
-**Priority changed 3 November:** the user made the reusable math engine the product and the UI its demo. Follow `docs/engine-first.md`; next is scalar-calculus package extraction and a second headless consumer. Do not continue the old cosmetic audit as the main task. UI goal aesthetic acceptance remains deferred, not complete.
+**Priority changed 3 November:** the user made the reusable math engine the product and the UI its demo. Follow `docs/engine-first.md`; scalar-calculus package extraction and an externally installed headless consumer now pass. Next: live application smoke check, then deterministic scene/time contract. Do not continue the old cosmetic audit as the main task. UI goal aesthetic acceptance remains deferred, not complete.
 
 - Branch: `main`; remote: `git@github.com:rak1337/one-more-dimension.git`.
 - Source: `/Users/5thdimension/Documents/ChatGPT/one-more-dimension`. Chat cwd is unrelated Sentry; always use the explicit source directory.
@@ -26,6 +26,8 @@ Updated: 2026-11-02. This file is the model-independent checkpoint. Verify live 
 6. Before stopping for a limit or interruption, record partial files, commands still running, failures and the very next action. Never store passwords or private experiment contents here.
 
 ## Active work
+
+November 3 — extracted scalar compile/evaluate/derivative/integrate implementation into packages/math-core. App src/math.ts re-exports package API while retaining UI formatting/matrix helper. Added serializable calculate API and bounded Simpson interval validation. Workspace build hooks cover dev/build/test; headless demo uses public exports. Packed tarball installed outside repo and ran independently. Build,73 app tests,3 core tests,25 backend tests passed. No fresh browser smoke check yet. Package remains private; no universal-engine or publication claim. Next: browser smoke, then deterministic scene/time API.
 
 November 2 — plain and encrypted notebook browser file-picker round trips verified on localhost:5177 (separate origin with initially0 records; main127.0.0.1 history untouched). Calculation, title and notes preserved; decrypted import cleared passphrase. Added missing skip links to primary deck and Dimensions; Enter focuses workspace-content/dimension-content respectively, verified live. Build/73 frontend/25 backend checks passed. Reconciled delivery checklist: migrations complete, broad secondary-workspace palette/keyboard sweep and user aesthetic acceptance remain. Removed erroneous plot-notebook verification requirement: only symbolic notebooks are implemented.
 

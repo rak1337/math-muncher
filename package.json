@@ -6,15 +6,20 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "tsc -b && vite build",
-    "test": "tsx --test src/*.test.ts",
+    "test": "tsx --test src/*.test.ts && npm test --workspace @one-more-dimension/math-core",
     "prepare:ocr": "node scripts/prepare-ocr.mjs",
-    "predev": "npm run prepare:ocr",
-    "prebuild": "npm run prepare:ocr",
+    "predev": "npm run build:core && npm run prepare:ocr",
+    "prebuild": "npm run build:core && npm run prepare:ocr",
     "dev:frontend": "vite",
     "setup:backend": "node scripts/setup-backend.mjs",
     "test:backend": "backend/.venv/bin/python -m unittest discover -s backend -p \"test*.py\"",
     "build:engine": "node scripts/build-engine.mjs",
-    "benchmark:engine": "tsx scripts/benchmark-engine.ts"
+    "benchmark:engine": "tsx scripts/benchmark-engine.ts",
+    "build:core": "npm run build --workspace @one-more-dimension/math-core",
+    "pretest": "npm run build:core",
+    "test:core": "npm run build:core && npm test --workspace @one-more-dimension/math-core",
+    "demo:headless": "npm run build:core && node examples/headless/calculus.mjs",
+    "predev:frontend": "npm run build:core"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",
@@ -24,7 +29,8 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "tesseract.js": "^7.0.0",
-    "three": "^0.186.1"
+    "three": "^0.186.1",
+    "@one-more-dimension/math-core": "*"
   },
   "devDependencies": {
     "@types/katex": "^0.16.8",
@@ -35,5 +41,8 @@
     "tsx": "^4.19.0",
     "typescript": "^5.7.3",
     "vite": "^6.1.0"
-  }
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }

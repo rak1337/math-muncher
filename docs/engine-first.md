@@ -43,3 +43,9 @@ Acceptance:
 - Prove reuse with a genuinely separate small consumer before expanding mathematical scope.
 
 No claim of supporting every equation, proving open conjectures, or implementing a general physics simulator. Every capability must declare its domain, method, resource limits and evidence level.
+
+## Extraction checkpoint — 3 November 2026
+
+Scalar implementation now lives in `packages/math-core`, with ESM/declaration exports and no UI dependency. The app imports it through a compatibility entry, and `examples/headless/calculus.mjs` consumes only its public API. A packed tarball was installed in `/tmp/omd-core-consumer`; its standalone consumer produced value12, derivative12 and integral≈16 for3x². Structured `calculate` results distinguish input errors from undefined values and label finite results numerical. Invalid Simpson interval counts are bounded/rejected.
+
+Validation: independent package build, app production build,73 existing frontend tests,3 public-core boundary regressions and25 backend tests passed. No new live browser check after extraction yet. The npm install reported3 existing high-severity dependency advisories; remediation was not mixed into this extraction. Package is private/experimental and not published. Next: live app smoke check, then define the deterministic scene/time contract and extract it with a second consumer.

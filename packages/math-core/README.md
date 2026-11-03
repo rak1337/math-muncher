@@ -1,0 +1,31 @@
+# One More Dimension math core
+
+An independently built ESM scalar-calculus package. The website consumes this package through `src/math.ts`; `examples/headless/calculus.mjs` is a second consumer using only public exports. Version 0.1 is private and experimental, not a published stable SDK.
+
+From the repository root:
+
+```sh
+npm ci
+npm run build:core
+npm run test:core
+npm run demo:headless
+```
+
+```js
+import { calculate } from '@one-more-dimension/math-core';
+const result = calculate({
+  expression: 'y = a*x^2', parameters: { a: 3 },
+  operation: 'integral', lower: -2, upper: 2,
+});
+// status: 'ok', value approximately 16, evidence: 'numerical'
+```
+
+`calculate` supports `value` and `derivative` at a finite `x`, and `integral` over finite `lower`/`upper` bounds. Results discriminate `ok` from `error`; errors distinguish invalid input from an undefined/nonfinite real result. Missing used parameters are invalid inputs. Results are serializable; no browser, renderer or React is required.
+
+Expressions accept x, pi, e, parameters a/b/c/d/k/m/n, arithmetic + - * / ^, implicit multiplication and sin/cos/tan/asin/acos/atan/sinh/cosh/tanh/sqrt/abs/exp/log/log10. Optional `y =` and `f(x) =` prefixes normalize away. Arrays, assignments and arbitrary function calls are rejected. Input is capped at 240 characters.
+
+Derivatives use MathJS symbolic differentiation when available, with a central-difference fallback. Results remain floating-point values, not formal proofs. Integration uses composite Simpson quadrature with 800 intervals by default; an even count from 2 through 100000 is required. Reversed bounds retain their sign. Sampled singularities produce an undefined result; unsampled singularities, narrow features and oscillations can be missed. No adaptive error bound or convergence certificate is provided. This synchronous API is not a time-isolated service: use bounded workers for untrusted workloads.
+
+Compatibility exports `compileFormula`, `integrate` and `Formula` preserve the demo's low-level API. `compileFormula` throws for invalid grammar; its evaluator uses NaN for undefined values. `integrate` returns NaN for invalid interval counts. Prefer `calculate` at serialization boundaries.
+
+The engine owns mathematical semantics. Formatting, matrices, camera state, animation and rendering have not been extracted into this package yet. This is the first bounded extraction, not a universal math engine.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-03
+
+- Extract scalar calculus into the independently built math-core package, consumed by the demo and a standalone headless example. Add structured numerical results/errors and bounded integration work. Verify external tarball installation and public API regressions.
+
 ## 2026-11-02
 
 - Restore keyboard skip navigation on the primary flight deck and dimensional workspace. Verify plain and encrypted notebook recovery through the browser file chooser.

@@ -4,6 +4,8 @@
 
 A local mathematics workspace for plotting, comparison, calculus, and experiments in complex analysis and number theory. Built with React, TypeScript, MathJS, a small Rust/WebAssembly numerical kernel, and a local SymPy service. No account required.
 
+Engine-first development: the website is the reference consumer. The first reusable package is [`@one-more-dimension/math-core`](packages/math-core/README.md); run `npm run demo:headless` for a consumer without UI dependencies. See [engine direction](docs/engine-first.md).
+
 Previously named Axioryn. Saved browser data and earlier Axioryn/Forma exports remain compatible; their internal format and storage identifiers are intentionally unchanged.
 
 For continuing development with any model, start with [HANDOFF.md](HANDOFF.md). It records the current checkpoint, validation evidence, constraints, and the next bounded tasks.
