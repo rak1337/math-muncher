@@ -1,6 +1,6 @@
 # One More Dimension continuation tracker
 
-Updated: 2026-11-02. This file is the model-independent checkpoint. Verify live Git and process state; earlier dated entries below are historical evidence, not current service-health claims.
+Updated: 2026-11-03. This file is the model-independent checkpoint. Verify live Git and process state; earlier dated entries below are historical evidence, not current service-health claims.
 
 ## Current checkpoint
 
@@ -26,6 +26,8 @@ Updated: 2026-11-02. This file is the model-independent checkpoint. Verify live 
 6. Before stopping for a limit or interruption, record partial files, commands still running, failures and the very next action. Never store passwords or private experiment contents here.
 
 ## Active work
+
+November 3 — live engine smoke: Functions renders through extracted package. Research animation advances, pauses at exactly4.081099999998672 across separate observations, and keyboard seeking updates both curve and surface to6.00. Screenshot /tmp/omd-core-timeline.png. This verifies basic browser timeline consumption, not yet speed-change continuity or the full calculus workflow after extraction. Next: finish those checks, then versioned renderer-independent scene/parameter-track API.
 
 November 3 — added deterministic timelineAt/rebaseTimeline public core API, independent of browser/frame accumulation. AnimationLab consumes anchored time; hidden-workspace pause retained. Headless timeline consumer evaluates nonconsecutive frames directly. Build,73 app tests and4 core tests passed; backend unchanged. Live UI smoke remains outstanding for extraction and new playback. No full scene-contract completion claim: next verify app then design versioned mathematical scene/parameter-track API.
 
