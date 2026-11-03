@@ -1,5 +1,7 @@
 # Changelog
 
+- Unified calculus playback with the core timeline and added immediate hidden-page pause handling.
+
 - Enforced scene-wide connectivity and keyframe budgets before compilation and clarified malformed scene errors.
 
 - Combined rotation/projection matrices once per scene frame to reduce per-vertex work; added a reproducible geometry benchmark.

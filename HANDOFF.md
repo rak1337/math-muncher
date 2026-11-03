@@ -27,6 +27,8 @@ Updated: 2026-11-04. This file is the model-independent checkpoint. Verify live 
 
 ## Active work
 
+November 4 — CalculusViews secant/rectangle playback now uses public timelineAt anchored seconds instead of accumulated frame deltas. Added visibilitychange pause listener so a suspended hidden tab cannot resume at a jumped time. Existing progress/refinement controls and completion behavior preserved. Build,74 app+12 core tests and25 backend tests passed. Live pause/resume/hidden-tab check remains pending for this small adapter change; next verify calculus playback before further extraction.
+
 November 4 — scene boundary audit added aggregate131072-edge/16384-keyframe caps before compilation, closing per-object budget multiplication. Null scene/object and malformed projection arrays now receive RangeError instead of incidental access failures; supported-kind error corrected. Regression verifies aggregate limits and malformed entries. Build,74 app+12 core and25 backend tests passed. This remains a typed local API, not a hardened network deserializer; no browser change. Next: continue consumer-driven engine work and remaining deferred UI acceptance.
 
 November 4 — live scene-worker smoke passed:4D tesseract rotation advances; sphere slicew1.20 reportsEMPTY/0 samples; restorew0.60 returns450 interactive then1800 full samples. Inspected coordinates(-.066,.401,.689,.600) and visible spherical section/caption consistent; screenshot /tmp/omd-scene-slice.png. Previous mathematical parity and timing checks remain valid. No source changes this checkpoint. Next: audit resource/input boundaries of the reusable API and extend only against concrete consumers. Whole UI aesthetic acceptance still deferred.

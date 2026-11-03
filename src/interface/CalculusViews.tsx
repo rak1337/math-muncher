@@ -1,4 +1,4 @@
-import { compileScene } from '@one-more-dimension/math-core';
+import { compileScene, timelineAt } from '@one-more-dimension/math-core';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { type Formula, integrate, fmt } from '../math';
 import { PlaybackButton } from './DeckControls';
@@ -11,13 +11,17 @@ export function CalculusViews(p: Props) {
  useEffect(()=>{setPlaying(false);progress.current=0;setDelta(1);p.onDelta(1);},[p.mode,p.formula,p.onDelta]);
  useEffect(()=>{setPlaying(false);},[p.params,p.lower,p.upper]);
  useEffect(()=>{if(playing && p.mode==='Integrals' && p.rectangles!==emittedCount.current)setPlaying(false);},[p.rectangles,playing,p.mode]);
- useEffect(()=>{if(!playing)return;let frame=0,last=0;const tick=(now:number)=>{
+ useEffect(()=>{if(!playing)return;let frame=0;
+ const timeline={duration:8,position:progress.current,anchor:performance.now()/1000,speed:1,playing:true};
+ const hide=()=>{if(document.hidden)setPlaying(false);};
+ document.addEventListener('visibilitychange',hide);
+ const tick=(now:number)=>{
   if(document.hidden){setPlaying(false);return;}
-  if(last)progress.current+=(now-last)/1000;last=now;
-  const phase=Math.min(1,progress.current/8);
+  progress.current=timelineAt(timeline,now/1000);
+  const phase=progress.current/8;
   if(p.mode==='Derivatives'){const h=10**(-3*phase);setDelta(h);p.onDelta(h);}else {emittedCount.current=Math.round(4+96*phase);p.onRectangles(emittedCount.current);}
   if(phase<1)frame=requestAnimationFrame(tick);else setPlaying(false);
- };frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);},[playing,p.mode,p.onDelta,p.onRectangles]);
+ };frame=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',hide);};},[playing,p.mode,p.onDelta,p.onRectangles]);
  const data=useMemo(()=>{
   const f=(x:number)=>p.formula.evaluate(x,p.params);
   if(p.mode==='Derivatives') {
