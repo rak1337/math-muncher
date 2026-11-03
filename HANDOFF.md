@@ -4,14 +4,14 @@ Updated: 2026-11-04. This file is the model-independent checkpoint. Verify live 
 
 ## Current checkpoint
 
-**Priority changed 3 November:** the user made the reusable math engine the product and the UI its demo. Follow `docs/engine-first.md`; scalar-calculus package extraction and an externally installed headless consumer now pass. Live scalar/calculus smoke and basic timeline consumption verified; next: deterministic scene/time contract. Do not continue the old cosmetic audit as the main task. UI goal aesthetic acceptance remains deferred, not complete.
+**Priority changed 3 November:** the user made the reusable math engine the product and the UI its demo. Follow `docs/engine-first.md`; scalar-calculus package extraction and an externally installed headless consumer now pass. Scalar calculus, deterministic time/tracks, scalar/projection scenes and shared dimension transforms are implemented. Browser derivative and Dimensions consumers are verified; next: audit remaining engine/API boundaries before adding capabilities. Do not continue the old cosmetic audit as the main task. UI goal aesthetic acceptance remains deferred, not complete.
 
 - Branch: `main`; remote: `git@github.com:rak1337/one-more-dimension.git`.
 - Source: `/Users/5thdimension/Documents/ChatGPT/one-more-dimension`. Chat cwd is unrelated Sentry; always use the explicit source directory.
 - Active goal: complete the approved Research flight deck UI/UX overhaul. Functions is rated9.1/10; shared calculus nearly9/10. Final whole-app acceptance remains pending.
 - Implemented: shared navigation, appearance tokens, playback; persistent Functions/calculus composition; dimensional and legacy workspace styling. Navigation handoffs now preserve the applied equation; Learn and Scan enter the shared deck.
 - Verified: shared calculus geometry/state, signed integral and secant playback; scanner sample review; comparison presets; matrix rotation; complex contour; integer arithmetic; animation/physics pause; learning exact arithmetic, singularities and conditional probability. See `docs/ui-overhaul.md` for remaining scope.
-- Latest checks: production build, 73 frontend tests and 25 backend tests passed during navigation audit. Remote CI not audited.
+- Latest checks: production build, 74 app tests, 11 core tests and 25 backend tests passed for scene integration/optimization. Live derivative and dimensional projection/slice checks passed. Remote CI not audited.
 - Current remaining work: cross-palette and keyboard visual sweep across secondary workspaces, then deferred user aesthetic acceptance. File-picker imports (plain/encrypted), scanner PNG file/OCR/review, and dimensional playback/responsive/theme checks are verified. Do not ask for ratings again until the user is ready. Camera hardware and remote CI are not claimed verified.
 - Browser handle may report `browser.user unavailable` across turns. Resetting cua runtime has restored inspection; do not repeatedly ask user to reopen.
 - Services use localhost5177/5178. Check listeners before starting anything; old session identifiers are historical.
@@ -26,6 +26,8 @@ Updated: 2026-11-04. This file is the model-independent checkpoint. Verify live 
 6. Before stopping for a limit or interruption, record partial files, commands still running, failures and the very next action. Never store passwords or private experiment contents here.
 
 ## Active work
+
+November 4 — live scene-worker smoke passed:4D tesseract rotation advances; sphere slicew1.20 reportsEMPTY/0 samples; restorew0.60 returns450 interactive then1800 full samples. Inspected coordinates(-.066,.401,.689,.600) and visible spherical section/caption consistent; screenshot /tmp/omd-scene-slice.png. Previous mathematical parity and timing checks remain valid. No source changes this checkpoint. Next: audit resource/input boundaries of the reusable API and extend only against concrete consumers. Whole UI aesthetic acceptance still deferred.
 
 November 4 — measured worker computation with reproducible scripts/benchmark-scenes.ts (10 warmups/60 samples). Fused projection×rotation once per frame before vertex transforms:12D cube median10.831→5.026ms,p9511.507→6.604ms on this machine;4D tesseract0.024ms median,sphere slice1.751ms,torus0.767ms after. Build,74 app+11 core and25 backend tests passed, including projection coordinate parity. Timings exclude browser messaging/rendering and are not60fps proof. Fresh live adapter smoke remains pending. Run npm run build:core then npx tsx scripts/benchmark-scenes.ts to reproduce.
 
