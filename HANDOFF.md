@@ -4,7 +4,7 @@ Updated: 2026-11-03. This file is the model-independent checkpoint. Verify live 
 
 ## Current checkpoint
 
-**Priority changed 3 November:** the user made the reusable math engine the product and the UI its demo. Follow `docs/engine-first.md`; scalar-calculus package extraction and an externally installed headless consumer now pass. Next: live application smoke check, then deterministic scene/time contract. Do not continue the old cosmetic audit as the main task. UI goal aesthetic acceptance remains deferred, not complete.
+**Priority changed 3 November:** the user made the reusable math engine the product and the UI its demo. Follow `docs/engine-first.md`; scalar-calculus package extraction and an externally installed headless consumer now pass. Live scalar/calculus smoke and basic timeline consumption verified; next: deterministic scene/time contract. Do not continue the old cosmetic audit as the main task. UI goal aesthetic acceptance remains deferred, not complete.
 
 - Branch: `main`; remote: `git@github.com:rak1337/one-more-dimension.git`.
 - Source: `/Users/5thdimension/Documents/ChatGPT/one-more-dimension`. Chat cwd is unrelated Sentry; always use the explicit source directory.
@@ -26,6 +26,8 @@ Updated: 2026-11-03. This file is the model-independent checkpoint. Verify live 
 6. Before stopping for a limit or interruption, record partial files, commands still running, failures and the very next action. Never store passwords or private experiment contents here.
 
 ## Active work
+
+November 3 — completed extraction browser smoke: x² passes Functions→Derivatives→Integrals with shared equation/layout; tangent11.667/secant12.667 at displayedx5.83 andΔx1; integral[-2,2]=5.333 and reversed[2,-2]=−5.333 (midpoint24 ±5.324). Animation speed switched1→0.25 during play fromt6 and pausedt6.1241 without resetting. Screenshot /tmp/omd-core-calculus.png. No source changes or redundant test rerun. Observed existing UI defect: fixed a/b sliders remain visible for x²; parameter controls should follow compiled formula parameters. Next: repair parameter-control semantics, then renderer-independent scene contract.
 
 November 3 — live engine smoke: Functions renders through extracted package. Research animation advances, pauses at exactly4.081099999998672 across separate observations, and keyboard seeking updates both curve and surface to6.00. Screenshot /tmp/omd-core-timeline.png. This verifies basic browser timeline consumption, not yet speed-change continuity or the full calculus workflow after extraction. Next: finish those checks, then versioned renderer-independent scene/parameter-track API.
 
