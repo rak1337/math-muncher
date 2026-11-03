@@ -25,3 +25,20 @@ test('quadrature rejects unbounded or invalid work instead of hanging or misweig
     assert.equal(calculate({ expression: 'x^2', operation: 'integral', lower: 0, upper: 1, intervals }).code, 'invalid-input');
   }
 });
+
+test('timeline seeking is frame-rate independent and rebases without jumps', async () => {
+  const { timelineAt, rebaseTimeline } = await import('@one-more-dimension/math-core');
+  const start = { duration: 12, position: 2, anchor: 100, speed: 1, playing: true };
+  for (const t of [100.1, 100.2, 101, 102.5]) timelineAt(start, t);
+  assert.equal(timelineAt(start, 103), 5);
+  const faster = rebaseTimeline(start, 103, { speed: 2 });
+  assert.equal(timelineAt(faster, 104), 7);
+  const paused = rebaseTimeline(faster, 104, { playing: false });
+  assert.equal(timelineAt(paused, 900), 7);
+  const resumed = rebaseTimeline(paused, 900, { playing: true });
+  assert.equal(timelineAt(resumed, 901), 9);
+  assert.equal(timelineAt(resumed, 1000), 12);
+  assert.equal(timelineAt({ ...start, mode: 'loop' }, 111), 1);
+  assert.throws(() => timelineAt(start, 99));
+  assert.throws(() => timelineAt({ ...start, speed: Infinity }, 101));
+});

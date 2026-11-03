@@ -2,6 +2,8 @@
 
 ## 2026-11-03
 
+- Add clock-independent timeline evaluation and rebasing to math-core; use anchored playback in Animation lab and demonstrate direct offline frame evaluation.
+
 - Extract scalar calculus into the independently built math-core package, consumed by the demo and a standalone headless example. Add structured numerical results/errors and bounded integration work. Verify external tarball installation and public API regressions.
 
 ## 2026-11-02

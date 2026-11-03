@@ -29,3 +29,9 @@ Derivatives use MathJS symbolic differentiation when available, with a central-d
 Compatibility exports `compileFormula`, `integrate` and `Formula` preserve the demo's low-level API. `compileFormula` throws for invalid grammar; its evaluator uses NaN for undefined values. `integrate` returns NaN for invalid interval counts. Prefer `calculate` at serialization boundaries.
 
 The engine owns mathematical semantics. Formatting, matrices, camera state, animation and rendering have not been extracted into this package yet. This is the first bounded extraction, not a universal math engine.
+
+## Deterministic playback time
+
+`timelineAt(state, now)` evaluates seconds from a finite monotonic clock and an anchor. State specifies duration, position at the anchor, nonnegative speed, playing and optional `clamp`/`loop` mode. Paused positions are fixed. `rebaseTimeline(state, now, changes)` preserves the current position when changing speed or playback. Seeking means constructing a new in-range position and anchor. Invalid clocks/ranges throw RangeError. No global clock, requestAnimationFrame or renderer is read by the package.
+
+Run `node examples/headless/timeline.mjs` after building the core to evaluate nonconsecutive offline frames. The browser Animation lab consumes the same timeline API; hiding the workspace still pauses playback. This is a time primitive, not yet the full scene/object/parameter-track contract.

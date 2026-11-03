@@ -1,6 +1,7 @@
+import { timelineAt } from '@one-more-dimension/math-core';
 import { PlaybackButton } from "./interface/DeckControls";
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {ANIMATION_PRESETS,compileAnimation,advanceTime} from './animation-math';
+import {ANIMATION_PRESETS,compileAnimation} from './animation-math';
 import {AnimationNotebook} from './AnimationNotebook';
 export function AnimationLab(){
  const [curve,setCurve]=useState(ANIMATION_PRESETS[0].curve),[formula,setFormula]=useState(ANIMATION_PRESETS[0].surface);
@@ -9,7 +10,7 @@ export function AnimationLab(){
  const [time,setTime]=useState(0),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState(1),[angle,setAngle]=useState(0.7),[amplitude,setAmplitude]=useState(1);
  const root=useRef<HTMLDivElement>(null),flat=useRef<HTMLCanvasElement>(null),surface=useRef<HTMLCanvasElement>(null);
  useEffect(()=>{const pause=()=>{if(document.hidden)setPlaying(false);};document.addEventListener('visibilitychange',pause);return()=>document.removeEventListener('visibilitychange',pause);},[]);
- useEffect(()=>{if(!playing)return;let frame=0,last=0;const tick=(now:number)=>{if(document.hidden||root.current?.closest('[hidden]')){setPlaying(false);return;}if(last)setTime(t=>advanceTime(t,(now-last)/1000,speed));last=now;frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);},[playing,speed]);
+ useEffect(()=>{if(!playing)return;let frame=0;const timeline={duration:12,position:time,anchor:performance.now()/1000,speed,playing:true};const tick=(now:number)=>{if(document.hidden||root.current?.closest('[hidden]')){setPlaying(false);return;}const next=timelineAt(timeline,now/1000);setTime(next);if(next>=12){setPlaying(false);return;}frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);},[playing,speed]);
  useEffect(()=>{if(time>=12)setPlaying(false);},[time]);
  useEffect(()=>{
   const ctx=flat.current?.getContext('2d');if(ctx){ctx.clearRect(0,0,640,360);ctx.lineWidth=1;ctx.strokeStyle='#44516a';ctx.beginPath();ctx.moveTo(30,180);ctx.lineTo(610,180);ctx.moveTo(320,30);ctx.lineTo(320,330);ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle='#73a5ff';ctx.lineWidth=3;ctx.beginPath();let joined=false;for(let i=0;i<=290;i++){const x=(i/290*12-6),v=compiled.curve?.(x,0,time,amplitude);if(v==null||Math.abs(v)>2){joined=false;continue;}const y=180-70*v;if(!joined)ctx.moveTo(30+i*2,y);else ctx.lineTo(30+i*2,y);joined=true;}ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();const marker=compiled.curve?.(0,0,time,amplitude);if(marker!=null&&Math.abs(marker)<=2)ctx.arc(320,180-70*marker,6,0,Math.PI*2);ctx.fill();ctx.font='14px sans-serif';ctx.fillText('x →',575,205);ctx.fillText('y',330,35);ctx.fillText('−6',30,205);ctx.fillText('6',595,205);}

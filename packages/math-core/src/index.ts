@@ -38,3 +38,4 @@ export function calculate(request: ScalarRequest): ScalarResult {
     return { status: 'error', code: 'invalid-input', message: error instanceof Error ? error.message : 'Invalid scalar request.' };
   }
 }
+export { timelineAt, rebaseTimeline, type Timeline } from './timeline.js';
