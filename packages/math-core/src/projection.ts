@@ -31,7 +31,8 @@ export function compileProjection(object: ProjectionObject): (time: number) => P
   const id=object.id,points=object.points.map(p=>[...p]),edges=object.edges.map(e=>[...e] as [number,number]),projection=object.projection.map(row=>[...row]);
   return time=>{
     const rotation=compose(n,rotations.map(r=>({a:r.a,b:r.b,angle:r.angle(time)})));
+    const transform=projection.map(row=>Array.from({length:n},(_,j)=>row.reduce((sum,value,k)=>sum+value*rotation[k][j],0)));
     return {id,kind:'projection',sourceDimension:n,targetDimension:projection.length,projection:projection.map(row=>[...row]),rotation,
-      points:points.map(p=>{const q=mul(projection,mul(rotation,p));return q.every(Number.isFinite)?q:null;}),edges:edges.map(e=>[...e] as [number,number])};
+      points:points.map(p=>{const q=mul(transform,p);return q.every(Number.isFinite)?q:null;}),edges:edges.map(e=>[...e] as [number,number])};
   };
 }

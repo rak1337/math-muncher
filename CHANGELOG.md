@@ -1,5 +1,7 @@
 # Changelog
 
+- Combined rotation/projection matrices once per scene frame to reduce per-vertex work; added a reproducible geometry benchmark.
+
 - Dimensions geometry worker now consumes shared projection scene frames while preserving undefined-sample slots and geometry connectivity.
 
 - Extended math-core scenes with bounded projected geometry, animated rotation planes and explicit source/projection metadata; migrated headless tesseract example to the scene API.
