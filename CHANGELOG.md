@@ -1,5 +1,7 @@
 # Changelog
 
+- Dimensions geometry worker now consumes shared projection scene frames while preserving undefined-sample slots and geometry connectivity.
+
 - Extended math-core scenes with bounded projected geometry, animated rotation planes and explicit source/projection metadata; migrated headless tesseract example to the scene API.
 
 - Extracted shared Givens rotation and orthonormal projection primitives into math-core; Dimensions and a headless rotating 4D cube example consume the same implementation.

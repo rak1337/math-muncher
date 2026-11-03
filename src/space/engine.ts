@@ -1,3 +1,4 @@
+import { compileScene } from '@one-more-dimension/math-core';
 import { parse } from "mathjs";
 import { identity, compose, mul, orthonormal, type Matrix, type Rotation } from '@one-more-dimension/math-core';
 export { identity, compose, mul, orthonormal, type Matrix, type Rotation } from '@one-more-dimension/math-core';
@@ -70,7 +71,16 @@ export function renderSpace(space:Space,coarse=false){
  const objects=space.objects.map(object=>generate(space.n,object,space.slices,space.technique==="slice",coarse));
  const points:number[][]=[],edges:[number,number][]=[],faces:[number,number,number][]=[];
  for(const g of objects){const offset=points.length;points.push(...g.points);edges.push(...g.edges.map(([a,b]):[number,number]=>[a+offset,b+offset]));faces.push(...g.faces.map(([a,b,c]):[number,number,number]=>[a+offset,b+offset,c+offset]));}
- const projected=points.map(p=>mul(space.projection,mul(rotation,p)));
+ // Keep original vertex indices for faces/inspection, including undefined samples.
+ // Scene inputs are finite; scatter their output back into the renderer's gap slots.
+ const finite=points.map((p,index)=>({p,index})).filter(({p})=>p.every(Number.isFinite));
+ let projected:number[][];
+ if(space.n>=2&&finite.length){
+  const frame=compileScene({version:1,objects:[{id:'space',kind:'projection',dimension:space.n,points:finite.map(({p})=>p),edges:[],projection:space.projection,rotations:space.rotation}]})(0).objects[0];
+  if(frame.kind!=='projection')throw Error('Expected projected geometry.');
+  projected=points.map(()=>Array(space.projection.length).fill(NaN));
+  finite.forEach(({index},i)=>{projected[index]=frame.points[i]??Array(space.projection.length).fill(NaN);});
+ }else projected=points.map(p=>mul(space.projection,mul(rotation,p)));
  const first=space.objects[0];
  const mapping=space.n===1&&["mapping","equation"].includes(first?.kind)?points.map((p,i)=>({input:first.kind==="mapping"?-Math.PI+i/Math.max(1,points.length-1)*2*Math.PI:-4+i/Math.max(1,points.length-1)*8,output:p[0]})):null;
  return {points,projected,edges,faces,mapping};

@@ -1,6 +1,6 @@
 # One More Dimension continuation tracker
 
-Updated: 2026-11-03. This file is the model-independent checkpoint. Verify live Git and process state; earlier dated entries below are historical evidence, not current service-health claims.
+Updated: 2026-11-04. This file is the model-independent checkpoint. Verify live Git and process state; earlier dated entries below are historical evidence, not current service-health claims.
 
 ## Current checkpoint
 
@@ -26,6 +26,8 @@ Updated: 2026-11-03. This file is the model-independent checkpoint. Verify live 
 6. Before stopping for a limit or interruption, record partial files, commands still running, failures and the very next action. Never store passwords or private experiment contents here.
 
 ## Active work
+
+November 4 — Dimensions worker renderSpace now routes finite2–12D geometry through compileScene projection frames and scatters results back to original vertex indices. Undefined samples retain gap slots; faces/edges/inspection indices and1D/empty geometry paths preserved. Regression covers rotated tesseract parity,1/x center gap with adjacent finite point, and empty sphere slice. Build,74 app+11 core tests,25 backend tests passed. Fresh live visual/performance smoke remains outstanding for this adapter. Next: inspect Dimensions playback and slices after worker migration; assess scene compile overhead before expanding further.
 
 November 3 — shared scene API now includes projection objects:2–12D finite points/connectivity,2D/3D matrices,constant/tracked rotation angles, source/target metadata and copied output. Bounded points/edges/rotation planes; overflow null points. Headless tesseract now consumes compileScene. Derivative consumer narrows frame kind after API union expansion. Tests cover90° XW result, metadata, JSON, mutation isolation and invalid shape data. Build,73 app+11 core and25 backend tests passed; headless projection example passed. Browser Dimensions scene adapter remains next; current viewer still uses shared primitives.
 
