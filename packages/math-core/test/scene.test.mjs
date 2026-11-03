@@ -31,3 +31,10 @@ test('projection scenes compose rotation tracks, preserve metadata and isolate f
  assert.deepEqual(JSON.parse(JSON.stringify(at(1))),at(1));
  for(const patch of [{dimension:13},{edges:[[0,4]]},{projection:[[1,0]]},{rotations:[{a:0,b:4,angle:0}]}])assert.throws(()=>compileScene({version:1,objects:[{...object,...patch}]}));
 });
+test('scene budgets apply to aggregate connectivity and animation data before compilation',()=>{
+ const object={id:'p',kind:'projection',dimension:2,points:[[0,0]],edges:Array.from({length:65536},()=>[0,0]),projection:[[1,0],[0,1]],rotations:[]};
+ assert.throws(()=>compileScene({version:1,objects:[0,1,2].map(i=>({...object,id:String(i)}))}),/edge budget/);
+ const track={version:1,interpolation:'linear',keyframes:Array.from({length:4096},(_,time)=>({time,value:time}))};
+ assert.throws(()=>compileScene({version:1,objects:[{...curve,parameters:{a:track,b:track,c:track,d:track,k:track}}]}),/keyframe budget/);
+ for(const scene of [null,{version:1,objects:[null]},{version:1,objects:[{...object,points:null}]}])assert.throws(()=>compileScene(scene),RangeError);
+});

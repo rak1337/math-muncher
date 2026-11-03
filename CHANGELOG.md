@@ -1,5 +1,7 @@
 # Changelog
 
+- Enforced scene-wide connectivity and keyframe budgets before compilation and clarified malformed scene errors.
+
 - Combined rotation/projection matrices once per scene frame to reduce per-vertex work; added a reproducible geometry benchmark.
 
 - Dimensions geometry worker now consumes shared projection scene frames while preserving undefined-sample slots and geometry connectivity.
