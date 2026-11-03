@@ -53,3 +53,5 @@ Validation: independent package build, app production build,73 existing frontend
 Browser checkpoint: Functions renders and Research animation play/pause plus keyboard seeking were checked live after extraction. Paused time held across observations; both plots updated at t=6.00. Speed-change continuity and a fresh complete calculus workflow remain to check. The timeline primitive is implemented; the full scene contract is still pending.
 
 Follow-up live smoke completed: x² retained across all three primary workspaces; derivative/secant values matched 2x and 2x+1; numerical integral was ±5.333 under bound reversal. Animation speed change from1× to0.25× preserved current time. This closes the basic extraction browser acceptance check; no full scene API or exhaustive playback validation claim.
+
+Rotation/projection extraction browser checkpoint: the4D tesseract renders16 vertices/32 edges, XW playback advances, and pause holds its angle across observations. Root test wrapper already includes nested dimensional invariants. Scene integration for projections remains pending.
