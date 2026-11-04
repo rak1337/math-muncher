@@ -43,3 +43,5 @@ export { compileTrack, type ParameterTrack } from './track.js';
 export { compileScene, type MathScene, type CurveObject, type SceneFrame } from './scene.js';
 export { identity, compose, mul, orthonormal, type Matrix, type Rotation } from './linear.js';
 export { type ProjectionObject, type ProjectionFrame } from './projection.js';
+
+export { compileResearchExpression, type ComplexValue, type PlotParameters, type ResearchPlotMode, type ResearchExpression } from './research-expression.js';

@@ -61,3 +61,11 @@ Projection scene objects use `kind:'projection'`, a source `dimension` (2–12),
 Geometry benchmark: after `npm run build:core`, run `npx tsx scripts/benchmark-scenes.ts` from the repository root. It reports median/p95 worker-computation time for representative shapes after warmup; browser messaging, rendering and scheduling are excluded. It is diagnostic evidence, not a frame-rate guarantee or timing-sensitive test.
 
 Scene-wide compilation caps also limit total connectivity to131072 edges and supplied animation data to16384 keyframes (including supplied unused parameter tracks). These supplement per-object limits and are checked before object compilation.
+
+## Complex, implicit and animated expressions
+
+`compileResearchExpression(source, mode)` exposes the existing research compiler independently of plotting. Modes are `complex` (z), `implicit` (x,y; one equality is normalized to a residual), and `animation` (x,y,t). The returned evaluator takes `(x, y, parameters?, time?)`; in complex mode x/y are the real/imaginary parts of z. It returns `{re, im}` or `null` for undefined, nonfinite, nonreal-in-real-mode, or out-of-budget values. This is floating-point evaluation, not a zero-set certificate or symbolic proof.
+
+This grammar deliberately differs from the scalar calculus compiler: a/b/c default to1 and are limited to absolute value10; source length220, AST90 nodes/depth14, constants up to10^12, output components up to10^100. Powers accept literal exponents within±16 or a/b/c. Supported unary functions: sin, cos, tan, sinh, cosh, exp, log, sqrt, abs, conj, re, im. Arbitrary statements, indexing and imports are rejected. Retaining these established limits avoids widening the demo's evaluation boundary during extraction. The Animation workspace applies its own time/spatial/amplitude bounds on top.
+
+Run `node examples/headless/research.mjs` after building to evaluate a complex reciprocal, an implicit circle residual and a time-varying wave through public exports. Browser complex/implicit plots and animations use this same compiler through their compatibility module; contour sampling and rendering remain in the app.

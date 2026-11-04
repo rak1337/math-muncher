@@ -13,7 +13,3 @@ export function compileAnimation(raw: string, dimensions: 2 | 3) {
     return compiled.evaluate(x,y,{a,b:1,c:1},t)?.re ?? null;
   };
 }
-export function advanceTime(time:number,elapsed:number,speed:number) {
-  if(!Number.isFinite(time+elapsed+speed) || elapsed<0 || speed<0) return 0;
-  return Math.min(12,Math.max(0,time)+Math.min(elapsed,0.1)*Math.min(speed,2));
-}
