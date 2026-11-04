@@ -28,19 +28,19 @@ Derivatives use MathJS symbolic differentiation when available, with a central-d
 
 Compatibility exports `compileFormula`, `integrate` and `Formula` preserve the demo's low-level API. `compileFormula` throws for invalid grammar; its evaluator uses NaN for undefined values. `integrate` returns NaN for invalid interval counts. Prefer `calculate` at serialization boundaries.
 
-The engine owns mathematical semantics. Formatting, matrices, camera state, animation and rendering have not been extracted into this package yet. This is the first bounded extraction, not a universal math engine.
+The engine owns scalar calculus, deterministic time/tracks, sampled scenes and linear projection primitives. Formatting, cameras, rendering, geometry generation and symbolic service execution remain outside this package. It is an experimental reusable core, not a universal math engine.
 
 ## Deterministic playback time
 
 `timelineAt(state, now)` evaluates seconds from a finite monotonic clock and an anchor. State specifies duration, position at the anchor, nonnegative speed, playing and optional `clamp`/`loop` mode. Paused positions are fixed. `rebaseTimeline(state, now, changes)` preserves the current position when changing speed or playback. Seeking means constructing a new in-range position and anchor. Invalid clocks/ranges throw RangeError. No global clock, requestAnimationFrame or renderer is read by the package.
 
-Run `node examples/headless/timeline.mjs` after building the core to evaluate nonconsecutive offline frames. The browser Animation lab consumes the same timeline API; hiding the workspace still pauses playback. This is a time primitive, not yet the full scene/object/parameter-track contract.
+Run `node examples/headless/timeline.mjs` after building the core to evaluate nonconsecutive offline frames. The browser Animation lab consumes the same timeline API; hiding the workspace still pauses playback. Timeline values can drive the scene and parameter-track APIs below. Anchor browser playback on the first animation-frame timestamp; do not mix an earlier frame timestamp with a later performance.now() anchor.
 
 ## Parameter tracks
 
 `compileTrack({version:1, interpolation:'linear'|'step', keyframes:[{time,value}, …]})` returns a pure sampler. Input is serializable JSON data, copied at compilation so later edits do not silently alter the sampler. Times must be finite, nonnegative and strictly increasing; values must be finite. Tracks contain 1–4096 keyframes. Invalid data throws; duplicate times are rejected rather than silently sorted. Sampling outside the track holds the nearest endpoint. Step interpolation takes the new value exactly at its keyframe. Sampling order does not matter; sample time must be finite, and may be negative (holding the first value).
 
-Run `node examples/headless/parameter-track.mjs` after building to drive a calculus parameter across nonsequential frames. This primitive does not yet define a scene graph, bind tracks to browser controls, or export video.
+Run `node examples/headless/parameter-track.mjs` after building to drive a calculus parameter across nonsequential frames. Scenes bind these tracks to parameters and rotation angles. Browser controls and video export remain consumer responsibilities.
 
 ## Scalar scenes (experimental version 1)
 
@@ -48,13 +48,13 @@ Run `node examples/headless/parameter-track.mjs` after building to drive a calcu
 
 Budgets: 1–32 objects, 2–16384 samples each, at most65536 samples per frame. These are allocation/work bounds, not a wall-clock guarantee; use workers for isolation. Frames are JSON-safe, contain explicit evaluated parameter values and carry `evidence:'sampled'`. Undefined/nonfinite samples use `y:null`: renderers must break the curve there. Unsampled singularities can still be missed; adjacent finite points do not certify continuity. Domain endpoints are included. Invalid scenes/times throw; this is a typed experimental API, not a hardened public network parser.
 
-Run `node examples/headless/scene.mjs` for a wave and its derivative driven by the same amplitude track. Camera, colour, layout and playback clock stay outside scene data. The browser linked derivative plot consumes this scene API. Surfaces, rotating projections and offline video rendering remain future work.
+Run `node examples/headless/scene.mjs` for a wave and its derivative driven by the same amplitude track. Camera, colour, layout and playback clock stay outside scene data. The browser linked derivative plot consumes this scene API. Projection objects are supported below; sampled surfaces and offline video rendering remain future work.
 
 ## Rotation and projection primitives
 
 The Dimensions workspace now imports its existing `identity`, `compose`, `mul` and `orthonormal` implementation from this package. `compose(n, rotations)` applies Givens rotations in listed order; each `{a,b,angle}` uses zero-based axes and radians. Matrix dimensions are bounded to1–32 and rotation lists to4096. `orthonormal(rows)` applies Gram–Schmidt to independent finite rectangular rows, rejecting residual norms below1e-10. It is floating-point orthogonalization, not an exact or arbitrarily conditioned solver. `mul(matrix, vector)` is the low-level hot-path helper: callers must provide compatible finite dimensions; it does not validate each multiply or guarantee freedom from overflow.
 
-`node examples/headless/projection.mjs` emits 3D projections of a rotating 4D cube using the same implementation as the browser. These are projections, not literal 4D rendering. Geometry generation and the complete rotation scene schema remain outside the package for now.
+`node examples/headless/projection.mjs` emits 3D projections of a rotating 4D cube using the same implementation as the browser. These are projections, not literal 4D rendering. Geometry generation remains outside the package; the projection scene schema below accepts generated points and edges.
 
 Projection scene objects use `kind:'projection'`, a source `dimension` (2–12), finite point arrays, indexed edges, a finite2×n or3×n projection matrix, and ordered `{a,b,angle}` rotations. Angles accept constants or tracks. Limits are16384 points,65536 edges and64 rotation planes per object; points count toward the shared65536 frame-sample budget. Frames retain source/target dimensions, the supplied projection matrix, composed rotation and copied edges. Consumers must label these as projections. Matrices are applied as supplied: nonorthonormal projections may scale/distort geometry. Overflowed projected points become null and incident edges must be omitted by renderers. Browser Dimensions now consumes projection scene frames inside its geometry worker for finite2–12D geometry. Its adapter preserves original undefined-sample slots and connectivity;1D and empty geometry retain their previous path.
 

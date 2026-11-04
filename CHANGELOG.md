@@ -1,5 +1,7 @@
 # Changelog
 
+- Keep looping timeline positions finite near numeric limits; add an overflow regression and refresh reusable-core capability documentation.
+
 - Apply the animation-frame clock-origin correction to the Research animation workspace as well as calculus.
 
 - Fix calculus playback clock origin: anchor on the first animation-frame timestamp to avoid intermittent resume failures. Automated checks pass; fresh browser verification pending.

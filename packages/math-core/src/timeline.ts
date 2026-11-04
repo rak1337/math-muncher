@@ -14,7 +14,12 @@ export function timelineAt(state: Timeline, now: number): number {
   if (!state.playing) return state.position;
   const elapsed = (now - state.anchor) * state.speed;
   if (!Number.isFinite(elapsed)) throw new RangeError('Timeline elapsed time exceeds numeric limits.');
-  if (state.mode === 'loop') return (state.position + elapsed % state.duration) % state.duration;
+  if (state.mode === 'loop') {
+    const remaining = state.duration - state.position;
+    const wrapped = elapsed % state.duration;
+    // Avoid overflowing position + wrapped when both are finite and large.
+    return wrapped >= remaining ? wrapped - remaining : state.position + wrapped;
+  }
   return elapsed >= state.duration - state.position ? state.duration : state.position + elapsed;
 }
 /** Rebase when pausing, resuming or changing speed; do not integrate frame deltas. */

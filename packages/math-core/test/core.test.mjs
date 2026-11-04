@@ -42,3 +42,12 @@ test('timeline seeking is frame-rate independent and rebases without jumps', asy
   assert.throws(() => timelineAt(start, 99));
   assert.throws(() => timelineAt({ ...start, speed: Infinity }, 101));
 });
+
+ test('looping timelines preserve finite positions near numeric limits', async () => {
+  const { timelineAt } = await import('@one-more-dimension/math-core');
+  const duration = (2 ** 1023) * 1.5;
+  const state = {duration, position: duration * .75, anchor: 0, speed: 1, playing: true, mode: 'loop'};
+  assert.equal(timelineAt(state, duration * .75), duration * .5);
+  assert.equal(timelineAt({...state, position: duration}, 0), 0);
+  assert.equal(timelineAt({...state, position: duration * .25}, duration * .25), duration * .5);
+ });
