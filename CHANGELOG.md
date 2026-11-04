@@ -1,5 +1,7 @@
 # Changelog
 
+- Refine workspace navigation into a two-row header with a full-width tab rail, restored brand name and quiet active styling.
+
 - Replace All tools with peer-level workspace tabs across every deck; keep a single compact scrolling row on narrow screens and preserve direct Dimensions access.
 
 - Add sampleImplicit request/results with sampling provenance and strict budgets; route the research worker through the public engine API and report invalid parameters explicitly.
