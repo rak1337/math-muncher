@@ -1,5 +1,7 @@
 # Changelog
 
+- Apply the animation-frame clock-origin correction to the Research animation workspace as well as calculus.
+
 - Fix calculus playback clock origin: anchor on the first animation-frame timestamp to avoid intermittent resume failures. Automated checks pass; fresh browser verification pending.
 
 - Unified calculus playback with the core timeline and added immediate hidden-page pause handling.
