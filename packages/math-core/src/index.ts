@@ -45,3 +45,5 @@ export { identity, compose, mul, orthonormal, type Matrix, type Rotation } from 
 export { type ProjectionObject, type ProjectionFrame } from './projection.js';
 
 export { compileResearchExpression, type ComplexValue, type PlotParameters, type ResearchPlotMode, type ResearchExpression } from './research-expression.js';
+
+export { boundedPlotResolution, implicitContours, type PlotPoint, type ContourSegment } from './contours.js';

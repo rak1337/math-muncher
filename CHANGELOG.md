@@ -1,5 +1,7 @@
 # Changelog
 
+- Extract renderer-independent implicit contour sampling into math-core with documented budgets and a headless circle example; retain app-only domain colouring.
+
 - Expose the existing complex/implicit/animated expression compiler through math-core, with a headless consumer and documented limits. Remove unused legacy frame-delta timing code and its obsolete test.
 
 - Keep looping timeline positions finite near numeric limits; add an overflow regression and refresh reusable-core capability documentation.

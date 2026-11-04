@@ -69,3 +69,11 @@ Scene-wide compilation caps also limit total connectivity to131072 edges and sup
 This grammar deliberately differs from the scalar calculus compiler: a/b/c default to1 and are limited to absolute value10; source length220, AST90 nodes/depth14, constants up to10^12, output components up to10^100. Powers accept literal exponents within±16 or a/b/c. Supported unary functions: sin, cos, tan, sinh, cosh, exp, log, sqrt, abs, conj, re, im. Arbitrary statements, indexing and imports are rejected. Retaining these established limits avoids widening the demo's evaluation boundary during extraction. The Animation workspace applies its own time/spatial/amplitude bounds on top.
 
 Run `node examples/headless/research.mjs` after building to evaluate a complex reciprocal, an implicit circle residual and a time-varying wave through public exports. Browser complex/implicit plots and animations use this same compiler through their compatibility module; contour sampling and rendering remain in the app.
+
+## Implicit contour geometry
+
+`implicitContours(f, extent, requestedResolution = 88)` samples the zero set of a real scalar callback over the square `[-extent,extent]²`, returning endpoint pairs `{x,y}`. It shares the demo's marching-squares implementation, including residual checks to reject many pole-induced sign changes. Empty output means no accepted sampled segments; it does not prove the zero set is empty. Tangencies, small components and unresolved topology may be missed. Callback exceptions propagate; callbacks must be deterministic and bounded in cost.
+
+Extent must be finite, positive and at most10000; invalid extents return an empty array for compatibility. Resolution rounds/clamps to16–160 (nonfinite requests use16). At most51200 segments and1894721 callback evaluations are possible at maximum resolution; these are worst-case operation/allocation bounds, not timing guarantees. Heavy sampling belongs in an execution worker. `boundedPlotResolution` retains its optional custom bounds for existing consumers; only the contour sampler's fixed bounds provide this budget guarantee.
+
+The compatibility module keeps domain colouring in the app: colour is renderer policy, not mathematical geometry. The headless research example verifies a sampled circle through the same public sampler used by the browser worker.
