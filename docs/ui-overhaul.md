@@ -45,3 +45,5 @@ Implementation is not aesthetic acceptance. Workspace migrations are delivered; 
 Next: finish the cross-palette/keyboard sweep across secondary workspaces. File workflows and representative responsive journeys above are verified. User deferred visual review; do not interrupt for ratings. Do not mark this goal complete from build/test results alone.
 
 November4 playback regression verification: after first-RAF clock anchoring, integral refinement pause/replay/resume reaches its100-rectangle endpoint; derivative pause holds and resumes to delta0.001. Play state restores on completion and browser error log is empty. Hidden-tab behavior remains unverified for this adapter revision.
+
+November4 implicit palette sweep: all four contour/background palettes inspected live; equation and inspector coordinates preserved, residual0 at(2,0), keyboard Appearance selection/Escape passed. Solar dust/Starfield restored. Complex-domain phase colouring remains semantic and is not palette remapped.

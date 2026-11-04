@@ -27,6 +27,8 @@ Updated: 2026-11-04. This file is the model-independent checkpoint. Verify live 
 
 ## Active work
 
+November 4 — live implicit-contour palette sweep passed Moonlight/Aurora/Ultraviolet/Solar dust after canvas token fix. Equation x²+y²=4, inspector(2,0) and residual0 retained through changes; keyboard selection/Escape worked. Restored Solar dust/Starfield. Screenshot /tmp/omd-contour-palettes-checked.png. No source change or repeated tests. Remaining secondary-workspace visual sweep, animation resume/hidden pause and final acceptance remain open.
+
 November 4 — live extracted implicit-worker smoke passed:circle x²+y²=4 renders and residual(2,0)=0; no browser errors. Solar dust review exposed hardcoded blue contour/background. ResearchPlots now uses shared palette contour/base tokens and refreshes on palette changes; legend no longer says blue. Corrected amber circle inspected live, screenshot /tmp/omd-solar-contour.png; production build passes. Research animation0.25x pause held1.3207 and resumed at same time, but later page changed so resumed advancement/hidden-tab verification not claimed. Remaining cross-palette/keyboard sweep and final visual acceptance still open.
 
 November 4 — corrected calculus playback verified live after header update. Integral completes100 rectangles, replay resets4, paused4 remains unchanged, resume completes100. Derivative paused delta0.993 holds, resume starts0.986 and completes0.001 with Play restored; secant−2.509 vs tangent−2.508. Browser error log empty. Screenshot /tmp/omd-calculus-playback-verified.png. No source change/tests rerun for this evidence-only checkpoint. Hidden-tab pause, Research animation speed/resume and extracted implicit worker smoke still pending; final visual acceptance remains deferred.
