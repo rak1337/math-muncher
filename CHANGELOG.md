@@ -1,5 +1,7 @@
 # Changelog
 
+- Replace All tools with peer-level workspace tabs across every deck; keep a single compact scrolling row on narrow screens and preserve direct Dimensions access.
+
 - Add sampleImplicit request/results with sampling provenance and strict budgets; route the research worker through the public engine API and report invalid parameters explicitly.
 
 - Extract renderer-independent implicit contour sampling into math-core with documented budgets and a headless circle example; retain app-only domain colouring.

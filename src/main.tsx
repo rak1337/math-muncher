@@ -96,7 +96,7 @@ const colors = ["var(--dp-warm, #edb867)", "var(--dp-mid, #b89afa)", "var(--dp-c
 function App() {
   const deckAppearance = useDeckAppearance();
   const [secantDelta, setSecantDelta] = useState(1);
-  const [toolsOpen, setToolsOpen] = useState(false);
+  const [dimensionStart,setDimensionStart] = useState(false);
 
   const [showFold, setShowFold] = useState(true);
   const [designStudies,setDesignStudies]=useState(true);
@@ -211,7 +211,7 @@ function App() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
   const openWorkspace = (next: Mode) => {
-    setToolsOpen(false);
+    setDimensionStart(false);
     setMode(next);
 
     const url = new URL(location.href);
@@ -222,7 +222,7 @@ function App() {
   };
   const calculusDeck = mode !== "Functions" || !showFold;
   if (showFold && designStudies && (mode === "Functions" || mode === "Derivatives" || mode === "Integrals")) {
-    return <CosmicHome active={mode} study={{expression,params}} onStudyChange={study=>{setExpression(study.expression);setInput(study.expression);setParams(study.params);}} onNavigate={openWorkspace} onWorkbench={()=>setShowFold(false)}/>;
+    return <CosmicHome initialDimensions={dimensionStart} active={mode} study={{expression,params}} onStudyChange={study=>{setExpression(study.expression);setInput(study.expression);setParams(study.params);}} onNavigate={openWorkspace} onWorkbench={()=>setShowFold(false)}/>;
   }
 
   return (
@@ -230,8 +230,8 @@ function App() {
       <a className="skip-link" href="#workspace-content">
         Skip to workspace
       </a>
-      {calculusDeck && <DeckNavigation toolsOpen={toolsOpen} active={mode} appearance={deckAppearance} onNavigate={openWorkspace} onHome={() => openWorkspace("Functions")} onExit={() => setToolsOpen(value => !value)} />}
-      <header id="deck-workspaces" className="appbar" hidden={calculusDeck && !toolsOpen}>
+      {calculusDeck && <DeckNavigation active={mode==='Functions'&&!showFold?'Equation tools':mode} appearance={deckAppearance} onNavigate={next=>{setShowFold(true);openWorkspace(next);}} onHome={() => {setShowFold(true);openWorkspace("Functions");}} onDimensions={()=>{openWorkspace('Functions');setShowFold(true);setDimensionStart(true);}} onWorkbench={()=>{openWorkspace('Functions');setShowFold(false);}} /> }
+      <header id="deck-workspaces" className="appbar" hidden={calculusDeck}>
         <nav aria-label="Workspaces">
         <a className="brand" href="?workspace=Functions" aria-label="One More Dimension home" title="One More Dimension" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openWorkspace("Functions"); }}>
           <img src="/one-more-dimension-mark.svg" alt="" width="30" height="30" />

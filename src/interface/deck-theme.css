@@ -3,3 +3,18 @@
 .dp-palette-1{--dp-cool:#66dbc7;--dp-mid:#97cce0;--dp-warm:#d4ebbe;--dp-cloud:32,137,123;--dp-cloud2:51,87,145;--dp-base:#02090c}
 .dp-palette-2{--dp-cool:#93adff;--dp-mid:#c7a5ef;--dp-warm:#f0b7d0;--dp-cloud:104,57,157;--dp-cloud2:52,88,162;--dp-base:#070510}
 .dp-palette-3{--dp-cool:#d0a477;--dp-mid:#eccca0;--dp-warm:#f3dfc2;--dp-cloud:135,87,49;--dp-cloud2:70,96,129;--dp-base:#090706}
+
+/* One peer-level workspace rail shared by every deck. */
+.dp-nav.dp-flat-nav,.app.calculus-deck .dp-nav.dp-flat-nav{display:flex;flex-wrap:nowrap;height:52px;min-height:52px;gap:18px;padding:0;max-width:100%}
+.dp-flat-nav .dp-brand{flex:none}
+.dp-flat-nav .dp-workspace-tabs{display:flex;align-items:stretch;gap:18px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--dp-mid) transparent;white-space:nowrap;padding:5px 2px}
+.dp-flat-nav .dp-tab-slot{display:contents}
+.dp-flat-nav .dp-workspace-tabs a,.dp-flat-nav .dp-workspace-tabs button{flex:none;display:inline-flex;align-items:center;min-height:38px;padding:7px 0;border-bottom:1px solid transparent;font:inherit;white-space:nowrap}
+.dp-flat-nav .dp-workspace-tabs .dp-active{border-bottom-color:var(--dp-mid);color:var(--text,#eef3ff)}
+.dp-flat-nav .dp-appearance{flex:none;margin-left:0}
+.dp-flat-nav .dp-workspace-tabs :focus-visible{outline:2px solid var(--dp-mid);outline-offset:-2px;border-radius:3px}
+@media(max-width:1400px){.dp-flat-nav .dp-brand span{display:none}}
+@media(max-width:700px){.dp-nav.dp-flat-nav,.app.calculus-deck .dp-nav.dp-flat-nav{gap:10px;height:52px;padding:0}.dp-flat-nav .dp-workspace-tabs{gap:18px;font-size:13px}.dp-flat-nav .dp-appearance summary{font-size:12px}}
+.dp-flat-nav .dp-workspace-tabs{scrollbar-color:#8793ae55 transparent}
+.dp-flat-nav .dp-workspace-tabs::-webkit-scrollbar{height:3px}
+.dp-flat-nav .dp-workspace-tabs::-webkit-scrollbar-thumb{background:#8793ae55;border-radius:3px}

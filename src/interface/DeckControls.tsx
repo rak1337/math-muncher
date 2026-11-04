@@ -66,40 +66,26 @@ export function PlaybackButton({ playing, onToggle, disabled = false, subject = 
   return <div className="dp-playback"><button type="button" disabled={disabled} aria-label={`${playing ? "Pause" : "Play"} ${subject}`} onClick={onToggle}>{playing ? 'Ⅱ Pause' : '▷ Play'}</button></div>;
 }
 
-export function DeckNavigation({ active, onExit, onHome, onNavigate, appearance, toolsOpen }: {
-  toolsOpen: boolean; active: string; onExit: () => void; onHome?: () => void; onNavigate?: (name: "Functions" | "Derivatives" | "Integrals") => void;
-  appearance: ReturnType<typeof useDeckAppearance>;
+const workspaceLinks: [DeckWorkspace, string][] = [
+ ['Functions','Functions'], ['Derivatives','Derivatives'], ['Integrals','Integrals'],
+ ['Vectors & matrices','Linear algebra'], ['Compare formulas','Compare'],
+ ['Research workbench','Research'], ['Scan formula','Scan'], ['Math explorer','Learn'], ['Reality lab','Physics'],
+];
+export function DeckNavigation({active,onHome,onNavigate,onDimensions,onWorkbench,appearance}: {
+ active:string; onHome:()=>void; onNavigate:(name:DeckWorkspace)=>void;
+ onDimensions:()=>void; onWorkbench:()=>void; appearance:ReturnType<typeof useDeckAppearance>;
 }) {
-  const toolsButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!toolsOpen) return;
-    const dismiss = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      onExit();
-      toolsButton.current?.focus();
-    };
-    document.addEventListener('keydown', dismiss);
-    return () => document.removeEventListener('keydown', dismiss);
-  }, [toolsOpen, onExit]);
-  return <header className="dp-nav">
-    <button type="button" className="dp-brand" aria-label="One More Dimension home" onClick={onHome ?? onExit}><img src="/one-more-dimension-mark.svg" width="28" height="28" alt="" /><span>One More Dimension</span></button>
-    {(['Functions', 'Derivatives', 'Integrals'] as const).map(name => <a key={name} href={`?workspace=${name}`} onClick={event=>{if(!onNavigate || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;event.preventDefault();onNavigate(name);}} className={active === name ? 'dp-active' : undefined} aria-current={active === name ? 'page' : undefined}>{name}</a>)}
-    {!["Functions", "Derivatives", "Integrals"].includes(active) && <span className="dp-current-workspace" aria-current="page">{active}</span>}
-    <AppearanceMenu {...appearance} />
-    <button ref={toolsButton} type="button" aria-expanded={toolsOpen} aria-controls="deck-workspaces" onClick={onExit} className="dp-tools">All tools ↗</button>
-  </header>;
-}
-
-export function DeckToolList({ onDimensions, onWorkbench, onNavigate }: { onDimensions: () => void; onWorkbench: () => void; onNavigate: (workspace: DeckWorkspace) => void }) {
-  const tools: [DeckWorkspace, string][] = [
-    ['Vectors & matrices', 'Linear algebra'], ['Compare formulas', 'Compare formulas'],
-    ['Research workbench', 'Research'], ['Scan formula', 'Scan formula'],
-    ['Math explorer', 'Learn'], ['Reality lab', 'Physics'],
-  ];
-  return <nav id="deck-workspaces" className="dp-tool-list" aria-label="All workspaces">
-    <button type="button" onClick={onDimensions}>Dimensions</button>
-    <button type="button" onClick={onWorkbench}>Equation tools</button>
-    {tools.map(([workspace, label]) => <a key={workspace} href={`?workspace=${encodeURIComponent(workspace)}`} onClick={event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onNavigate(workspace);}}>{label}</a>)}
-  </nav>;
+ const nav=useRef<HTMLElement>(null);
+ useEffect(()=>{nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView({block:'nearest',inline:'nearest'});},[active]);
+ return <header className="dp-nav dp-flat-nav">
+  <button type="button" className="dp-brand" aria-label="One More Dimension home" onClick={onHome}><img src="/one-more-dimension-mark.svg" width="28" height="28" alt=""/><span>One More Dimension</span></button>
+  <nav ref={nav} className="dp-workspace-tabs" aria-label="Workspaces">
+   {workspaceLinks.map(([name,label],i)=><span className="dp-tab-slot" key={name}>
+    <a href={`?workspace=${encodeURIComponent(name)}`} onClick={event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onNavigate(name);}} className={active===name?'dp-active':undefined} aria-current={active===name?'page':undefined}>{label}</a>
+    {i===2&&<button type="button" onClick={onDimensions} className={active==='Dimensions'?'dp-active':undefined} aria-current={active==='Dimensions'?'page':undefined}>Dimensions</button>}
+   </span>)}
+   <button type="button" onClick={onWorkbench} className={active==='Equation tools'?'dp-active':undefined} aria-current={active==='Equation tools'?'page':undefined}>Equation tools</button>
+  </nav>
+  <AppearanceMenu {...appearance}/>
+ </header>;
 }

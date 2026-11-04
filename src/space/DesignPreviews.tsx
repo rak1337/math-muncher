@@ -6,7 +6,7 @@ import { sampleFlight } from './sample-flight';
 import { scalar } from './engine';
 import { EquationLabel } from './EquationLabel';
 import './design-previews.css';
-import { DeckNavigation, DeckToolList, PlaybackButton, useDeckAppearance, type DeckWorkspace } from '../interface/DeckControls';
+import { DeckNavigation, PlaybackButton, useDeckAppearance, type DeckWorkspace } from '../interface/DeckControls';
 const names=['Curve','Radial surface','Slope','Accumulated area'];
 export type FunctionStudy = { expression: string; params: Record<string, number> };
 export type FunctionStudyProps = { active?: "Functions" | "Derivatives" | "Integrals"; study: FunctionStudy; onStudyChange: (study: FunctionStudy) => void; onNavigate: (name: DeckWorkspace) => void };
@@ -14,7 +14,7 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
  const design=3;
  const [lower,setLower]=useState(-2),[upper,setUpper]=useState(2),[rectangles,setRectangles]=useState(24),[delta,setDelta]=useState(1);
 
- const [toolsOpen,setToolsOpen]=useState(false);
+
  const appearance=useDeckAppearance();
  const {palette,atmosphere}=appearance;
  const [followPointer,setFollowPointer]=useState(false);
@@ -86,8 +86,7 @@ export function DesignPreviews({onExit,onDimensions,study,onStudyChange,onNaviga
  </section>;
  return <div className={`design-preview dp-design-${design} dp-focus-${focus} dp-palette-${palette} dp-atmosphere-${atmosphere}`}>
   <a className="skip-link" href="#workspace-content">Skip to workspace</a>
-  <DeckNavigation toolsOpen={toolsOpen} active={active} onNavigate={onNavigate} onExit={()=>setToolsOpen(value=>!value)} onHome={()=>setToolsOpen(false)} appearance={appearance} />
-  {toolsOpen && <DeckToolList onNavigate={onNavigate} onDimensions={onDimensions} onWorkbench={onExit} />}
+  <DeckNavigation active={active} onNavigate={onNavigate} onDimensions={onDimensions} onWorkbench={onExit} onHome={()=>onNavigate('Functions')} appearance={appearance} />
 
   <main id="workspace-content" tabIndex={-1} className="dp-universe">
    <div className="dp-stars" aria-hidden="true">{Array.from({length:180},(_,i)=><i key={i} style={{left:`${(i*37.73)%100}%`,top:`${(i*61.17)%100}%`,opacity:.15+(i%5)*.1,width:i%17===0?2:1,height:i%17===0?2:1}}/>)}</div>
