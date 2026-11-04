@@ -1,5 +1,7 @@
 # Changelog
 
+- Make implicit contour strokes and plot backgrounds follow the shared palette; verify extracted worker circle rendering live.
+
 - Refine workspace navigation into a two-row header with a full-width tab rail, restored brand name and quiet active styling.
 
 - Replace All tools with peer-level workspace tabs across every deck; keep a single compact scrolling row on narrow screens and preserve direct Dimensions access.

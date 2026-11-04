@@ -1,3 +1,4 @@
+import {useDeckAppearance} from './interface/DeckControls';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Crosshair, Layers, Move, RotateCcw } from 'lucide-react';
 import { compileResearchExpression, type ComplexValue, type PlotParameters, type ResearchExpression, type ResearchPlotMode } from './research-plot-math';
@@ -58,6 +59,7 @@ function drawAxes(ctx: CanvasRenderingContext2D, extent: number, mode: ResearchP
 }
 
 function PlotCanvas({ expression, parameters, extent, selected, onSelect, circle }: { circle?: CirclePath; expression: ResearchExpression; parameters: PlotParameters; extent: number; selected: { re: number; im: number }; onSelect: (point: { re: number; im: number }) => void }) {
+  const {palette}=useDeckAppearance();
   const canvas = useRef<HTMLCanvasElement>(null);
   const base = useRef<HTMLCanvasElement | null>(null);
   const [rendering, setRendering] = useState(true);
@@ -74,13 +76,15 @@ function PlotCanvas({ expression, parameters, extent, selected, onSelect, circle
     const offscreen = document.createElement('canvas'); offscreen.width = SIZE; offscreen.height = SIZE;
     const ctx = offscreen.getContext('2d');
     if (!ctx) { setRenderError('Canvas rendering is unavailable in this browser.'); setRendering(false); return; }
-    ctx.fillStyle = '#12151b'; ctx.fillRect(0, 0, SIZE, SIZE);
+    const theme=getComputedStyle(element);
+    const contourColor=theme.getPropertyValue('--dp-mid').trim() || '#bcc6ee';
+    ctx.fillStyle = theme.getPropertyValue('--dp-base').trim() || '#12151b'; ctx.fillRect(0, 0, SIZE, SIZE);
     return startCompute({kind:'plot',expression:expression.expression,mode:expression.mode,parameters,extent,resolution:expression.mode==='complex'?FIELD:84},{
       progress:setProgress,
       error:message=>{setRenderError(message);setRendering(false);},
       result:result=>{
         if(result.kind==='contours'){
-          ctx.strokeStyle='#7dafff';ctx.lineWidth=1.7;ctx.beginPath();
+          ctx.strokeStyle=contourColor;ctx.lineWidth=1.7;ctx.beginPath();
           for(const [a,b] of result.segments){
             ctx.moveTo(OFFSET_X+(a.x+extent)/(2*extent)*FIELD,OFFSET_Y+(extent-a.y)/(2*extent)*FIELD);
             ctx.lineTo(OFFSET_X+(b.x+extent)/(2*extent)*FIELD,OFFSET_Y+(extent-b.y)/(2*extent)*FIELD);
@@ -98,7 +102,7 @@ function PlotCanvas({ expression, parameters, extent, selected, onSelect, circle
         base.current=offscreen;setGeneration(previous=>previous+1);setRendering(false);
       }
     });
-  }, [expression, parameters, extent]);
+  }, [expression, parameters, extent, palette]);
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');
     if (!ctx || !base.current || rendering) return;
@@ -168,7 +172,7 @@ export function ResearchPlots({ initialMode = 'complex' }: { initialMode?: Resea
             <p className="rp-inspector-note">{!value ? 'This input has no finite value in the numeric evaluator. A singularity or overflow can cause this.' : mode === 'implicit' ? 'A residual close to zero suggests a point on the curve. It is not an exact membership test.' : magnitude === 0 ? 'The evaluator returned zero here. Numerical output alone does not certify a zero or its multiplicity.' : 'Coordinates are inputs; colors encode the output. Use the numeric values to compare points precisely.'}</p>
           </div>
           {expression.parameters.length > 0 && <div className="rp-parameter-card"><h3><Move size={15} /> Parameters</h3>{expression.parameters.map(parameter => <div key={parameter} className="rp-slider"><label htmlFor={`rp-param-${parameter}`}><em>{parameter}</em><output>{format(parameters[parameter])}</output></label><input id={`rp-param-${parameter}`} type="range" min={-5} max={5} step={0.1} value={parameters[parameter]} onChange={event => setParameters(current => ({ ...current, [parameter]: Number(event.target.value) }))} /><span>−5 <span>5</span></span></div>)}</div>}
-          <div className="rp-reading-card"><h3>{mode === 'complex' ? 'How to read the colors' : 'How to read the contour'}</h3>{mode === 'complex' ? <><div className="rp-phase-bar" aria-hidden="true" /><div className="rp-phase-labels"><span>0</span><span>π/2</span><span>π</span><span>3π/2</span><span>2π</span></div><p><strong>Hue → phase.</strong> Red is the positive real direction; the full spectrum is one counterclockwise turn.</p><p><strong>Lightness → magnitude.</strong> Dark approaches zero. Bright tends toward large values. Rings repeat when magnitude doubles; the pattern marks scale, not discontinuity.</p><p className="rp-undefined"><i /> Checkered pixels have no finite computed value.</p></> : <><p><strong>Blue → sampled zero set.</strong> The algorithm locates sign changes and refines them toward zero, rejecting apparent crossings at poles.</p><p>Axes have the same scale. Isolated zeros, tangencies, narrow components and fine topology may be missed.</p></>}</div>
+          <div className="rp-reading-card"><h3>{mode === 'complex' ? 'How to read the colors' : 'How to read the contour'}</h3>{mode === 'complex' ? <><div className="rp-phase-bar" aria-hidden="true" /><div className="rp-phase-labels"><span>0</span><span>π/2</span><span>π</span><span>3π/2</span><span>2π</span></div><p><strong>Hue → phase.</strong> Red is the positive real direction; the full spectrum is one counterclockwise turn.</p><p><strong>Lightness → magnitude.</strong> Dark approaches zero. Bright tends toward large values. Rings repeat when magnitude doubles; the pattern marks scale, not discontinuity.</p><p className="rp-undefined"><i /> Checkered pixels have no finite computed value.</p></> : <><p><strong>Contour → sampled zero set.</strong> The algorithm locates sign changes and refines them toward zero, rejecting apparent crossings at poles.</p><p>Axes have the same scale. Isolated zeros, tangencies, narrow components and fine topology may be missed.</p></>}</div>
         </aside>
       </div>
       {mode==='complex'&&<ContourExperiment expression={expression} parameters={parameters} path={circle} onPath={setCircle} onRestore={r=>{compileResearchExpression(r.expression,'complex');setDrafts(d=>({...d,complex:r.expression}));setFormulas(f=>({...f,complex:r.expression}));setParameters({a:1,b:1,c:1,...r.parameters});setCircle(r.path);setError('');}}/>}
