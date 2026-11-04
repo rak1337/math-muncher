@@ -47,3 +47,5 @@ export { type ProjectionObject, type ProjectionFrame } from './projection.js';
 export { compileResearchExpression, type ComplexValue, type PlotParameters, type ResearchPlotMode, type ResearchExpression } from './research-expression.js';
 
 export { boundedPlotResolution, implicitContours, type PlotPoint, type ContourSegment } from './contours.js';
+
+export { sampleImplicit, type ImplicitRequest, type ImplicitResult } from './implicit.js';

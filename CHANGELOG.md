@@ -1,5 +1,7 @@
 # Changelog
 
+- Add sampleImplicit request/results with sampling provenance and strict budgets; route the research worker through the public engine API and report invalid parameters explicitly.
+
 - Extract renderer-independent implicit contour sampling into math-core with documented budgets and a headless circle example; retain app-only domain colouring.
 
 - Expose the existing complex/implicit/animated expression compiler through math-core, with a headless consumer and documented limits. Remove unused legacy frame-delta timing code and its obsolete test.

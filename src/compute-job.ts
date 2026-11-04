@@ -1,7 +1,7 @@
+import { sampleImplicit, boundedPlotResolution } from '@one-more-dimension/math-core';
 import {
   compileResearchExpression,
   domainColor,
-  implicitContours,
   type PlotParameters,
   type ResearchPlotMode,
   type ComplexValue,
@@ -69,16 +69,12 @@ export function executeJob(
     job.resolution > 512
   )
     throw Error("Plot resolution must be 16–512.");
-  const expression = compileResearchExpression(job.expression, job.mode);
   if (job.mode === "implicit") {
-    const segments = implicitContours(
-      (x, y) => expression.evaluate(x, y, job.parameters)?.re ?? NaN,
-      job.extent,
-      job.resolution,
-    );
+    const {segments} = sampleImplicit({expression:job.expression, parameters:job.parameters, extent:job.extent, resolution:boundedPlotResolution(job.resolution)});
     progress(100);
     return { kind: "contours", segments };
   }
+  const expression = compileResearchExpression(job.expression, job.mode);
   const n = job.resolution,
     pixels = new Uint8ClampedArray(n * n * 4);
   for (let row = 0; row < n; row++) {
