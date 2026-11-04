@@ -1,5 +1,7 @@
 # Changelog
 
+- Fix calculus playback clock origin: anchor on the first animation-frame timestamp to avoid intermittent resume failures. Automated checks pass; fresh browser verification pending.
+
 - Unified calculus playback with the core timeline and added immediate hidden-page pause handling.
 
 - Enforced scene-wide connectivity and keyframe budgets before compilation and clarified malformed scene errors.

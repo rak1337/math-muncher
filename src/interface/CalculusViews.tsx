@@ -12,11 +12,14 @@ export function CalculusViews(p: Props) {
  useEffect(()=>{setPlaying(false);},[p.params,p.lower,p.upper]);
  useEffect(()=>{if(playing && p.mode==='Integrals' && p.rectangles!==emittedCount.current)setPlaying(false);},[p.rectangles,playing,p.mode]);
  useEffect(()=>{if(!playing)return;let frame=0;
- const timeline={duration:8,position:progress.current,anchor:performance.now()/1000,speed:1,playing:true};
+ const timeline={duration:8,position:progress.current,anchor:0,speed:1,playing:true};
+ let anchored=false;
  const hide=()=>{if(document.hidden)setPlaying(false);};
  document.addEventListener('visibilitychange',hide);
  const tick=(now:number)=>{
   if(document.hidden){setPlaying(false);return;}
+  // RAF timestamps can precede performance.now() captured in the effect.
+  if(!anchored){timeline.anchor=now/1000;anchored=true;}
   progress.current=timelineAt(timeline,now/1000);
   const phase=progress.current/8;
   if(p.mode==='Derivatives'){const h=10**(-3*phase);setDelta(h);p.onDelta(h);}else {emittedCount.current=Math.round(4+96*phase);p.onRectangles(emittedCount.current);}
