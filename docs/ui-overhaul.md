@@ -43,3 +43,5 @@ Implementation is not aesthetic acceptance. Workspace migrations are delivered; 
 | Physics | Stage-first deck, compact controls and shared playback | Orbit pause holds time; reset returns zero; pendulum switch resets controls | Actual358px no-overflow verified; theme review remains; no engine expansion |
 
 Next: finish the cross-palette/keyboard sweep across secondary workspaces. File workflows and representative responsive journeys above are verified. User deferred visual review; do not interrupt for ratings. Do not mark this goal complete from build/test results alone.
+
+November4 playback regression verification: after first-RAF clock anchoring, integral refinement pause/replay/resume reaches its100-rectangle endpoint; derivative pause holds and resumes to delta0.001. Play state restores on completion and browser error log is empty. Hidden-tab behavior remains unverified for this adapter revision.
