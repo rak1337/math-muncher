@@ -27,6 +27,8 @@ Updated: 2026-11-05. This file is the model-independent checkpoint. Verify live 
 
 ## Active work
 
+November5 — Probability outcomes now use shared palette tokens and matching swatch legend. B-only cells hatched, A-only outlined, intersection double-bordered and filled; no colour-only legend. Build passed; live impossible B returns undefined, restored first-even gives3/18=16.67%, screenshot /tmp/omd-probability-patterns.png inspected. Math unchanged; remaining cross-palette audit/user acceptance still open.
+
 November5 — Learn fraction bars and unit-circle SVGs/readouts now use shared palette tokens with fallbacks. Sine trace dashed, cosine solid; explanatory colour names removed to avoid misleading users across palettes. Production build passed; Solar dust live90° gives cos0/sin1/tangentUndefined and distinct traces. Screenshot /tmp/omd-learn-palette.png. Probability lab still uses fixed semantic colours and needs a deliberate palette/legend pass; broader theme sweep remains open.
 
 November5 — responsive revised navigation verified at actual300px: keyboard Physics navigation exposes active tab, header84px, no page overflow. Physics live theme sweep exposed hardcoded SVG colours; stage trails/bodies, spring/pendulum, scale text, phase and energy plots now use shared palette tokens with original fallbacks. Build passed. Solar dust/Aurora/Ultraviolet inspected; Escape closes Appearance and Solar dust restored; pendulum selection/readouts verified. Screenshot /tmp/omd-physics-shared-palette.png. Mathematical integration untouched. Remaining broader palette sweep and user acceptance stay open.

@@ -294,3 +294,5 @@ Dates below record repository milestones, not an inferred start date for develop
 - Physics stage, phase portrait and energy traces now follow the shared appearance palette.
 
 - Learn fraction bars and unit-circle diagrams follow appearance palettes; sine uses a dashed trace for distinction independent of colour.
+
+- Probability outcomes use palette-aware patterns and a matching visual legend.
