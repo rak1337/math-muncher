@@ -203,7 +203,7 @@
 .calculus-deck .animation-grid{gap:24px}
 .calculus-deck .animation-grid h3{font:500 16px/1.4 system-ui;color:var(--text)}
 .calculus-deck .animation-grid label,.calculus-deck .animation-controls{font-size:13px;color:var(--muted)}
-.calculus-deck .animation-grid canvas{border-color:#91a3cf33;border-radius:6px}
+.calculus-deck .animation-grid canvas{background:var(--dp-base);border-color:color-mix(in srgb,var(--dp-mid) 20%,transparent);border-radius:6px}
 .calculus-deck .animation-controls{gap:20px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:16px 0;border-block:1px solid #91a3cf22}
 .calculus-deck .animation-controls label{min-width:0}
 .calculus-deck .animation-controls input{width:100%;accent-color:var(--dp-mid)}

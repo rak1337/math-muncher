@@ -1,5 +1,7 @@
 # Changelog
 
+- Apply shared palette colours to animation curves, wireframes and canvas surfaces.
+
 - Preserve the animation experiment when switching Research tabs and pause it while inactive.
 
 - Make implicit contour strokes and plot backgrounds follow the shared palette; verify extracted worker circle rendering live.

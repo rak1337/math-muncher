@@ -27,6 +27,8 @@ Updated: 2026-11-04. This file is the model-independent checkpoint. Verify live 
 
 ## Active work
 
+November5 — AnimationLab curve, mesh and axis text now use shared appearance tokens; canvas backgrounds/borders also follow palette. Cached canvas colours update on palette changes, not each playback frame. Solar dust curve/surface inspected live in /tmp/omd-animation-palette.png; build passed before final CSS background change. Mathematical sampling/playback untouched. Remaining palette/workspace audit and final acceptance still open.
+
 November4 — live Animation pause/resume passed (held1.260425 then resumed to2.82815). Switching Research tabs exposed reset-to-zero loss of unsaved experiment. Keep AnimationLab mounted and pass active state; inactive effect stops playback and cancels frame scheduling. Live standing-wave setup survived Symbolic→Animation with time1.736475 held, Play shown and speed retained. Initial check overlapped build HMR; rerun after build completed passed. Build/app+core tests pass. Screenshot /tmp/omd-animation-retained.png. This preserves only Research subtab switches, not leaving Research/reload; actual browser hidden-tab event remains unexercised.
 
 November 4 — live implicit-contour palette sweep passed Moonlight/Aurora/Ultraviolet/Solar dust after canvas token fix. Equation x²+y²=4, inspector(2,0) and residual0 retained through changes; keyboard selection/Escape worked. Restored Solar dust/Starfield. Screenshot /tmp/omd-contour-palettes-checked.png. No source change or repeated tests. Remaining secondary-workspace visual sweep, animation resume/hidden pause and final acceptance remain open.
