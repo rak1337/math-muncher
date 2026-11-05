@@ -27,6 +27,8 @@ Updated: 2026-11-05. This file is the model-independent checkpoint. Verify live 
 
 ## Active work
 
+November5 — Scan four-palette keyboard sweep passed. Local sample OCR produced y=2*sin(x)+1; recognized and editable text retained through Moonlight/Aurora/Ultraviolet/Solar dust. Open in Functions stayed disabled before review; keyboard Space on confirmation enables it. All palettes inspected; Solar dust restored. Screenshot /tmp/omd-scanner-palettes.png. Evidence-only checkpoint, no tests repeated; camera remains unexercised.
+
 November5 — post-palette regression checkpoint:73 app+14 core+25 backend tests pass. Probability patterns/legend reviewed in Moonlight/Aurora/Ultraviolet plus prior Solar dust; selections retained. Physics Moonlight completes its four-palette review. Browser errors empty, Solar dust restored. Reconciled docs/ui-overhaul.md with a concrete remaining verification checklist; final aesthetic acceptance remains open. Screenshot /tmp/omd-ui-checkpoint.png.
 
 November5 — Probability outcomes now use shared palette tokens and matching swatch legend. B-only cells hatched, A-only outlined, intersection double-bordered and filled; no colour-only legend. Build passed; live impossible B returns undefined, restored first-even gives3/18=16.67%, screenshot /tmp/omd-probability-patterns.png inspected. Math unchanged; remaining cross-palette audit/user acceptance still open.
