@@ -1,6 +1,6 @@
 # One More Dimension continuation tracker
 
-Updated: 2026-11-04. This file is the model-independent checkpoint. Verify live Git and process state; earlier dated entries below are historical evidence, not current service-health claims.
+Updated: 2026-11-05. This file is the model-independent checkpoint. Verify live Git and process state; earlier dated entries below are historical evidence, not current service-health claims.
 
 ## Current checkpoint
 
@@ -26,6 +26,8 @@ Updated: 2026-11-04. This file is the model-independent checkpoint. Verify live 
 6. Before stopping for a limit or interruption, record partial files, commands still running, failures and the very next action. Never store passwords or private experiment contents here.
 
 ## Active work
+
+November5 — Linear algebra live palette sweep passed Moonlight/Aurora/Ultraviolet/Solar dust. Keyboard Rotate90° keeps determinant1 and Av=(-1,2) forv=(2,1); vector/legend colours visually distinguishable across palettes, Appearance Escape works. Solar dust restored. Screenshot /tmp/omd-matrix-palettes.png. Evidence-only checkpoint; no tests repeated. Updated workspace ledger to close matrix palette gap; remaining workspaces and final aesthetic acceptance remain open.
 
 November5 — AnimationLab curve, mesh and axis text now use shared appearance tokens; canvas backgrounds/borders also follow palette. Cached canvas colours update on palette changes, not each playback frame. Solar dust curve/surface inspected live in /tmp/omd-animation-palette.png; build passed before final CSS background change. Mathematical sampling/playback untouched. Remaining palette/workspace audit and final acceptance still open.
 
