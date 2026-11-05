@@ -23,7 +23,7 @@ Preserve the current Functions composition. Plots receive the largest share of s
 
 Commit working milestones with actual dates. Run relevant frontend tests and build; run backend tests when kernel behavior changes and report unavailable services honestly. Browser-check each migrated workspace, including navigation, controls, overflow and retained workflows. Add tests only for meaningful regressions/invariants. Keep HANDOFF.md current. Never replace functioning tools with cosmetic demonstrations or silently remove features.
 
-## Verification ledger — updated November 2
+## Verification ledger — updated November 5
 
 Implementation is not aesthetic acceptance. Workspace migrations are delivered; the broad verification gate remains open for the cross-palette and keyboard sweep recorded below.
 
@@ -36,14 +36,25 @@ Implementation is not aesthetic acceptance. Workspace migrations are delivered; 
 | Scanner | Deck controls, photo/review layout | Sample OCR through required review to Functions passed | PNG file chooser→OCR→required review→Functions verified; actual358px no overflow. Camera hardware not exercised. |
 | Comparison | Palette-aware curves, editors, values table | Hidden curve retains labelled table row; growth pack updates equations and values | Actual369px no-overflow passed; adaptive axis ticks implemented after discovering out-of-range labels. Revised ticks and manual x²+1 editing verified (value2/slope2 atx1) |
 | Complex / implicit | Deck inspector and larger controls | Reciprocal contour≈2πi, normalized residue≈1 | Complex render and point inspector verified; implicit circle residuals verified at interior/on-curve points; actual358px no overflow. Theme visual review remains. Plot-specific notebooks are not implemented; symbolic notebook export/import is the existing supported workflow |
-| Learning | Topic cards, readable labs, shared unit-circle playback | Filter narrowed to fractions; signed multiplication -1/3 × 1/6 = -1/18; 90° tangent undefined; impossible conditioning undefined; rotation play/pause held 212.85°; actual369px no overflow | Learn→shared Derivatives verified; cross-palette visual review remains |
+| Learning | Topic cards, readable labs, shared unit-circle playback | Filter narrowed to fractions; signed multiplication -1/3 × 1/6 = -1/18; 90° tangent undefined; impossible conditioning undefined; rotation play/pause held 212.85°; actual369px no overflow | Learn→shared Derivatives verified. Fraction/unit-circle palette fixes inspected in Solar dust; probability patterns/legend inspected in all four palettes with selections retained. Remaining: full unit-circle/fraction cross-palette visual sweep. |
 | Linear algebra | Deck inputs, plot colours and Av readout | 90° rotation sends (2,1) to (-1,2), determinant 1 | Actual358px no-overflow verified; all four vector palettes inspected November5 with90° rotation retained and keyboard preset/Appearance/Escape checks passed |
 | Dimensions | Existing engine with shared deck navigation, palette, layout and rotation playback | Live tesseract projection16/32 and w0 slice8/12; caption and single navigation inspected | Open inspector overlap fixed; pointer Play/Pause and stable paused angle verified. Expanded controls fit actual465px viewport; earlier288px no-overflow passed. Canvas/WebGL palette gaps fixed; Aurora2D and Solar dust3D inspected, Quiet removes stars, Moonlight/Starfield restored |
 | Number theory / animation | Deck editors, results and playback controls | Exact gcd/Bézout example passed; animation Play/Pause reachedt2.7121 | GCD and playback journeys passed; actual358px no-overflow verified for both. Theme visual review remains |
-| Physics | Stage-first deck, compact controls and shared playback | Orbit pause holds time; reset returns zero; pendulum switch resets controls | Actual358px no-overflow verified; revised nav keyboard access/no-overflow at actual300px verified November5. Fixed hardcoded SVG palette colours; Solar dust/Aurora/Ultraviolet inspected; pending Moonlight post-fix sweep. No engine expansion |
+| Physics | Stage-first deck, compact controls and shared playback | Orbit pause holds time; reset returns zero; pendulum switch resets controls | Actual358px no-overflow verified; revised nav keyboard access/no-overflow at actual300px verified November5. Fixed hardcoded SVG palette colours; All four palettes inspected after the fix; keyboard navigation/Appearance/Escape passed. No engine expansion |
 
 Next: finish the cross-palette/keyboard sweep across secondary workspaces. File workflows and representative responsive journeys above are verified. User deferred visual review; do not interrupt for ratings. Do not mark this goal complete from build/test results alone.
 
 November4 playback regression verification: after first-RAF clock anchoring, integral refinement pause/replay/resume reaches its100-rectangle endpoint; derivative pause holds and resumes to delta0.001. Play state restores on completion and browser error log is empty. Hidden-tab behavior remains unverified for this adapter revision.
 
 November4 implicit palette sweep: all four contour/background palettes inspected live; equation and inspector coordinates preserved, residual0 at(2,0), keyboard Appearance selection/Escape passed. Solar dust/Starfield restored. Complex-domain phase colouring remains semantic and is not palette remapped.
+
+## Remaining verification checklist — November 5 checkpoint
+
+- [x] Regression suite: 73 app, 14 standalone core, 25 backend tests pass (112 total); latest production build passes.
+- [x] Physics post-fix visual palette sweep, including Moonlight; browser errors empty.
+- [x] Probability patterns and matching legend inspected across all four palettes; selection retention and impossible conditioning verified.
+- [ ] Finish palette/keyboard visual review for scanner, symbolic/integer research, animation, complex-domain inspector, Compare, and remaining fraction/unit-circle views. Earlier workflow evidence above remains valid; this is not a request to repeat all numerical tests.
+- [ ] Verify actual browser-hidden playback pause for the revised clock adapters.
+- [ ] User final aesthetic acceptance, including revised navigation. User deferred review; do not infer acceptance from tests.
+
+Camera hardware and remote CI have not been exercised in this UI audit. These are explicit limits, not claims of verified release coverage.

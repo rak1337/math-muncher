@@ -11,7 +11,7 @@ Updated: 2026-11-05. This file is the model-independent checkpoint. Verify live 
 - Active goal: complete the approved Research flight deck UI/UX overhaul. Functions is rated9.1/10; shared calculus nearly9/10. Final whole-app acceptance remains pending.
 - Implemented: shared navigation, appearance tokens, playback; persistent Functions/calculus composition; dimensional and legacy workspace styling. Navigation handoffs now preserve the applied equation; Learn and Scan enter the shared deck.
 - Verified: shared calculus geometry/state, signed integral and secant playback; scanner sample review; comparison presets; matrix rotation; complex contour; integer arithmetic; animation/physics pause; learning exact arithmetic, singularities and conditional probability. See `docs/ui-overhaul.md` for remaining scope.
-- Latest checks: production build, 74 app tests, 11 core tests and 25 backend tests passed for scene integration/optimization. Live derivative and dimensional projection/slice checks passed. Remote CI not audited.
+- Latest checks: production build, 73 app tests, 14 core tests and 25 backend tests passed at the November5 UI checkpoint. Live derivative and dimensional projection/slice checks passed. Remote CI not audited.
 - Current remaining work: cross-palette and keyboard visual sweep across secondary workspaces, then deferred user aesthetic acceptance. File-picker imports (plain/encrypted), scanner PNG file/OCR/review, and dimensional playback/responsive/theme checks are verified. Do not ask for ratings again until the user is ready. Camera hardware and remote CI are not claimed verified.
 - Browser handle may report `browser.user unavailable` across turns. Resetting cua runtime has restored inspection; do not repeatedly ask user to reopen.
 - Services use localhost5177/5178. Check listeners before starting anything; old session identifiers are historical.
@@ -26,6 +26,8 @@ Updated: 2026-11-05. This file is the model-independent checkpoint. Verify live 
 6. Before stopping for a limit or interruption, record partial files, commands still running, failures and the very next action. Never store passwords or private experiment contents here.
 
 ## Active work
+
+November5 — post-palette regression checkpoint:73 app+14 core+25 backend tests pass. Probability patterns/legend reviewed in Moonlight/Aurora/Ultraviolet plus prior Solar dust; selections retained. Physics Moonlight completes its four-palette review. Browser errors empty, Solar dust restored. Reconciled docs/ui-overhaul.md with a concrete remaining verification checklist; final aesthetic acceptance remains open. Screenshot /tmp/omd-ui-checkpoint.png.
 
 November5 — Probability outcomes now use shared palette tokens and matching swatch legend. B-only cells hatched, A-only outlined, intersection double-bordered and filled; no colour-only legend. Build passed; live impossible B returns undefined, restored first-even gives3/18=16.67%, screenshot /tmp/omd-probability-patterns.png inspected. Math unchanged; remaining cross-palette audit/user acceptance still open.
 
