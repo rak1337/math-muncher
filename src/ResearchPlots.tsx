@@ -6,6 +6,7 @@ import './research-plots.css';
 import {ContourExperiment} from './ContourExperiment';
 import type {CirclePath} from './contour';
 import {startCompute} from './compute-client';
+import type {ComputeResult} from './compute-job';
 
 const SIZE = 400, OFFSET_X = 44, OFFSET_Y = 18, FIELD = 336;
 const format = (value: number) => Number.isFinite(value) ? Math.abs(value) > 1e6 || Math.abs(value) < 1e-5 && value !== 0 ? value.toExponential(4) : Number(value.toFixed(6)).toString() : 'undefined';
@@ -66,6 +67,7 @@ function PlotCanvas({ expression, parameters, extent, selected, onSelect, circle
   const [renderError, setRenderError] = useState('');
   const [progress,setProgress]=useState(0);
   const [generation, setGeneration] = useState(0);
+  const [sample,setSample]=useState<{expression:ResearchExpression;parameters:PlotParameters;extent:number;result:ComputeResult}|null>(null);
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
@@ -73,16 +75,22 @@ function PlotCanvas({ expression, parameters, extent, selected, onSelect, circle
     delete element.dataset.colorEngine;
     base.current=null;
     element.getContext('2d')?.clearRect(0,0,SIZE,SIZE);
+    return startCompute({kind:'plot',expression:expression.expression,mode:expression.mode,parameters,extent,resolution:expression.mode==='complex'?FIELD:84},{
+      progress:setProgress,
+      error:message=>{setRenderError(message);setRendering(false);},
+      result:result=>{setSample({expression,parameters,extent,result});setRendering(false);}
+    });
+  }, [expression, parameters, extent]);
+  useEffect(() => {
+    const element=canvas.current;
+    if(!element || !sample || sample.expression!==expression || sample.parameters!==parameters || sample.extent!==extent) return;
+    const {result}=sample;
     const offscreen = document.createElement('canvas'); offscreen.width = SIZE; offscreen.height = SIZE;
     const ctx = offscreen.getContext('2d');
     if (!ctx) { setRenderError('Canvas rendering is unavailable in this browser.'); setRendering(false); return; }
     const theme=getComputedStyle(element);
     const contourColor=theme.getPropertyValue('--dp-mid').trim() || '#bcc6ee';
     ctx.fillStyle = theme.getPropertyValue('--dp-base').trim() || '#12151b'; ctx.fillRect(0, 0, SIZE, SIZE);
-    return startCompute({kind:'plot',expression:expression.expression,mode:expression.mode,parameters,extent,resolution:expression.mode==='complex'?FIELD:84},{
-      progress:setProgress,
-      error:message=>{setRenderError(message);setRendering(false);},
-      result:result=>{
         if(result.kind==='contours'){
           ctx.strokeStyle=contourColor;ctx.lineWidth=1.7;ctx.beginPath();
           for(const [a,b] of result.segments){
@@ -99,10 +107,8 @@ function PlotCanvas({ expression, parameters, extent, selected, onSelect, circle
           for(let cy=0;cy<FIELD;cy+=8)for(let cx=0;cx<FIELD;cx+=8){ctx.fillStyle=(cx/8+cy/8)%2?'#1d2330':'#303849';ctx.fillRect(OFFSET_X+cx,OFFSET_Y+cy,8,8);}
           ctx.drawImage(raster,OFFSET_X,OFFSET_Y);
         }
-        base.current=offscreen;setGeneration(previous=>previous+1);setRendering(false);
-      }
-    });
-  }, [expression, parameters, extent, palette]);
+        base.current=offscreen;setGeneration(previous=>previous+1);
+  }, [sample, expression, parameters, extent, palette]);
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');
     if (!ctx || !base.current || rendering) return;
