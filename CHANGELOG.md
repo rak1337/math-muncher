@@ -288,3 +288,5 @@ Dates below record repository milestones, not an inferred start date for develop
 
 - Moved research plot sampling and circular integrals into browser workers, with progress, contour cancellation, stale-result rejection, and a 20-second job limit.
 - Verified worker loading in the production build and added job-boundary and lifecycle regression tests.
+
+- Refined peer-level workspace navigation: compact logo, text tabs, active underline, and balanced intermediate-width rows.
