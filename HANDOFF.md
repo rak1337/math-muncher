@@ -27,6 +27,8 @@ Updated: 2026-11-05. This file is the model-independent checkpoint. Verify live 
 
 ## Active work
 
+November6 — Integer research four-palette and keyboard review passed. Maximum120-digit exponent wraps at actual300px with no horizontal page overflow; modular result9 mod17,399 steps. Restored standard huge-exponent example (result1 mod17,60 steps), desktop viewport and Solar dust. Screenshot /tmp/omd-integer-palettes.png. Evidence-only milestone; no tests repeated. Remaining animation/complex/Compare/fraction-unit-circle visual checks and actual hidden-tab pause; final user acceptance open.
+
 November6 — Symbolic four-palette review completed using existing Flight deck verification record (no new record/eviction). Frontend5177 and backend5178 had stopped; verified absent listeners, restarted separately (sessions48926/66505), Retry returns Local mathematics service with loaded result retained. Solar dust restored; screenshot /tmp/omd-symbolic-palettes.png. Next: integer/animation and remaining plot palette checks; hidden-tab pause and final user acceptance still open. No source changes/tests repeated.
 
 November5 — Scan four-palette keyboard sweep passed. Local sample OCR produced y=2*sin(x)+1; recognized and editable text retained through Moonlight/Aurora/Ultraviolet/Solar dust. Open in Functions stayed disabled before review; keyboard Space on confirmation enables it. All palettes inspected; Solar dust restored. Screenshot /tmp/omd-scanner-palettes.png. Evidence-only checkpoint, no tests repeated; camera remains unexercised.
