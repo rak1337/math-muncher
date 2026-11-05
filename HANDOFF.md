@@ -27,6 +27,8 @@ Updated: 2026-11-05. This file is the model-independent checkpoint. Verify live 
 
 ## Active work
 
+November6 — Symbolic four-palette review completed using existing Flight deck verification record (no new record/eviction). Frontend5177 and backend5178 had stopped; verified absent listeners, restarted separately (sessions48926/66505), Retry returns Local mathematics service with loaded result retained. Solar dust restored; screenshot /tmp/omd-symbolic-palettes.png. Next: integer/animation and remaining plot palette checks; hidden-tab pause and final user acceptance still open. No source changes/tests repeated.
+
 November5 — Scan four-palette keyboard sweep passed. Local sample OCR produced y=2*sin(x)+1; recognized and editable text retained through Moonlight/Aurora/Ultraviolet/Solar dust. Open in Functions stayed disabled before review; keyboard Space on confirmation enables it. All palettes inspected; Solar dust restored. Screenshot /tmp/omd-scanner-palettes.png. Evidence-only checkpoint, no tests repeated; camera remains unexercised.
 
 November5 — post-palette regression checkpoint:73 app+14 core+25 backend tests pass. Probability patterns/legend reviewed in Moonlight/Aurora/Ultraviolet plus prior Solar dust; selections retained. Physics Moonlight completes its four-palette review. Browser errors empty, Solar dust restored. Reconciled docs/ui-overhaul.md with a concrete remaining verification checklist; final aesthetic acceptance remains open. Screenshot /tmp/omd-ui-checkpoint.png.

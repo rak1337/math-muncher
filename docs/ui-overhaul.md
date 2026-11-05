@@ -53,8 +53,10 @@ November4 implicit palette sweep: all four contour/background palettes inspected
 - [x] Regression suite: 73 app, 14 standalone core, 25 backend tests pass (112 total); latest production build passes.
 - [x] Physics post-fix visual palette sweep, including Moonlight; browser errors empty.
 - [x] Probability patterns and matching legend inspected across all four palettes; selection retention and impossible conditioning verified.
-- [ ] Finish palette/keyboard visual review for symbolic/integer research, animation, complex-domain inspector, Compare, and remaining fraction/unit-circle views. Earlier workflow evidence above remains valid; this is not a request to repeat all numerical tests.
+- [ ] Finish palette/keyboard visual review for integer research, animation, complex-domain inspector, Compare, and remaining fraction/unit-circle views. Earlier workflow evidence above remains valid; this is not a request to repeat all numerical tests.
 - [ ] Verify actual browser-hidden playback pause for the revised clock adapters.
 - [ ] User final aesthetic acceptance, including revised navigation. User deferred review; do not infer acceptance from tests.
 
 Camera hardware and remote CI have not been exercised in this UI audit. These are explicit limits, not claims of verified release coverage.
+
+November6 symbolic palette checkpoint: existing saved Basel result inspected in all four palettes across the continuation; no new notebook records created. Loaded expression/result retained through offline service recovery via Retry. Restarted stopped localhost frontend5177 and backend5178; live status returned Local mathematics service. Screenshot /tmp/omd-symbolic-palettes.png.
