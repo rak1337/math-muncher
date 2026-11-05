@@ -27,6 +27,8 @@ Updated: 2026-11-05. This file is the model-independent checkpoint. Verify live 
 
 ## Active work
 
+November6 — Animation curve/surface all four palettes inspected at pausedt4.01; formulas/time retained. Playback endpoint12 restores Play. Hidden-tab test inconclusive: second visible IAB tab leaves original document.visibilityState visible; do not claim hidden pause verified. Temporary tab closed; restoredt4.01/Solar dust. Screenshot /tmp/omd-animation-palettes.png. Next: complex/Compare/fraction-unit-circle theme gaps; actual hidden pause needs a browser environment that hides background tabs.
+
 November6 — Integer research four-palette and keyboard review passed. Maximum120-digit exponent wraps at actual300px with no horizontal page overflow; modular result9 mod17,399 steps. Restored standard huge-exponent example (result1 mod17,60 steps), desktop viewport and Solar dust. Screenshot /tmp/omd-integer-palettes.png. Evidence-only milestone; no tests repeated. Remaining animation/complex/Compare/fraction-unit-circle visual checks and actual hidden-tab pause; final user acceptance open.
 
 November6 — Symbolic four-palette review completed using existing Flight deck verification record (no new record/eviction). Frontend5177 and backend5178 had stopped; verified absent listeners, restarted separately (sessions48926/66505), Retry returns Local mathematics service with loaded result retained. Solar dust restored; screenshot /tmp/omd-symbolic-palettes.png. Next: integer/animation and remaining plot palette checks; hidden-tab pause and final user acceptance still open. No source changes/tests repeated.
