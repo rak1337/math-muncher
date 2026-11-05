@@ -11,8 +11,8 @@
 .unit-circle-values { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 12px 0; }
 .unit-circle-values dt { font-size: 12px; color: #b2c2da; }
 .unit-circle-values dd { margin: 8px 0 0; font: 22px Georgia, serif; overflow-wrap: anywhere; }
-.unit-circle-values > div:first-child { color: #9dbbff; }
-.unit-circle-values > div:nth-child(2) { color: #edb867; }
+.unit-circle-values > div:first-child { color: var(--dp-cool, #9dbbff); }
+.unit-circle-values > div:nth-child(2) { color: var(--dp-warm, #edb867); }
 .unit-circle-angle { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 16px; font-size: 13px; }
 .unit-circle-angle output { font-variant-numeric: tabular-nums; }
 .unit-circle-angle input { width: 100%; }

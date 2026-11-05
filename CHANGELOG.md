@@ -292,3 +292,5 @@ Dates below record repository milestones, not an inferred start date for develop
 - Refined peer-level workspace navigation: compact logo, text tabs, active underline, and balanced intermediate-width rows.
 
 - Physics stage, phase portrait and energy traces now follow the shared appearance palette.
+
+- Learn fraction bars and unit-circle diagrams follow appearance palettes; sine uses a dashed trace for distinction independent of colour.

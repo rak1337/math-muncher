@@ -35,13 +35,13 @@ export function UnitCircle() {
     <div className="unit-circle-views">
       <svg viewBox="0 0 360 360" role="img" aria-label={`Unit circle at ${display(angle)} degrees: cosine ${display(value.cosine)}, sine ${display(value.sine)}`}>
         <path d="M25 180H335M180 25V335" className="axis" />
-        <circle cx="180" cy="180" r="125" fill="none" stroke="#526785" />
-        <path d={`M180 180 L${x} 180 L${x} ${y} Z`} fill="#497cff" fillOpacity=".12" />
-        <path d={`M180 180 H${x}`} stroke="#9dbbff" strokeWidth="4" />
-        <path d={`M${x} 180 V${y}`} stroke="#edb867" strokeWidth="4" />
-        <path d={`M180 180 L${x} ${y}`} stroke="#eef1ed" strokeWidth="2" />
-        <circle cx={x} cy={y} r="6" fill="#eef1ed" stroke="#10151e" strokeWidth="2" />
-        <circle cx="180" cy="180" r="3" fill="#eef1ed" />
+        <circle cx="180" cy="180" r="125" fill="none" stroke="var(--muted, #526785)" />
+        <path d={`M180 180 L${x} 180 L${x} ${y} Z`} fill="var(--dp-cool, #497cff)" fillOpacity=".12" />
+        <path d={`M180 180 H${x}`} stroke="var(--dp-cool, #9dbbff)" strokeWidth="4" />
+        <path d={`M${x} 180 V${y}`} stroke="var(--dp-warm, #edb867)" strokeWidth="4" />
+        <path d={`M180 180 L${x} ${y}`} stroke="var(--text, #eef1ed)" strokeWidth="2" />
+        <circle cx={x} cy={y} r="6" fill="var(--text, #eef1ed)" stroke="var(--dp-base, #10151e)" strokeWidth="2" />
+        <circle cx="180" cy="180" r="3" fill="var(--text, #eef1ed)" />
         <text x="313" y="201">1</text><text x="38" y="201">−1</text>
         <text x="192" y="48">1</text><text x="192" y="324">−1</text>
         <text x="315" y="166">x</text><text x="192" y="27">y</text>
@@ -54,11 +54,11 @@ export function UnitCircle() {
           </g>)}
           <path d="M36 42H468M36 120H468M36 198H468" className="grid" />
           <text x="8" y="47">1</text><text x="8" y="125">0</text><text x="3" y="203">−1</text>
-          <path d={sineTrace} fill="none" stroke="#edb867" strokeWidth="2" />
-          <path d={cosineTrace} fill="none" stroke="#9dbbff" strokeWidth="2" />
-          <path d={`M${36 + angle * 1.2} 30V205`} stroke="#eef1ed" strokeDasharray="4 5" />
-          <circle cx={36 + angle * 1.2} cy={120 - value.sine * 78} r="5" fill="#edb867" />
-          <circle cx={36 + angle * 1.2} cy={120 - value.cosine * 78} r="5" fill="#9dbbff" />
+          <path d={sineTrace} strokeDasharray="6 4" fill="none" stroke="var(--dp-warm, #edb867)" strokeWidth="2" />
+          <path d={cosineTrace} fill="none" stroke="var(--dp-cool, #9dbbff)" strokeWidth="2" />
+          <path d={`M${36 + angle * 1.2} 30V205`} stroke="var(--text, #eef1ed)" strokeDasharray="4 5" />
+          <circle cx={36 + angle * 1.2} cy={120 - value.sine * 78} r="5" fill="var(--dp-warm, #edb867)" />
+          <circle cx={36 + angle * 1.2} cy={120 - value.cosine * 78} r="5" fill="var(--dp-cool, #9dbbff)" />
         </svg>
         <dl className="unit-circle-values">
           <div><dt>cos θ · x</dt><dd>{value.exact?.[1] ?? `≈ ${display(value.cosine)}`}</dd></div>
@@ -73,7 +73,7 @@ export function UnitCircle() {
     <div className="unit-circle-presets" aria-label="Common angles">{COMMON_ANGLES.map(d =>
       <button key={d} aria-pressed={angle === d} onClick={() => choose(d)}>{d}°</button>)}</div>
     <details><summary>Coordinates, radians & tangent</summary>
-      <p>The radius is 1. A counterclockwise rotation by θ places the point at (cos θ, sin θ), so cos² θ + sin² θ = 1. Blue is the horizontal projection; gold is the vertical projection.</p>
+      <p>The radius is 1. A counterclockwise rotation by θ places the point at (cos θ, sin θ), so cos² θ + sin² θ = 1. Cosine is the horizontal projection; sine is the vertical projection. The sine trace is dashed and the cosine trace is solid.</p>
       <p>One full turn is 360° = 2π radians. On a unit circle, the angle in radians equals the arc length. The right-hand curves trace the same coordinates as the angle changes.</p>
       <p>Tangent is sin θ / cos θ. At 90° and 270°, x = 0 and tangent is undefined. Common-angle sine and cosine values shown as fractions or radicals are exact; other values are rounded numerical approximations.</p>
     </details>

@@ -27,6 +27,8 @@ Updated: 2026-11-05. This file is the model-independent checkpoint. Verify live 
 
 ## Active work
 
+November5 — Learn fraction bars and unit-circle SVGs/readouts now use shared palette tokens with fallbacks. Sine trace dashed, cosine solid; explanatory colour names removed to avoid misleading users across palettes. Production build passed; Solar dust live90° gives cos0/sin1/tangentUndefined and distinct traces. Screenshot /tmp/omd-learn-palette.png. Probability lab still uses fixed semantic colours and needs a deliberate palette/legend pass; broader theme sweep remains open.
+
 November5 — responsive revised navigation verified at actual300px: keyboard Physics navigation exposes active tab, header84px, no page overflow. Physics live theme sweep exposed hardcoded SVG colours; stage trails/bodies, spring/pendulum, scale text, phase and energy plots now use shared palette tokens with original fallbacks. Build passed. Solar dust/Aurora/Ultraviolet inspected; Escape closes Appearance and Solar dust restored; pendulum selection/readouts verified. Screenshot /tmp/omd-physics-shared-palette.png. Mathematical integration untouched. Remaining broader palette sweep and user acceptance stay open.
 
 Navigation refinement: replaced the full-width brand row and filled tabs with a compact logo-led text rail and thin active marker. At intermediate widths, destinations form two balanced rows rather than clipping the last tools; mobile retains its scrolling rail. Live Compare screenshot /tmp/omd-navigation-refinement.png. Production build passed before the final responsive CSS adjustment; no mathematical behavior changed. User visual acceptance remains open.
