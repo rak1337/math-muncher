@@ -49,25 +49,25 @@ export function PhysicsStudio({active=true}:{active?:boolean}){
    </aside>
    <section className="ps-stage">
     <svg viewBox="0 0 700 540" role="img" aria-label={`${model.name} motion at ${s.t.toFixed(2)} time units`}>
-     <defs><radialGradient id="ps-sun"><stop stopColor="#fff5d5"/><stop offset=".25" stopColor="#edbe7d"/><stop offset="1" stopColor="#edbe7d" stopOpacity="0"/></radialGradient><filter id="ps-halo"><feGaussianBlur stdDeviation="5"/></filter></defs>
+     <defs><radialGradient id="ps-sun"><stop stopColor="var(--dp-warm, #fff5d5)"/><stop offset=".25" stopColor="var(--dp-warm, #edbe7d)"/><stop offset="1" stopColor="var(--dp-warm, #edbe7d)" stopOpacity="0"/></radialGradient><filter id="ps-halo"><feGaussianBlur stdDeviation="5"/></filter></defs>
      <g className="ps-grid">{[-2,-1,0,1,2].map(n=><g key={n}><path d={`M80,${270+n*90}H620 M${350+n*90},60V480`}/></g>)}</g>
-     {system==="orbit"&&<><circle cx="350" cy="270" r="36" fill="url(#ps-sun)"/><circle cx="350" cy="270" r="6" fill="#fff2ce"/></>}
-     {system==="pendulum"&&<><line x1="350" y1="270" x2={pos[0]} y2={pos[1]} stroke="#8daccf" strokeWidth="2"/><circle cx="350" cy="270" r="5" fill="#e5efff"/></>}
-     {system==="spring"&&<path d={`M80,270 L100,270 ${Array.from({length:24},(_,i)=>`L${100+(pos[0]-110)*i/23},${270+(i%2?14:-14)}`).join(" ")} L${pos}`} fill="none" stroke="#9bb8e2" strokeWidth="2"/>}
-     <path d={all} fill="none" stroke="#496080" strokeWidth="1" strokeDasharray="3 6"/><path d={trail} fill="none" stroke="#82c8ff" strokeWidth="7" filter="url(#ps-halo)" opacity=".5"/><path d={trail} fill="none" stroke="#a1d8ff" strokeWidth="2"/>
-     <circle cx={pos[0]} cy={pos[1]} r="15" fill="#97cfff" opacity=".12"/><circle cx={pos[0]} cy={pos[1]} r="6" fill="#d9edff"/>
-     <path d="M80,490H180 M80,486V494 M180,486V494" stroke="#829abd"/><text x="80" y="510" fill="#8096b5" fontSize="12">{(extent*100/230).toFixed(2)} {model.unit==="rad"?"m":model.unit}</text>
+     {system==="orbit"&&<><circle cx="350" cy="270" r="36" fill="url(#ps-sun)"/><circle cx="350" cy="270" r="6" fill="var(--text, #fff2ce)"/></>}
+     {system==="pendulum"&&<><line x1="350" y1="270" x2={pos[0]} y2={pos[1]} stroke="var(--dp-cool, #8daccf)" strokeWidth="2"/><circle cx="350" cy="270" r="5" fill="var(--text, #e5efff)"/></>}
+     {system==="spring"&&<path d={`M80,270 L100,270 ${Array.from({length:24},(_,i)=>`L${100+(pos[0]-110)*i/23},${270+(i%2?14:-14)}`).join(" ")} L${pos}`} fill="none" stroke="var(--dp-cool, #9bb8e2)" strokeWidth="2"/>}
+     <path d={all} fill="none" stroke="var(--muted, #496080)" strokeWidth="1" strokeDasharray="3 6"/><path d={trail} fill="none" stroke="var(--dp-cool, #82c8ff)" strokeWidth="7" filter="url(#ps-halo)" opacity=".5"/><path d={trail} fill="none" stroke="var(--dp-cool, #a1d8ff)" strokeWidth="2"/>
+     <circle cx={pos[0]} cy={pos[1]} r="15" fill="var(--dp-cool, #97cfff)" opacity=".12"/><circle cx={pos[0]} cy={pos[1]} r="6" fill="var(--text, #d9edff)"/>
+     <path d="M80,490H180 M80,486V494 M180,486V494" stroke="var(--muted, #829abd)"/><text x="80" y="510" fill="var(--muted, #8096b5)" fontSize="12">{(extent*100/230).toFixed(2)} {model.unit==="rad"?"m":model.unit}</text>
     </svg>
     <div className="ps-playback"><PlaybackButton subject="simulation" playing={playing} onToggle={()=>{if(time>=end)setTime(0);setPlaying(!playing);}}/><input aria-label="Simulation time" type="range" min="0" max={end} step={1/60} value={time} onChange={e=>{setPlaying(false);setTime(+e.target.value);}}/><button aria-label="Reset simulation" onClick={()=>{setPlaying(false);setTime(0);}}><RotateCcw size={17}/></button></div>
     {result.stopped&&<p role="status" className="ps-warning">Trajectory stopped at the close-approach or numerical safety boundary.</p>}
    </section>
   </div>
-  <div className="ps-analysis"><section><h3>Phase portrait <span>{model.coordinate} → {system==="orbit"?"vₓ":system==="pendulum"?"θ̇":"v"}</span></h3><svg viewBox="0 0 320 190" role="img" aria-label="Phase trajectory: coordinate horizontally, velocity vertically"><path d="M20,95H300 M160,20V170" className="ps-grid"/><path d={phase} fill="none" stroke="#aaa6f5" strokeWidth="1.4"/><circle cx={160+s.state[0]/phaseMax*120} cy={95-s.state[system==="orbit"?2:1]/phaseMax*65} r="4" fill="#fff"/></svg></section><section><h3>Energy history <span>{system==="orbit"?"DU²/TU²":"J"}</span></h3><Energy samples={samples} index={index}/></section></div>
+  <div className="ps-analysis"><section><h3>Phase portrait <span>{model.coordinate} → {system==="orbit"?"vₓ":system==="pendulum"?"θ̇":"v"}</span></h3><svg viewBox="0 0 320 190" role="img" aria-label="Phase trajectory: coordinate horizontally, velocity vertically"><path d="M20,95H300 M160,20V170" className="ps-grid"/><path d={phase} fill="none" stroke="var(--dp-mid, #aaa6f5)" strokeWidth="1.4"/><circle cx={160+s.state[0]/phaseMax*120} cy={95-s.state[system==="orbit"?2:1]/phaseMax*65} r="4" fill="var(--text, #fff)"/></svg></section><section><h3>Energy history <span>{system==="orbit"?"DU²/TU²":"J"}</span></h3><Energy samples={samples} index={index}/></section></div>
   </>}
  </div>;
 }
 function Energy({samples,index}:{samples:{t:number;energy:number}[];index:number}){
  const min=Math.min(...samples.map(s=>s.energy)),max=Math.max(...samples.map(s=>s.energy)),pad=Math.max((max-min)*.1,.01);
  const y=(e:number)=>155-(e-min+pad)/(max-min+2*pad)*125;
- return <svg viewBox="0 0 600 190" role="img" aria-label={`Energy from ${min.toFixed(4)} to ${max.toFixed(4)}`}><path d="M55,25V160H580" className="ps-grid"/><text x="5" y="35" fill="#879dbd" fontSize="11">{max.toFixed(3)}</text><text x="5" y="158" fill="#879dbd" fontSize="11">{min.toFixed(3)}</text><path d={samples.map((s,i)=>`${i?"L":"M"}${55+i/(samples.length-1)*525},${y(s.energy)}`).join(" ")} fill="none" stroke="#9acbe8" strokeWidth="1.5"/><circle cx={55+index/(samples.length-1)*525} cy={y(samples[index].energy)} r="4" fill="white"/></svg>;
+ return <svg viewBox="0 0 600 190" role="img" aria-label={`Energy from ${min.toFixed(4)} to ${max.toFixed(4)}`}><path d="M55,25V160H580" className="ps-grid"/><text x="5" y="35" fill="var(--muted, #879dbd)" fontSize="11">{max.toFixed(3)}</text><text x="5" y="158" fill="var(--muted, #879dbd)" fontSize="11">{min.toFixed(3)}</text><path d={samples.map((s,i)=>`${i?"L":"M"}${55+i/(samples.length-1)*525},${y(s.energy)}`).join(" ")} fill="none" stroke="var(--dp-cool, #9acbe8)" strokeWidth="1.5"/><circle cx={55+index/(samples.length-1)*525} cy={y(samples[index].energy)} r="4" fill="var(--text, white)"/></svg>;
 }

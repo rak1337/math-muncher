@@ -290,3 +290,5 @@ Dates below record repository milestones, not an inferred start date for develop
 - Verified worker loading in the production build and added job-boundary and lifecycle regression tests.
 
 - Refined peer-level workspace navigation: compact logo, text tabs, active underline, and balanced intermediate-width rows.
+
+- Physics stage, phase portrait and energy traces now follow the shared appearance palette.
