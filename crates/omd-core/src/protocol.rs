@@ -27,7 +27,7 @@ pub const MAX_REQUEST_BYTES: usize = 64 * 1024;
 const MAX_INTEGRATE_EVALUATIONS: usize = 200_000;
 const MAX_ORDER: u32 = 8;
 
-const OPS: [&str; 12] = [
+const OPS: [&str; 26] = [
     "capabilities",
     "parse",
     "simplify",
@@ -40,7 +40,39 @@ const OPS: [&str; 12] = [
     "equivalent",
     "study",
     "muncher.round",
+    "grid",
+    "contour",
+    "parametric",
+    "ode",
+    "taylor",
+    "fourier",
+    "riemann",
+    "complex.grid",
+    "complex.contour",
+    "fractal",
+    "polytope",
+    "matrix",
+    "number",
+    "chance",
 ];
+
+/// A rewrite that met a division by zero (0/0, 1/0) is undefined, not a number.
+fn defined(e: Expr) -> Result<Expr> {
+    fn nan(e: &Expr) -> bool {
+        match e {
+            Expr::Float(v) => v.is_nan(),
+            Expr::Add(xs) | Expr::Mul(xs) => xs.iter().any(nan),
+            Expr::Pow(b, x) => nan(b) || nan(x),
+            Expr::Func(_, x) => nan(x),
+            _ => false,
+        }
+    }
+    if nan(&e) {
+        Err(Error::undefined("Undefined: this divides by zero"))
+    } else {
+        Ok(e)
+    }
+}
 
 /// Handles one request and always returns a response envelope, never panics on input.
 pub fn handle(request: &str) -> String {
@@ -54,7 +86,7 @@ pub fn handle(request: &str) -> String {
     response.to_string()
 }
 
-fn error_json(e: &Error) -> Json {
+pub(crate) fn error_json(e: &Error) -> Json {
     Json::obj()
         .set("kind", e.kind.as_str())
         .set("message", e.message.as_str())
@@ -87,14 +119,14 @@ fn run(request: &str) -> Result<Json> {
                 .build())
         }
         "simplify" => {
-            let e = simplify(&expr(&req, "expr")?);
+            let e = defined(simplify(&expr(&req, "expr")?))?;
             Ok(Json::obj()
                 .set("expr", formatted(&e))
                 .set("evidence", "exact")
                 .build())
         }
         "expand" => {
-            let e = expand(&expr(&req, "expr")?)?;
+            let e = defined(expand(&expr(&req, "expr")?)?)?;
             Ok(Json::obj()
                 .set("expr", formatted(&e))
                 .set("evidence", "exact")
@@ -108,6 +140,20 @@ fn run(request: &str) -> Result<Json> {
         "equivalent" => equiv(&req),
         "study" => study(&req),
         "muncher.round" => crate::muncher::round_json(&req),
+        "grid" => crate::explore::grid(&req),
+        "contour" => crate::explore::contour(&req),
+        "parametric" => crate::explore::parametric(&req),
+        "ode" => crate::explore::ode(&req),
+        "taylor" => crate::explore::taylor(&req),
+        "fourier" => crate::explore::fourier(&req),
+        "riemann" => crate::explore::riemann(&req),
+        "complex.grid" => crate::explore::complex_grid(&req),
+        "complex.contour" => crate::explore::complex_contour(&req),
+        "fractal" => crate::explore::fractal(&req),
+        "polytope" => crate::explore::polytope(&req),
+        "matrix" => crate::explore::matrix(&req),
+        "number" => crate::explore::number(&req),
+        "chance" => crate::explore::chance(&req),
         other => Err(Error::new(
             ErrorKind::Unsupported,
             format!("Unknown op \"{other}\""),
@@ -145,7 +191,7 @@ fn capabilities() -> Json {
 // ---------- request fields ----------
 
 /// Parses `req[key]`. Parse errors keep their span and name the field.
-fn expr(req: &Json, key: &str) -> Result<Expr> {
+pub(crate) fn expr(req: &Json, key: &str) -> Result<Expr> {
     let src = req
         .get(key)
         .and_then(Json::as_str)
@@ -153,7 +199,7 @@ fn expr(req: &Json, key: &str) -> Result<Expr> {
     parse(src)
 }
 
-fn var(req: &Json) -> Result<String> {
+pub(crate) fn var(req: &Json) -> Result<String> {
     match req.get("var") {
         None | Some(Json::Null) => Ok("x".into()),
         Some(Json::Str(v)) if valid_var(v) => Ok(v.clone()),
@@ -163,7 +209,7 @@ fn var(req: &Json) -> Result<String> {
     }
 }
 
-fn valid_var(v: &str) -> bool {
+pub(crate) fn valid_var(v: &str) -> bool {
     let mut cs = v.chars();
     cs.next().is_some_and(char::is_alphabetic)
         && cs.all(|c| c.is_alphanumeric() || c == '_')
@@ -171,21 +217,21 @@ fn valid_var(v: &str) -> bool {
         && !matches!(v, "pi" | "e" | "tau")
 }
 
-fn num(req: &Json, key: &str) -> Result<f64> {
+pub(crate) fn num(req: &Json, key: &str) -> Result<f64> {
     req.get(key)
         .and_then(Json::as_f64)
         .filter(|v| v.is_finite())
         .ok_or_else(|| Error::invalid(format!("\"{key}\" must be a finite number")))
 }
 
-fn num_or(req: &Json, key: &str, default: f64) -> Result<f64> {
+pub(crate) fn num_or(req: &Json, key: &str, default: f64) -> Result<f64> {
     match req.get(key) {
         None | Some(Json::Null) => Ok(default),
         Some(_) => num(req, key),
     }
 }
 
-fn env(req: &Json) -> Result<Vec<(String, f64)>> {
+pub(crate) fn env(req: &Json) -> Result<Vec<(String, f64)>> {
     match req.get("env") {
         None | Some(Json::Null) => Ok(Vec::new()),
         Some(Json::Obj(kv)) => kv
@@ -201,7 +247,7 @@ fn env(req: &Json) -> Result<Vec<(String, f64)>> {
     }
 }
 
-fn range(req: &Json) -> Result<(f64, f64)> {
+pub(crate) fn range(req: &Json) -> Result<(f64, f64)> {
     let (a, b) = (num(req, "from")?, num(req, "to")?);
     if a == b {
         return Err(Error::invalid("\"from\" and \"to\" must differ"));
@@ -210,13 +256,13 @@ fn range(req: &Json) -> Result<(f64, f64)> {
 }
 
 /// A compiled function of `var` with every other variable fixed by `env`.
-struct Bound {
-    program: Program,
-    values: Vec<f64>,
-    slot: usize,
+pub(crate) struct Bound {
+    pub(crate) program: Program,
+    pub(crate) values: Vec<f64>,
+    pub(crate) slot: usize,
 }
 
-fn bind(e: &Expr, var: &str, env: &[(String, f64)]) -> Result<Bound> {
+pub(crate) fn bind(e: &Expr, var: &str, env: &[(String, f64)]) -> Result<Bound> {
     let missing: Vec<String> = e
         .variables()
         .into_iter()
@@ -243,7 +289,7 @@ fn bind(e: &Expr, var: &str, env: &[(String, f64)]) -> Result<Bound> {
     })
 }
 
-fn formatted(e: &Expr) -> Json {
+pub(crate) fn formatted(e: &Expr) -> Json {
     Json::obj()
         .set("text", to_text(e))
         .set("latex", to_latex(e))
@@ -251,7 +297,7 @@ fn formatted(e: &Expr) -> Json {
         .build()
 }
 
-fn strings(xs: impl IntoIterator<Item = String>) -> Json {
+pub(crate) fn strings(xs: impl IntoIterator<Item = String>) -> Json {
     Json::Arr(xs.into_iter().map(Json::Str).collect())
 }
 
@@ -334,7 +380,7 @@ fn evaluate(req: &Json) -> Result<Json> {
         .build())
 }
 
-fn curve_json(c: &Curve) -> Json {
+pub(crate) fn curve_json(c: &Curve) -> Json {
     Json::obj()
         .set(
             "segments",
@@ -385,7 +431,14 @@ fn sample(req: &Json) -> Result<Json> {
     )))
 }
 
-fn integral_of(e: &Expr, v: &str, env: &[(String, f64)], a: f64, b: f64, tol: f64) -> Result<Json> {
+pub(crate) fn integral_of(
+    e: &Expr,
+    v: &str,
+    env: &[(String, f64)],
+    a: f64,
+    b: f64,
+    tol: f64,
+) -> Result<Json> {
     let bound = bind(e, v, env)?;
     let r = integrate(
         &bound.program,
@@ -573,6 +626,14 @@ mod tests {
             .as_str()
             .unwrap()
             .to_string()
+    }
+
+    #[test]
+    fn zero_over_zero_stays_undefined() {
+        for src in ["0/0", "sin(0)/0", "1/0"] {
+            let r = handle(&format!("{{\"op\":\"simplify\",\"expr\":\"{src}\"}}"));
+            assert!(r.contains("\"kind\":\"undefined\""), "{src} → {r}");
+        }
     }
 
     #[test]
