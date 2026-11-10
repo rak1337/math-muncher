@@ -6,7 +6,7 @@ A small mathematics engine written in Rust, and two web apps built on it.
 | Piece | Where | What it is |
 | --- | --- | --- |
 | **Engine** | [`crates/omd-core`](crates/omd-core) | Parses everyday notation, simplifies exactly, differentiates symbolically and computes bounded numerical results. It has no dependencies. |
-| **Dimensions** | [`apps/dimensions`](apps/dimensions) → `dimensions.rakshak.dev` | Explore a function: plot, derivative, signed area, roots and turning points, and live parameters. |
+| **Dimensions** | [`apps/dimensions`](apps/dimensions) → `dimensions.rakshak.dev` | An atlas of sixteen mathematical worlds: curves, the unit circle, series, a workbench, level sets, complex maps, fractals, epicycles, flows, attractors, motion, surfaces, hyperspace, matrices, numbers and chance. |
 | **Muncher** | [`apps/muncher`](apps/muncher) → `muncher.rakshak.dev` | A timed tile game. Eat every tile equal to the target before the clock runs out. |
 
 Everything runs in the browser. The engine compiles to a 270 KB WebAssembly module (112 KB gzipped) with no server, no account and no network calls after load.

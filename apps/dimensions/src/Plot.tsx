@@ -21,7 +21,7 @@ interface Props {
   probe: Probe | null
   onProbe: (x: number | null) => void
   /** Changes when the palette does, so the canvas repaints with new inks. */
-  palette: number
+  palette: unknown
 }
 
 const HANDLE_PX = 12

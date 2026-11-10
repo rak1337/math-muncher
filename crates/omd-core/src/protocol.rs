@@ -236,11 +236,18 @@ pub(crate) fn env(req: &Json) -> Result<Vec<(String, f64)>> {
         None | Some(Json::Null) => Ok(Vec::new()),
         Some(Json::Obj(kv)) => kv
             .iter()
-            .map(|(k, v)| match v.as_f64() {
-                Some(x) if x.is_finite() && valid_var(k) => Ok((k.clone(), x)),
-                _ => Err(Error::invalid(format!(
-                    "\"env.{k}\" must be a finite number"
-                ))),
+            .map(|(k, v)| {
+                if !valid_var(k) {
+                    return Err(Error::invalid(format!(
+                        "\"env.{k}\" is not a valid variable name"
+                    )));
+                }
+                match v.as_f64() {
+                    Some(x) if x.is_finite() => Ok((k.clone(), x)),
+                    _ => Err(Error::invalid(format!(
+                        "\"env.{k}\" must be a finite number"
+                    ))),
+                }
             })
             .collect(),
         Some(_) => Err(Error::invalid("\"env\" must be an object of numbers")),

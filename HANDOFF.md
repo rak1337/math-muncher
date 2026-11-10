@@ -52,6 +52,20 @@ The work was done autonomously and is to be explained afterwards.
 - Removed the legacy changelog entries (they live at `legacy-v1`), an unused `interpolate` helper in Dimensions, an empty untracked `src/` tree and three untracked Finder duplicates (`* 2.*`).
 - `npm run check` and `npm run build` pass. GitHub CI passed on the merged tree.
 
+## Dimensions atlas on 2026-11-11 (branch `dimensions-atlas`)
+
+The user missed the many views of the old app and asked for them back, with motion and depth that pull people in.
+
+- **Atlas.** The home screen is a drifting constellation of 16 worlds, each node a live glyph. Hovering lights its links; Wander jumps to a random unseen world. Each world has doors to related worlds.
+- **Worlds** (`apps/dimensions/src/worlds/`, listed in `registry.ts`): Curves (the old workspace), Circle, Series (Taylor, Fourier, Riemann), Workbench, Level sets, Complex plane, Fractals, Epicycles (draw any closed path), Flows, Attractors, Motion, Surfaces, Hyperspace, Matrices, Numbers, Chance. All maths comes from the engine ops added in f49687b; the app only draws.
+- **Journal.** 32 discoveries (`lib/journal.ts`, stored in localStorage) are found by playing, announced with a toast and collected in a bottom sheet.
+- **Shared pieces** in `lib/`: the canvas plane (pan, zoom, drag), colour from the palettes, frame and size hooks, hash routing for shareable state, and the common controls.
+- **Engine:** `env` now reports an invalid variable name as such, instead of "must be a finite number".
+- **Bugs fixed during review:** the Attractors scale was divided by the radius twice; Flows trails now fade by time, not by frame; Motion used an env key the engine rejects; the Fractals precision discovery fired at zoom 1; long readout labels overlapped; chip labels wrapped on phones.
+- **Checked:** `npm run check` and `npm run build` pass. All 16 worlds were opened at desktop width in the in-app browser with no console errors; the atlas, Circle, Workbench and the Journal at 375 px; Muncher still loads.
+- **Not checked:** every world at phone width; Safari and Firefox; real frame rates (the in-app browser throttles animation to a few fps); keyboard-only use of every world.
+- **Rough edges:** the Chance histogram sits partly under the readout; the Surfaces ripple is tall.
+
 ## Known rough edges
 
 - The printer orders factors as written by the engine, which gives forms like `−2c e^(−x²) x` and `1 + x^4` next to `x^4 + 3`. A canonical ordering pass in `print.rs` would fix both.
