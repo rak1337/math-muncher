@@ -1,51 +1,84 @@
-import { compileFormula, integrate } from './scalar.js';
-export { compileFormula, integrate, type Formula } from './scalar.js';
+// The engine as a typed function call. Works in browsers, workers and Node with no
+// bindings: the wasm exposes a four-function C ABI around one JSON request handler.
 
-export type ScalarRequest = {
-  expression: string;
-  parameters?: Record<string, number>;
-} & ({ operation: 'value' | 'derivative'; x: number } |
-     { operation: 'integral'; lower: number; upper: number; intervals?: number });
-export type ScalarResult =
-  | { status: 'ok'; value: number; method: string; evidence: 'numerical'; expression: string }
-  | { status: 'error'; code: 'invalid-input' | 'undefined-result'; message: string };
+import type { EngineErrorShape, Op, RequestOf, ResultOf } from './protocol.ts'
 
-/** Serializable, headless operation boundary. No renderer or browser globals. */
-export function calculate(request: ScalarRequest): ScalarResult {
-  try {
-    const formula = compileFormula(request.expression);
-    const parameters = request.parameters ?? {};
-    for (const name of formula.parameters) {
-      if (!Number.isFinite(parameters[name])) return { status: 'error', code: 'invalid-input', message: `Provide a finite value for parameter ${name}.` };
-    }
-    let value: number, method: string;
-    if (request.operation === 'integral') {
-      const n = request.intervals ?? 800;
-      if (!Number.isFinite(request.lower) || !Number.isFinite(request.upper) || !Number.isInteger(n) || n < 2 || n > 100000 || n % 2 !== 0) {
-        return { status: 'error', code: 'invalid-input', message: 'Use finite bounds and an even interval count from 2 to 100000.' };
-      }
-      value = integrate(x => formula.evaluate(x, parameters), request.lower, request.upper, n);
-      method = 'Composite Simpson quadrature; sampled domain, no certified error bound';
-    } else if (request.operation === 'value' || request.operation === 'derivative') {
-      if (!Number.isFinite(request.x)) return { status: 'error', code: 'invalid-input', message: 'Use a finite evaluation point.' };
-      value = request.operation === 'value' ? formula.evaluate(request.x, parameters) : formula.slope(request.x, parameters);
-      method = request.operation === 'value' ? 'Floating-point evaluation' : formula.derivative === 'Numerical derivative' ? 'Central finite difference' : 'Symbolic derivative evaluated in floating-point arithmetic';
-    } else return { status: 'error', code: 'invalid-input', message: 'Unsupported scalar operation.' };
-    return Number.isFinite(value)
-      ? { status: 'ok', value, method, evidence: 'numerical', expression: formula.expression }
-      : { status: 'error', code: 'undefined-result', message: 'No finite real result at the requested point or sampled interval.' };
-  } catch (error) {
-    return { status: 'error', code: 'invalid-input', message: error instanceof Error ? error.message : 'Invalid scalar request.' };
+export type * from './protocol.ts'
+
+export class EngineError extends Error {
+  readonly kind: EngineErrorShape['kind']
+  readonly span: [number, number] | null
+  constructor(e: EngineErrorShape) {
+    super(e.message)
+    this.name = 'EngineError'
+    this.kind = e.kind
+    this.span = e.span
   }
 }
-export { timelineAt, rebaseTimeline, type Timeline } from './timeline.js';
-export { compileTrack, type ParameterTrack } from './track.js';
-export { compileScene, type MathScene, type CurveObject, type SceneFrame } from './scene.js';
-export { identity, compose, mul, orthonormal, type Matrix, type Rotation } from './linear.js';
-export { type ProjectionObject, type ProjectionFrame } from './projection.js';
 
-export { compileResearchExpression, type ComplexValue, type PlotParameters, type ResearchPlotMode, type ResearchExpression } from './research-expression.js';
+interface Exports {
+  memory: WebAssembly.Memory
+  omd_alloc(len: number): number
+  omd_free(ptr: number, len: number): void
+  omd_request(ptr: number, len: number): number
+  omd_last_len(): number
+}
 
-export { boundedPlotResolution, implicitContours, type PlotPoint, type ContourSegment } from './contours.js';
+export interface Engine {
+  /** Runs one operation; throws `EngineError` for a parse, domain or budget error. */
+  request<O extends Op>(op: O, args: RequestOf<O>): ResultOf<O>
+  /** Raw protocol access: a JSON request string in, the JSON envelope string out. */
+  raw(json: string): string
+}
 
-export { sampleImplicit, type ImplicitRequest, type ImplicitResult } from './implicit.js';
+const encoder = new TextEncoder()
+const decoder = new TextDecoder()
+
+/** Builds an engine from compiled wasm. A trap (which should never happen) re-instantiates. */
+export async function createEngine(module: WebAssembly.Module): Promise<Engine> {
+  let ex = (await WebAssembly.instantiate(module, {})).exports as unknown as Exports
+  const reset = async () => {
+    ex = (await WebAssembly.instantiate(module, {})).exports as unknown as Exports
+  }
+  const raw = (json: string): string => {
+    const bytes = encoder.encode(json)
+    try {
+      const ptr = ex.omd_alloc(bytes.length)
+      new Uint8Array(ex.memory.buffer, ptr, bytes.length).set(bytes)
+      const out = ex.omd_request(ptr, bytes.length)
+      const len = ex.omd_last_len()
+      const text = decoder.decode(new Uint8Array(ex.memory.buffer, out, len))
+      ex.omd_free(out, len)
+      return text
+    } catch (e) {
+      void reset()
+      throw e
+    }
+  }
+  return {
+    raw,
+    request(op, args) {
+      const env = JSON.parse(raw(JSON.stringify({ ...args, op })))
+      if (env.ok) return env.result
+      throw new EngineError(env.error)
+    },
+  }
+}
+
+let shared: Promise<Engine> | undefined
+
+/** The default engine, compiled once from the wasm that ships beside this module. */
+export function loadEngine(): Promise<Engine> {
+  shared ??= (async () => {
+    const url = new URL('../omd.wasm', import.meta.url)
+    if (url.protocol === 'file:') {
+      const { readFile } = await import('node:fs/promises')
+      return createEngine(await WebAssembly.compile(await readFile(url)))
+    }
+    const res = await fetch(url)
+    if (!res.ok) throw new Error(`Could not load the engine (${res.status})`)
+    return createEngine(await WebAssembly.compileStreaming(res))
+  })()
+  shared.catch(() => (shared = undefined))
+  return shared
+}

@@ -1,0 +1,8 @@
+[package]
+name = "omd-core"
+description = "Expression parsing, exact rationals, symbolic differentiation and bounded numerics."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]

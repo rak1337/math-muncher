@@ -1,0 +1,13 @@
+[package]
+name = "omd-cli"
+description = "Headless omd-core consumer: one JSON request per stdin line, one JSON response per stdout line."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "omd"
+path = "src/main.rs"
+
+[dependencies]
+omd-core = { path = "../omd-core" }
