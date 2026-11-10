@@ -10,5 +10,7 @@ target/
 *.log
 # Built from crates/ by `npm run build:wasm`
 packages/math-core/omd.wasm
-# Machine-local skill installer inventory (portable pins are tracked separately)
+# Skill-hub installs are symlinks into the local hub
 .agent-skills/
+.agents/skills/
+.claude/skills/

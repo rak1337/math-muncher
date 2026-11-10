@@ -20,7 +20,7 @@ Read README.md, PROTOCOL.md and HANDOFF.md. Check Git and the source before trus
 
 - Keep the four palettes and the Quiet/Starfield atmospheres exactly; they live in `packages/appearance`.
 - Cut taglines, helper text and secondary labels. If a screen needs them to make sense, fix the layout.
-- Before interface work, read `frontend-design` and `emil-design-eng`. Review with `web-design-guidelines`, and with `review-animations` when motion changes. These skills are indexed in `tools/skills/README.md`, and `.agents/skills/` is the only canonical skill directory.
+- Before interface work, read `frontend-design` and `emil-design-eng`. Review with `web-design-guidelines`, and with `review-animations` when motion changes.
 - Verify browser journeys at desktop and phone widths after UI work.
 
 ## Workflow
@@ -29,3 +29,22 @@ Read README.md, PROTOCOL.md and HANDOFF.md. Check Git and the source before trus
 - Add tests only for mathematical invariants, protocol boundaries or real regressions.
 - Keep scratch files outside the checkout. Use real commit dates. Never force-push. Never add AI attribution lines to commits or PRs.
 - Keep HANDOFF.md current: what changed, what passed, what was not checked, and the next step.
+
+## Skills
+
+Selected with skill-hub from agent-skills on 2026-11-11. Re-run skill-hub when the work changes. Installs are symlinks into the hub and are not committed.
+
+| Skill | Why it is here |
+| --- | --- |
+| frontend-design | Visual direction for Dimensions and Muncher. |
+| emil-design-eng | Interaction polish; `frontend-design` leans on it. |
+| web-design-guidelines | Accessibility and keyboard review of both apps. |
+| react-best-practices | Both apps are React 19. |
+| review-animations | Muncher's bite, shake and timer motion. |
+| mobile-native | Muncher is played on phones. |
+| break-ui | Worst-case expressions, long tiles and narrow screens. |
+| api-and-interface-design | The versioned JSON protocol is the product's contract. |
+
+Left out: performance-optimization, until a measured problem exists.
+Plugins to install: none.
+Missing setup: the `agent-browser` CLI is not installed, so that global skill cannot run here.

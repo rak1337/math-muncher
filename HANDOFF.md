@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 2026-11-10. Branch `rebuild` holds the rebuild; `main` is untouched until the user reviews it. The old app is preserved at tag `legacy-v1` (commit 13f6379).
+Updated 2026-11-11. The rebuild is merged into `main` (96d6630). The old app is preserved at tag `legacy-v1` (commit 13f6379).
 
 ## What the user asked for
 
@@ -44,8 +44,13 @@ The work was done autonomously and is to be explained afterwards.
 - Not verified:
   - the Muncher timeout path (60 s) in a browser; its rule is covered by `game.ts`;
   - real Cloudflare deploys: they need `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets, and without them the workflows build and skip deploying;
-  - GitHub-hosted CI;
   - Safari and Firefox MathML rendering.
+
+## Cleanup on 2026-11-11
+
+- Project skills now come from the skill hub as symlinks; the choice and reasons are in the `## Skills` section of [AGENTS.md](AGENTS.md). The committed skill copies, `tools/skills/` and their vendored licences are gone, and `.agents/skills/` and `.claude/skills/` are ignored.
+- Removed the legacy changelog entries (they live at `legacy-v1`), an unused `interpolate` helper in Dimensions, an empty untracked `src/` tree and three untracked Finder duplicates (`* 2.*`).
+- `npm run check` and `npm run build` pass. GitHub CI passed on the merged tree.
 
 ## Known rough edges
 
@@ -55,7 +60,7 @@ The work was done autonomously and is to be explained afterwards.
 
 ## Next steps
 
-1. The user reviews `rebuild`, then merges it into `main`, adds the Cloudflare secrets and attaches the two custom domains. Deploys then run on their own.
+1. Add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets and attach the two custom domains. Deploys then run on their own.
 2. Make printing canonical (the rough edges above).
 3. Engine growth, in order: integrals symbolic for polynomials and elementary forms; limits; Taylor series (which Dimensions can overlay); implicit curves.
 4. Muncher: a daily seed shared by everyone, which needs no backend because rounds are deterministic.

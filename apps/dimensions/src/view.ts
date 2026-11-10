@@ -66,20 +66,3 @@ export function fmt(v: number, sig = 6): string {
   if (Math.abs(v) >= 1e7 || Math.abs(v) < 1e-5) return v.toExponential(3).replace('e+', 'e').replace('-', '−')
   return String(Number(v.toPrecision(sig))).replace('-', '−')
 }
-
-/** y on a sampled curve at x by linear interpolation within one segment, or null in a gap. */
-export function interpolate(segments: number[][], x: number): number | null {
-  for (const s of segments) {
-    if (s.length < 4 || x < s[0] || x > s[s.length - 2]) continue
-    let lo = 0
-    let hi = s.length / 2 - 1
-    while (hi - lo > 1) {
-      const mid = (lo + hi) >> 1
-      if (s[mid * 2] <= x) lo = mid
-      else hi = mid
-    }
-    const [xa, ya, xb, yb] = [s[lo * 2], s[lo * 2 + 1], s[hi * 2], s[hi * 2 + 1]]
-    return xb === xa ? ya : ya + ((yb - ya) * (x - xa)) / (xb - xa)
-  }
-  return null
-}
