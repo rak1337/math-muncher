@@ -1,15 +1,14 @@
 node_modules/
 dist/
+target/
 *.tsbuildinfo
-public/ocr/
-backend/.venv/
-__pycache__/
+.wrangler/
 .DS_Store
 .env
 .env.*
 !.env.example
 *.log
-engine/target/
-
+# Built from crates/ by `npm run build:wasm`
+packages/math-core/omd.wasm
 # Machine-local skill installer inventory (portable pins are tracked separately)
 .agent-skills/

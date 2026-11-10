@@ -1,0 +1,12 @@
+[package]
+name = "omd-wasm"
+description = "C-ABI JSON bridge for omd-core, built for wasm32-unknown-unknown."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+omd-core = { path = "../omd-core" }

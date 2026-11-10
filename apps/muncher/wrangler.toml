@@ -1,0 +1,11 @@
+# Static Worker for muncher.rakshak.dev. Deployed by .github/workflows/deploy-muncher.yml.
+name = "omd-muncher"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+
+[[routes]]
+pattern = "muncher.rakshak.dev"
+custom_domain = true

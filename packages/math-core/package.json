@@ -1,10 +1,16 @@
 {
-  "name": "@one-more-dimension/math-core",
+  "name": "@omd/math-core",
   "version": "0.1.0",
   "private": true,
+  "description": "The One More Dimension mathematics engine (Rust, compiled to WebAssembly) with a typed JSON protocol.",
   "type": "module",
-  "files": ["dist", "README.md"],
-  "exports": {".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"}},
-  "scripts": {"build": "tsc -p tsconfig.json", "test": "node --test test/*.test.mjs"},
-  "dependencies": {"mathjs": "^14.6.0"}
+  "exports": {
+    ".": "./src/index.ts",
+    "./omd.wasm": "./omd.wasm"
+  },
+  "files": ["src", "omd.wasm"],
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  },
+  "license": "UNLICENSED"
 }
