@@ -2,11 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { EngineErrorShape, Integral, Study } from '@omd/math-core'
 import { channel } from '../lib/engine.ts'
 import { discover } from '../lib/journal.ts'
+import { useGuide, useLast } from '../lib/guide.ts'
 import { Chip, Evidence, Line, Problem, Reading, Sep, Tools, useInks } from '../lib/ui.tsx'
 import { MathView } from '../lib/Math.tsx'
 import { Plot, type Probe } from '../lib/Plot.tsx'
 import { type Param, range, readHash, writeHash } from '../lib/state.ts'
 import { bounds, fmt, HOME, type Size, toPx, type View } from '../lib/view.ts'
+import { clock } from '../lib/clock.ts'
 
 const PRESETS: [string, Record<string, number>][] = [
   ['a sin(x) + x^2/6', { a: 2 }],
@@ -150,6 +152,8 @@ export default function Curves({ query }: { query: URLSearchParams }) {
     for (const m of study.features.extrema) consider(m, m.kind === 'minimum' ? 'Minimum' : 'Maximum')
     return best as { x: number; y: number; name: string } | null
   }, [point, study, view, size])
+  const touched = useLast(target ? { kind: 'feature', v: { ...target } } : probe ? { kind: 'probe', v: { ...probe } } : null, source)
+  useGuide('curves', '_', { source }, touched)
   const probeX = target ? null : (point?.x ?? null)
 
   const evalChannel = useMemo(
@@ -188,14 +192,14 @@ export default function Curves({ query }: { query: URLSearchParams }) {
     if (!playing) return
     discover('curves.play')
     let frame = 0
-    const start = performance.now()
+    const start = clock()
     const from = params[playing]
     if (!from) return setPlaying(null)
     const mid = (from.min + from.max) / 2
     const amp = (from.max - from.min) / 2
     const phase = Math.asin(Math.max(-1, Math.min(1, (from.value - mid) / amp)))
-    const tick = (now: number) => {
-      const value = mid + amp * Math.sin(phase + ((now - start) / 1000) * 0.6)
+    const tick = () => {
+      const value = mid + amp * Math.sin(phase + ((clock() - start) / 1000) * 0.6)
       setParams((p) => (p[playing] ? { ...p, [playing]: { ...p[playing], value: Number(value.toFixed(3)) } } : p))
       frame = requestAnimationFrame(tick)
     }

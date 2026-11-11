@@ -8,6 +8,7 @@ import { css } from '../lib/color.ts'
 import { fit, useDebounced, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { drawGrid, fitView, strokeWorld, usePlane } from '../lib/plane.ts'
+import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Problem, Sep, Slider, Tools, useInks } from '../lib/ui.tsx'
 import { MathView } from '../lib/Math.tsx'
@@ -53,6 +54,7 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
   const fuse = useRef(0)
 
   useShare('workbench', { a, b, d: order === 1 ? null : order, x: x === 2 ? null : x })
+  useGuide('workbench', '_', { a, b, verdict: cards.verdict?.verdict ?? null })
 
   const da = useDebounced(a, 140)
   const db = useDebounced(b, 140)

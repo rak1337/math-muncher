@@ -10,6 +10,7 @@ import { water, type Water } from '../lib/water.ts'
 import { fit, reducedMotion, useDebounced, useFrame, useLatest, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
+import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Reading, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import { horizon, SCENES, type SceneId, tank, unpackWave } from '../lib/wave.ts'
@@ -58,6 +59,7 @@ export default function Waves({ query }: { query: URLSearchParams }) {
   const value = useRef<HTMLSpanElement>(null)
 
   useShare('waves', { s: id === 'ripple' ? null : id, c: c === 1 ? null : c, l: lambda === 14 ? null : lambda })
+  useGuide('waves', id, { c, lambda })
 
   // The tank's cells follow the stage's shape; a resize settles before the tank is rebuilt.
   const settled = useDebounced(size, 220)

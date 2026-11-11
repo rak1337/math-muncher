@@ -7,6 +7,7 @@ import { along, css } from '../lib/color.ts'
 import { fit, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
+import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Evidence, Line, Problem, Segmented, Slider, useInks, World } from '../lib/ui.tsx'
 import { fmt, type View } from '../lib/view.ts'
@@ -75,6 +76,9 @@ export default function Physics({ query }: { query: URLSearchParams }) {
   const ghost = useRef<number[][]>([])
 
   useShare('physics', { k: kind, c: damp || null })
+  const [touched, setTouched] = useState<string | null>(null)
+  useEffect(() => setTouched(null), [kind])
+  useGuide('physics', kind, { damp }, touched ? { kind: 'set', v: { s: touched } } : null)
 
   const m = useMemo(() => model(kind, damp), [kind, damp])
 
@@ -206,6 +210,7 @@ export default function Physics({ query }: { query: URLSearchParams }) {
           s = [s[0], s[1], (-s[1] / r) * v, (s[0] / r) * v]
         }
         held.current = null
+        setTouched(s.map((x) => x.toFixed(4)).join(','))
         restart(s)
       }
     },
@@ -271,7 +276,7 @@ export default function Physics({ query }: { query: URLSearchParams }) {
     const s = state()
     const ps = bodies(s)
     const tip = ps[ps.length - 1]
-    if (!held.current) {
+    if (!held.current && dt > 0) {
       trail.current.push(tip[0], tip[1])
       if (trail.current.length > (kind === 'orbit' ? 3000 : 900)) trail.current.splice(0, 2)
     }

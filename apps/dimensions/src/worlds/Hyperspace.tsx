@@ -8,6 +8,7 @@ import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
+import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Segmented, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import { fmt, type View } from '../lib/view.ts'
@@ -45,6 +46,7 @@ export default function Hyperspace({ query }: { query: URLSearchParams }) {
   const turned = useRef(0)
 
   useShare('hyperspace', { p: family, d: dim, spin: [...spinning].join(','), cut: slicing ? cut : null })
+  useGuide('hyperspace', family, { dim, name: NAMES[family](dim), slicing })
 
   useEffect(() => {
     let live = true

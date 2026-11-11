@@ -7,9 +7,11 @@ import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
+import { useGuide, useLast } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Line, Problem, Reading, Segmented, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import type { View } from '../lib/view.ts'
+import { clock } from '../lib/clock.ts'
 
 type Mode = 'spiral' | 'euclid' | 'clocks' | 'factor'
 const MODES = [
@@ -43,7 +45,7 @@ export default function Numbers({ query }: { query: URLSearchParams }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [mode, setMode] = useState<Mode>(() => qstr(query, 'm', 'spiral', ['spiral', 'euclid', 'clocks', 'factor']))
   const [error, setError] = useState<{ source?: string; error: EngineErrorShape } | null>(null)
-  const born = useRef(performance.now() / 1000)
+  const born = useRef(clock() / 1000)
   const still = useRef(reducedMotion())
 
   // Spiral
@@ -71,6 +73,8 @@ export default function Numbers({ query }: { query: URLSearchParams }) {
   const [big, setBig] = useState<string>(() => qstr(query, 'f', '600851475143'))
   const [factors, setFactors] = useState<{ factors: [Big, number][]; prime: boolean } | null>(null)
 
+  const spot = useLast(mode === 'spiral' && hover ? { kind: 'number', v: { ...hover } } : null, mode)
+  useGuide('numbers', mode, mode === 'euclid' ? { a: ea, b: eb, gcd: euclid ? String(euclid.gcd) : null, steps: euclid?.steps.length ?? null } : mode === 'factor' ? { big, factors: factors ? factors.factors.map(([p, e]) => (e > 1 ? `${p}^${e}` : String(p))).join(' × ') : null } : {}, spot)
   useShare('numbers', {
     m: mode,
     s: mode === 'spiral' && sacks ? 'sacks' : null,
@@ -81,7 +85,7 @@ export default function Numbers({ query }: { query: URLSearchParams }) {
   })
 
   useEffect(() => {
-    born.current = performance.now() / 1000
+    born.current = clock() / 1000
     setError(null)
   }, [mode])
 
@@ -93,7 +97,7 @@ export default function Numbers({ query }: { query: URLSearchParams }) {
       if (!out.ok) return setError({ error: out.error })
       const r = out.result as { primes: number[] }
       setPrimes(r.primes)
-      born.current = performance.now() / 1000
+      born.current = clock() / 1000
       discover('numbers.spiral')
     })
     return () => {
@@ -174,7 +178,7 @@ export default function Numbers({ query }: { query: URLSearchParams }) {
       if (!out.ok) return setError({ error: out.error })
       setError(null)
       setEuclid(out.result as typeof euclid)
-      born.current = performance.now() / 1000
+      born.current = clock() / 1000
     })
     return () => {
       live = false
@@ -190,7 +194,7 @@ export default function Numbers({ query }: { query: URLSearchParams }) {
       if (!out.ok) return setError({ error: out.error })
       setError(null)
       setCrt(out.result as typeof crt)
-      born.current = performance.now() / 1000
+      born.current = clock() / 1000
     })
     return () => {
       live = false
@@ -208,7 +212,7 @@ export default function Numbers({ query }: { query: URLSearchParams }) {
       if (!out.ok) return setError({ source: big, error: out.error })
       setError(null)
       setFactors(out.result as typeof factors)
-      born.current = performance.now() / 1000
+      born.current = clock() / 1000
       if (s.length >= 13) discover('numbers.giant')
     })
     return () => {
@@ -225,7 +229,7 @@ export default function Numbers({ query }: { query: URLSearchParams }) {
     const g = fit(cv, size.w, size.h)
     g.fillStyle = css(inks.base)
     g.fillRect(0, 0, size.w, size.h)
-    const age = performance.now() / 1000 - born.current
+    const age = clock() / 1000 - born.current
     if (mode === 'spiral' && primes && view.scale) {
       const reveal = still.current ? primes.length : Math.min(primes.length, Math.floor((age / 3) ** 2 * primes.length))
       const r = Math.max(0.8, Math.min(3, 0.45 / view.scale))

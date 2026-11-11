@@ -8,6 +8,7 @@ import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
 import { drawRaster, makeRaster, type Raster } from '../lib/raster.ts'
+import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Reading, Segmented, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import { bounds, fmt, toPx, type View } from '../lib/view.ts'
@@ -77,6 +78,7 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
   const [depth, setDepth] = useState(() => qnum(query, 'd', 1, 0.25, 4))
   const [cycle, setCycle] = useState(!reducedMotion())
   const [orbit, setOrbit] = useState<number[] | null>(null)
+  const [tappedAt, setTappedAt] = useState<[number, number] | null>(null)
   const [pointer, setPointer] = useState<[number, number, number, number] | null>(null)
   const progress = useRef(1)
   const frames = useRef<{ prev: Frame | null; lo: Frame | null; cur: Frame | null }>({ prev: null, lo: null, cur: null })
@@ -89,6 +91,9 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
     if (view.scale === 0 && size.w) setView((v) => ({ ...v, scale: (kind === 'julia' ? 3.4 : 3.2) / Math.min(size.w, size.h * 1.4) }))
   }, [size, view.scale, kind])
 
+  const steps = orbit ? orbit.length / 2 - 1 : 0
+  const escaped = !!orbit && (steps < 400 || Math.hypot(orbit[orbit.length - 2], orbit[orbit.length - 1]) > 2)
+  useGuide('fractals', kind, { power, cr: c[0], ci: c[1] }, orbit && tappedAt ? { kind: 'orbit', v: { x: tappedAt[0], y: tappedAt[1], n: steps, escaped } } : null)
   useShare('fractals', { k: kind, x: view.cx, y: view.cy, s: view.scale, p: power, d: depth, cr: kind === 'julia' ? c[0] : null, ci: kind === 'julia' ? c[1] : null })
 
   const span0 = 3.2 / Math.max(1, size.w)
@@ -253,6 +258,7 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
       if (kind === 'mandelbrot') juliaChannel({ kind: 'julia', c: [p.wx, p.wy], power, center: [0, 0], span: 3.2, width: 128, height: 128, iterations: 200 })
     },
     tap: (wx, wy) => {
+      setTappedAt([wx, wy])
       orbitChannel({ kind, c: kind === 'julia' ? c : undefined, power, center: [0, 0], span: 1, width: 2, height: 2, iterations: 400, orbit: [wx, wy] })
     },
   })

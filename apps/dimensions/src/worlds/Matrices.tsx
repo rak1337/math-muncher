@@ -8,9 +8,11 @@ import { css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { drawGrid, fitView, usePlane } from '../lib/plane.ts'
+import { useGuide } from '../lib/guide.ts'
 import { qnum, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Sep, useInks, World } from '../lib/ui.tsx'
 import { fmt, toPx, type View } from '../lib/view.ts'
+import { clock } from '../lib/clock.ts'
 
 type M = [number, number, number, number] // a b / c d, columns î = (a, c), ĵ = (b, d)
 
@@ -39,11 +41,12 @@ export default function Matrices({ query }: { query: URLSearchParams }) {
   const [power, setPower] = useState(false)
   const [morph, setMorph] = useState(true)
   // Animation from the identity (or the previous matrix) to the current one.
-  const anim = useRef<{ from: M; to: M; t0: number }>({ from: [1, 0, 0, 1], to: m, t0: performance.now() })
+  const anim = useRef<{ from: M; to: M; t0: number }>({ from: [1, 0, 0, 1], to: m, t0: clock() })
   const shown = useRef<M>([1, 0, 0, 1])
   const iter = useRef<{ pts: [number, number][]; t0: number } | null>(null)
 
   useShare('matrices', { a: m[0], b: m[1], c: m[2], d: m[3] })
+  useGuide('matrices', '_', { a: m[0], b: m[1], c: m[2], d: m[3] })
 
   useEffect(() => {
     if (size.w && view.scale === 0) setView(fitView(size, -3.2, 3.2, -3.2, 3.2, 0.04))
@@ -67,7 +70,7 @@ export default function Matrices({ query }: { query: URLSearchParams }) {
   }, [m, ch])
 
   const set = (next: M, animate: boolean) => {
-    anim.current = animate && !reducedMotion() ? { from: shown.current.slice() as M, to: next, t0: performance.now() } : { from: next, to: next, t0: 0 }
+    anim.current = animate && !reducedMotion() ? { from: shown.current.slice() as M, to: next, t0: clock() } : { from: next, to: next, t0: 0 }
     setM(next)
   }
 
@@ -103,7 +106,7 @@ export default function Matrices({ query }: { query: URLSearchParams }) {
         if (!Number.isFinite(nx) || Math.hypot(nx, ny) > 1e6) break
         pts.push([nx, ny])
       }
-      iter.current = { pts, t0: performance.now() }
+      iter.current = { pts, t0: clock() }
     },
   })
 
@@ -111,7 +114,7 @@ export default function Matrices({ query }: { query: URLSearchParams }) {
     const cv = canvas.current
     if (!cv || !size.w || !view.scale) return
     const a = anim.current
-    const u = a.t0 ? Math.min(1, (performance.now() - a.t0) / 900) : 1
+    const u = a.t0 ? Math.min(1, (clock() - a.t0) / 900) : 1
     const k = ease(u)
     const cur: M = morph ? (a.from.map((v, i) => v + (a.to[i] - v) * k) as M) : m
     shown.current = cur
@@ -207,7 +210,7 @@ export default function Matrices({ query }: { query: URLSearchParams }) {
     // Iterated point.
     const it = iter.current
     if (it) {
-      const shownN = Math.min(it.pts.length, 1 + Math.floor((performance.now() - it.t0) / 160))
+      const shownN = Math.min(it.pts.length, 1 + Math.floor((clock() - it.t0) / 160))
       g.strokeStyle = css(inks.text, 0.5)
       g.lineWidth = 1
       g.beginPath()
@@ -239,7 +242,7 @@ export default function Matrices({ query }: { query: URLSearchParams }) {
             </Chip>
           ))}
           <Sep />
-          <Chip onClick={() => (anim.current = { from: [1, 0, 0, 1], to: m, t0: performance.now() })} label="Replay the motion from the identity">
+          <Chip onClick={() => (anim.current = { from: [1, 0, 0, 1], to: m, t0: clock() })} label="Replay the motion from the identity">
             Replay
           </Chip>
           <Chip on={morph} onClick={() => setMorph(!morph)}>Morph</Chip>
