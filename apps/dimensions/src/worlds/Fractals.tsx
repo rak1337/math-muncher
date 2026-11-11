@@ -33,18 +33,37 @@ const SEEDS: [string, number, number][] = [
 
 const TILE = 192
 
+const SHADES = 2048
+const FADES = 32
+
+/** Each pixel as (fade << 11) | hue, so a colour cycle is one table lookup per pixel. */
 interface Tile {
-  counts: number[]
-  w: number
-  h: number
+  index: Uint16Array
+  img: ImageData
+  words: Uint32Array
   ox: number
   oy: number
+}
+
+function makeTile(counts: number[], w: number, h: number, ox: number, oy: number): Tile {
+  const index = new Uint16Array(w * h)
+  for (let k = 0; k < index.length; k++) {
+    const v = counts[k]
+    if (v < 0) continue
+    const u = Math.sqrt(v) * 0.09
+    const fade = v >= 3 ? FADES - 1 : Math.round((v / 3) * (FADES - 1))
+    index[k] = (fade << 11) | (Math.floor((u - Math.floor(u)) * SHADES) & (SHADES - 1))
+  }
+  const words = new Uint32Array(w * h)
+  return { index, img: new ImageData(new Uint8ClampedArray(words.buffer), w, h), words, ox, oy }
 }
 interface Frame {
   raster: Raster
   tiles: Tile[]
   total: number
   done: boolean
+  /** What was computed; a frame of something else must not stand in for this one. */
+  content: string
 }
 
 export default function Fractals({ query }: { query: URLSearchParams }) {
@@ -59,7 +78,7 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
   const [cycle, setCycle] = useState(!reducedMotion())
   const [orbit, setOrbit] = useState<number[] | null>(null)
   const [pointer, setPointer] = useState<[number, number, number, number] | null>(null)
-  const [progress, setProgress] = useState(1)
+  const progress = useRef(1)
   const frames = useRef<{ prev: Frame | null; lo: Frame | null; cur: Frame | null }>({ prev: null, lo: null, cur: null })
   const gen = useRef(0)
   const offset = useRef(0)
@@ -84,35 +103,33 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
     if (kind === 'julia') discover('fractals.julia')
   }, [kind])
 
-  const lut = useMemo(() => ramp([inks.base, inks.cool, inks.mid, inks.warm, inks.text, inks.warm, inks.mid, inks.cool], 2048, true), [inks])
-  const lutRef = useRef(lut)
-  lutRef.current = lut
+  const lut = useMemo(() => ramp([inks.base, inks.cool, inks.mid, inks.warm, inks.text, inks.warm, inks.mid, inks.cool], SHADES, true), [inks])
+  // Every hue at every fade, as ready-to-write little-endian RGBA words.
+  const table = useMemo(() => {
+    const out = new Uint32Array(SHADES * FADES)
+    const [r, g, b] = inks.base
+    for (let f = 0; f < FADES; f++)
+      for (let j = 0; j < SHADES; j++) {
+        const u = f / (FADES - 1)
+        const R = Math.round(r + (lut[j * 3] - r) * u)
+        const G = Math.round(g + (lut[j * 3 + 1] - g) * u)
+        const B = Math.round(b + (lut[j * 3 + 2] - b) * u)
+        out[(f << 11) | j] = (255 << 24) | (B << 16) | (G << 8) | R
+      }
+    return out
+  }, [lut, inks.base])
+  const tableRef = useRef(table)
+  tableRef.current = table
 
   const paintTile = (f: Frame, t: Tile) => {
-    const g = f.raster.canvas.getContext('2d')!
-    const img = g.createImageData(t.w, t.h)
-    const d = img.data
-    const L = lutRef.current
-    const n = L.length / 3
-    const off = offset.current
-    for (let k = 0; k < t.counts.length; k++) {
-      const v = t.counts[k]
-      const o = k * 4
-      if (v < 0) {
-        d[o] = inks.base[0]
-        d[o + 1] = inks.base[1]
-        d[o + 2] = inks.base[2]
-      } else {
-        const u = Math.sqrt(v) * 0.09 + off
-        const j = (Math.floor((u - Math.floor(u)) * n) % n) * 3
-        const fade = Math.min(1, v / 3)
-        d[o] = inks.base[0] + (L[j] - inks.base[0]) * fade
-        d[o + 1] = inks.base[1] + (L[j + 1] - inks.base[1]) * fade
-        d[o + 2] = inks.base[2] + (L[j + 2] - inks.base[2]) * fade
-      }
-      d[o + 3] = 255
+    const T = tableRef.current
+    const off = Math.floor(offset.current * SHADES)
+    const { index, words } = t
+    for (let k = 0; k < index.length; k++) {
+      const e = index[k]
+      words[k] = T[(e & 0xf800) | ((e + off) & 0x7ff)]
     }
-    g.putImageData(img, t.ox, t.oy)
+    f.raster.canvas.getContext('2d')!.putImageData(t.img, t.ox, t.oy)
   }
 
   // Render: one coarse request, then tiles over every lane, abandoned when the view moves.
@@ -130,6 +147,7 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
       height: h,
       iterations: it,
     })
+    const content = `${kind} ${kind === 'julia' ? c.join() : ''} ${power}`
     const timer = setTimeout(async () => {
       // Coarse pass.
       const k = Math.max(4, Math.ceil(Math.sqrt((size.w * size.h) / 16000)))
@@ -141,10 +159,14 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
       if (lo.ok) {
         const x0 = b.x0
         const y1 = b.y1
-        const f: Frame = { raster: makeRaster(lw, lh, x0, x0 + ls * lw, y1 - ls * lh, y1), tiles: [], total: 1, done: true }
-        const t = { counts: lo.result.counts, w: lw, h: lh, ox: 0, oy: 0 }
+        const f: Frame = { raster: makeRaster(lw, lh, x0, x0 + ls * lw, y1 - ls * lh, y1), tiles: [], total: 1, done: true, content }
+        const t = makeTile(lo.result.counts, lw, lh, 0, 0)
         f.tiles.push(t)
         paintTile(f, t)
+        // The last finished frame stays on top of the coarse pass while it is still the
+        // same picture and still sharper: otherwise every small pan would blur and re-sharpen.
+        const old = frames.current.prev
+        if (old && (old.content !== content || (old.raster.x1 - old.raster.x0) / old.raster.canvas.width > ls)) frames.current.prev = null
         frames.current.lo = f
       }
       // Full resolution, in device pixels up to 1.5×.
@@ -153,14 +175,14 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
       const H = Math.ceil(size.h * dpr)
       const s = view.scale / dpr
       const th = TILE
-      const cur: Frame = { raster: makeRaster(W, H, b.x0, b.x0 + s * W, b.y1 - s * H, b.y1), tiles: [], total: 0, done: false }
+      const cur: Frame = { raster: makeRaster(W, H, b.x0, b.x0 + s * W, b.y1 - s * H, b.y1), tiles: [], total: 0, done: false, content }
       const jobs: [number, number, number, number][] = []
       for (let oy = 0; oy < H; oy += th) for (let ox = 0; ox < W; ox += TILE) jobs.push([ox, oy, Math.min(TILE, W - ox), Math.min(th, H - oy)])
       // Centre first: the eye goes there.
       jobs.sort((p, q) => Math.hypot(p[0] - W / 2, p[1] - H / 2) - Math.hypot(q[0] - W / 2, q[1] - H / 2))
       cur.total = jobs.length
       frames.current.cur = cur
-      setProgress(0)
+      progress.current = 0
       let doneCount = 0
       const lane = async (li: number) => {
         while (jobs.length && id === gen.current) {
@@ -170,12 +192,12 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
           const out = await askOn(li, 'fractal', request(cx, cy, Math.max(2, w), Math.max(2, h), s, iterations))
           if (id !== gen.current) return
           if (out.ok) {
-            const t = { counts: out.result.counts, w: out.result.width, h: out.result.height, ox, oy }
+            const t = makeTile(out.result.counts, out.result.width, out.result.height, ox, oy)
             cur.tiles.push(t)
             paintTile(cur, t)
           }
           doneCount++
-          setProgress(doneCount / cur.total)
+          progress.current = doneCount / cur.total
         }
       }
       await Promise.all(Array.from({ length: LANES }, (_, i) => lane(i)))
@@ -191,7 +213,7 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
   useEffect(() => {
     for (const f of Object.values(frames.current)) if (f) for (const t of f.tiles) paintTile(f, t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lut])
+  }, [table])
 
   const orbitChannel = useMemo(
     () =>
@@ -207,8 +229,8 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
         const cv = document.createElement('canvas')
         cv.width = out.result.width
         cv.height = out.result.height
-        const f: Frame = { raster: { canvas: cv, x0: 0, x1: 1, y0: 0, y1: 1 }, tiles: [], total: 1, done: true }
-        paintTile(f, { counts: out.result.counts, w: cv.width, h: cv.height, ox: 0, oy: 0 })
+        const f: Frame = { raster: { canvas: cv, x0: 0, x1: 1, y0: 0, y1: 1 }, tiles: [], total: 1, done: true, content: '' }
+        paintTile(f, makeTile(out.result.counts, cv.width, cv.height, 0, 0))
         preview.current = { raster: cv, c: args.c! }
       }, Math.min(1, LANES - 1)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -247,9 +269,9 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
     g.fillStyle = css(inks.base)
     g.fillRect(0, 0, size.w, size.h)
     const { prev, lo, cur } = frames.current
+    if (lo) drawRaster(g, lo.raster, view, size)
     if (prev) drawRaster(g, prev.raster, view, size)
-    if (lo) drawRaster(g, lo.raster, view, size, true)
-    if (cur) drawRaster(g, cur.raster, view, size, true)
+    if (cur) drawRaster(g, cur.raster, view, size)
     if (orbit && orbit.length >= 4) {
       g.lineWidth = 1.2
       g.strokeStyle = css(inks.text, 0.75)
@@ -290,9 +312,9 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
       g.roundRect(x + 0.5, y + 0.5, S - 1, S - 1, 14)
       g.stroke()
     }
-    if (progress < 1) {
+    if (progress.current < 1) {
       g.fillStyle = css(inks.mid, 0.8)
-      g.fillRect(0, 0, size.w * progress, 2)
+      g.fillRect(0, 0, size.w * progress.current, 2)
     }
   })
 

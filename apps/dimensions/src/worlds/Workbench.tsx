@@ -13,16 +13,18 @@ import { Chip, Evidence, Field, Problem, Sep, Slider, Tools, useInks } from '../
 import { MathView } from '../Math.tsx'
 import { bounds, fmt, type View } from '../view.ts'
 
-const PAIRS: [string, string][] = [
-  ['(x + 1)^2', 'x^2 + 2x + 1'],
-  ['sin(x)^2 + cos(x)^2', '1'],
-  ['(x^2 - 1)/(x - 1)', 'x + 1'],
-  ['exp(2x)', 'exp(x)^2'],
-  ['sqrt(x^2)', 'x'],
-  ['ln(x^3)', '3 ln(x)'],
-  ['(x + 2)^3', 'x^3 + 6x^2 + 12x + 8'],
-  ['sin(2x)', '2 sin(x) cos(x)'],
+// Each example with the window that puts its curve in the middle of the plot.
+const EXAMPLES: { a: string; b: string; frame: [number, number, number, number] }[] = [
+  { a: '(x + 1)^2', b: 'x^2 + 2x + 1', frame: [-4, 2, -1, 7] },
+  { a: 'sin(x)^2 + cos(x)^2', b: '1', frame: [-6, 6, -2, 4] },
+  { a: '(x^2 - 1)/(x - 1)', b: 'x + 1', frame: [-3, 5, -2, 6] },
+  { a: 'exp(2x)', b: 'exp(x)^2', frame: [-2.5, 1.5, -1, 8] },
+  { a: 'sqrt(x^2)', b: 'x', frame: [-5, 5, -5, 5] },
+  { a: 'ln(x^3)', b: '3 ln(x)', frame: [0, 6, -6, 6] },
+  { a: '(x + 2)^3', b: 'x^3 + 6x^2 + 12x + 8', frame: [-5, 1, -9, 9] },
+  { a: 'sin(2x)', b: '2 sin(x) cos(x)', frame: [-5, 5, -3, 3] },
 ]
+const OPEN: [number, number, number, number] = [-6, 6, -6, 6]
 
 interface Cards {
   pretty: Formatted | null
@@ -41,8 +43,8 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
   const inks = useInks()
   const [stageRef, size] = useSize<HTMLDivElement>()
   const canvas = useRef<HTMLCanvasElement>(null)
-  const [a, setA] = useState<string>(() => qstr(query, 'a', PAIRS[0][0]))
-  const [b, setB] = useState<string>(() => qstr(query, 'b', PAIRS[0][1]))
+  const [a, setA] = useState<string>(() => qstr(query, 'a', EXAMPLES[0].a))
+  const [b, setB] = useState<string>(() => qstr(query, 'b', EXAMPLES[0].b))
   const [order, setOrder] = useState(() => Math.round(qnum(query, 'd', 1, 1, 6)))
   const [x, setX] = useState(() => qnum(query, 'x', 2, -20, 20))
   const [cards, setCards] = useState<Cards>(EMPTY)
@@ -55,9 +57,17 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
   const da = useDebounced(a, 140)
   const db = useDebounced(b, 140)
 
+  // Frame the curve when an example is chosen, in step with the debounced expressions.
+  const framed = useRef<string | null>(null)
   useEffect(() => {
-    if (size.w && !view.scale) setView(fitView({ w: size.w, h: size.h * 0.5 }, -5, 5, -4, 6))
-  }, [size.w, size.h, view.scale])
+    if (!size.w || !size.h) return
+    const pair = `${da}\n${db}`
+    if (framed.current === pair) return
+    const example = EXAMPLES.find((e) => e.a === da && e.b === db)
+    if (framed.current !== null && !example) return
+    framed.current = pair
+    setView(fitView({ w: size.w, h: Math.round(size.h * 0.5) }, ...(example?.frame ?? OPEN)))
+  }, [da, db, size.w, size.h])
 
   useEffect(() => {
     let live = true
@@ -98,7 +108,9 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
   useEffect(() => {
     if (!dwin) return
     let live = true
-    const opt = { from: dwin.x0, to: dwin.x1, samples: 600, yRange: [dwin.y0 - 20, dwin.y1 + 20] as [number, number] }
+    // Past the edges, so a pan shows curve at once instead of after the debounce.
+    const over = (dwin.x1 - dwin.x0) / 2
+    const opt = { from: dwin.x0 - over, to: dwin.x1 + over, samples: 1200, yRange: [dwin.y0 - 20, dwin.y1 + 20] as [number, number] }
     void Promise.all([ask('sample', { expr: da, ...opt }), db.trim() ? ask('sample', { expr: db, ...opt }) : null]).then(([ca, cb]) => {
       if (live) setCurves({ a: ca.ok ? ca.result : null, b: cb?.ok ? cb.result : null })
     })
@@ -131,12 +143,13 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
       g.globalAlpha = 1
     }
     if (curves.a) {
+      // A wide faint pass under the line: a canvas shadow here cost a long frame on every drag.
+      g.strokeStyle = css(inks.text, 0.16 * f)
+      g.lineWidth = 2.2 + 8 * f
+      strokeWorld(g, view, half, curves.a.segments)
       g.strokeStyle = css(inks.cool)
       g.lineWidth = 2.2
-      g.shadowColor = css(inks.text, 0.7 * f)
-      g.shadowBlur = 14 * f
-      strokeWorld(g, view, half, curves.a.segments)
-      g.shadowBlur = 0
+      g.stroke()
     }
   })
 
@@ -150,8 +163,8 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
         <Field label="A" name="a" value={a} onChange={setA} invalid={cards.error?.source === 'a'} wide />
         <Field label="B" name="b" value={b} onChange={setB} invalid={cards.error?.source === 'b'} wide />
         <Sep />
-        {PAIRS.map(([p, q], i) => (
-          <Chip key={i} on={a === p && b === q} onClick={() => { setA(p); setB(q) }}>{p}</Chip>
+        {EXAMPLES.map((e) => (
+          <Chip key={e.a} on={a === e.a && b === e.b} onClick={() => { setA(e.a); setB(e.b) }}>{e.a}</Chip>
         ))}
       </Tools>
       <div className="stage bench" ref={stageRef}>

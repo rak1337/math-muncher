@@ -45,11 +45,24 @@ export function Slider({ name, value, min, max, step, onChange, playing, onPlay,
   wide?: boolean
 }) {
   const id = useId()
+  // As wide as the widest value in the range: a readout that changes width shoves everything
+  // after it. Values near zero print longest (−0.000123), so those are sampled too, and the
+  // width only ever grows while the range stays the same.
+  const widest = useRef({ key: '', n: 1 })
+  const key = `${min} ${max}`
+  if (widest.current.key !== key) {
+    let n = 1
+    const span = max - min || 1
+    for (let k = 0; k <= 64; k++) n = Math.max(n, format(min + (span * k) / 64).length)
+    for (let e = 1; e <= 6; e++) n = Math.max(n, format(-span * 1.234567 * 10 ** -e).length, format(span * 1.234567 * 10 ** -e).length)
+    widest.current = { key, n }
+  }
+  const chars = (widest.current.n = Math.max(widest.current.n, format(value).length))
   return (
     <div className={`param${wide ? ' wide' : ''}`}>
       <label htmlFor={id}>{name}</label>
       <input id={id} type="range" min={min} max={max} step={step ?? (max - min) / 1000} value={value} onChange={(e) => onChange(Number(e.target.value))} />
-      <output htmlFor={id}>{format(value)}</output>
+      <output htmlFor={id} style={{ width: `${chars}ch` }}>{format(value)}</output>
       {onPlay && (
         <button className="play" onClick={onPlay} aria-pressed={!!playing} aria-label={playing ? 'Pause' : 'Play'}>
           {playing ? <PauseIcon /> : <PlayIcon />}

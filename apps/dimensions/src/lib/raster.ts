@@ -30,6 +30,6 @@ export function drawRaster(g: CanvasRenderingContext2D, r: Raster, view: View, s
   const [ax, ay] = toPx(view, size, r.x0, r.y1)
   const [bx, by] = toPx(view, size, r.x1, r.y0)
   g.imageSmoothingEnabled = smooth
-  g.imageSmoothingQuality = 'high'
+  g.imageSmoothingQuality = 'low'
   g.drawImage(r.canvas, ax, ay, bx - ax, by - ay)
 }

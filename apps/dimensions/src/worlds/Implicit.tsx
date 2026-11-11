@@ -9,7 +9,7 @@ import { discover } from '../lib/journal.ts'
 import { drawGrid, fitView, usePlane } from '../lib/plane.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Line, Problem, Reading, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import { bounds, fmt, toPx, type View } from '../view.ts'
+import { bounds, fmt, type View } from '../view.ts'
 
 const PRESETS: { name: string; expr: string; lo: number; hi: number }[] = [
   { name: 'Ripples', expr: 'sin(3 sqrt(x^2 + y^2)) / (1 + (x^2 + y^2) / 8)', lo: -0.7, hi: 0.7 },
@@ -41,6 +41,7 @@ export default function Implicit({ query }: { query: URLSearchParams }) {
   const [point, setPoint] = useState<{ x: number; y: number; px: number; py: number } | null>(null)
   const [value, setValue] = useState<{ x: number; y: number; v: number | null } | null>(null)
   const born = useRef(0)
+  const bornFor = useRef('')
   const swept = useRef(0)
 
   const equation = expr.includes('=')
@@ -53,14 +54,28 @@ export default function Implicit({ query }: { query: URLSearchParams }) {
   const dview = useDebounced(view, 100)
   const win = view.scale ? bounds(dview, size) : null
   const res = size.w > 700 ? 220 : 150
+  // Lines are computed past the edges, so a pan shows them at once instead of after the debounce.
+  const request = (margin: number) => {
+    if (!win) return null
+    const mx = (win.x1 - win.x0) * margin
+    const my = (win.y1 - win.y0) * margin
+    const k = 1 + 2 * margin
+    const nx = Math.round(res * k)
+    const ny = Math.max(2, Math.min(400, Math.floor(120000 / nx), Math.round((nx * size.h) / size.w)))
+    return { expr, x: [win.x0 - mx, win.x1 + mx] as [number, number], y: [win.y0 - my, win.y1 + my] as [number, number], nx, ny }
+  }
 
   const stack = useMemo(
     () =>
-      channel('contour', (out) => {
+      channel('contour', (out, args) => {
         if (!out.ok) return setError(out.error)
         setError(null)
         setLevels(out.result.levels)
-        born.current = performance.now()
+        // Levels arrive once per expression; a pan or a zoom must not replay it.
+        if (args.expr !== bornFor.current) {
+          bornFor.current = args.expr
+          born.current = performance.now()
+        }
       }),
     [],
   )
@@ -83,8 +98,8 @@ export default function Implicit({ query }: { query: URLSearchParams }) {
   }, [equation, count, lo, hi])
 
   useEffect(() => {
-    if (!win) return
-    stack({ expr, x: [win.x0, win.x1], y: [win.y0, win.y1], levels: list, nx: res, ny: Math.min(400, Math.max(2, Math.round((res * size.h) / size.w))) })
+    const r = request(0.3)
+    if (r) stack({ ...r, levels: list })
   }, [expr, list, win?.x0, win?.x1, win?.y0, win?.y1, res]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The sweeping level rides back and forth across the range.
@@ -100,7 +115,7 @@ export default function Implicit({ query }: { query: URLSearchParams }) {
 
   useEffect(() => {
     if (!win || equation) return setMoving(null)
-    one({ expr, x: [win.x0, win.x1], y: [win.y0, win.y1], levels: [c], nx: res, ny: Math.min(400, Math.max(2, Math.round((res * size.h) / size.w))) })
+    one({ ...request(0.1)!, levels: [c] })
   }, [c, expr, equation, win?.x0, win?.x1, win?.y0, win?.y1, res]) // eslint-disable-line react-hooks/exhaustive-deps
 
   usePlane(canvas, { view, size, setView, hover: (p) => setPoint(p && { x: p.wx, y: p.wy, px: p.px, py: p.py }) })
@@ -133,6 +148,15 @@ export default function Implicit({ query }: { query: URLSearchParams }) {
     drawGrid(g, view, size, inks, true, 0.6)
     g.lineCap = 'round'
     const age = (performance.now() - born.current) / 600
+    const ox = size.w / 2
+    const oy = size.h / 2
+    const ik = 1 / view.scale
+    const trace = (s: number[]) => {
+      for (let j = 0; j + 3 < s.length; j += 4) {
+        g.moveTo(ox + (s[j] - view.cx) * ik, oy - (s[j + 1] - view.cy) * ik)
+        g.lineTo(ox + (s[j + 2] - view.cx) * ik, oy - (s[j + 3] - view.cy) * ik)
+      }
+    }
     if (levels) {
       levels.forEach((L, i) => {
         const u = levels.length > 1 ? i / (levels.length - 1) : 0.5
@@ -142,34 +166,20 @@ export default function Implicit({ query }: { query: URLSearchParams }) {
         const near = moving ? Math.exp(-(((L.level - c) / ((hi - lo || 1) / 8)) ** 2)) : 0
         g.strokeStyle = css(along(inks, u), (equation ? 1 : 0.42 + 0.4 * near) * k)
         g.lineWidth = equation ? 2.6 : 1.1 + near
-        const s = L.segments
         g.beginPath()
-        for (let j = 0; j + 3 < s.length; j += 4) {
-          const [ax, ay] = toPx(view, size, s[j], s[j + 1])
-          const [bx, by] = toPx(view, size, s[j + 2], s[j + 3])
-          g.moveTo(ax, ay)
-          g.lineTo(bx, by)
-        }
+        trace(L.segments)
         g.stroke()
       })
     }
     if (moving && !equation) {
+      g.beginPath()
+      for (const L of moving) trace(L.segments)
+      g.strokeStyle = css(inks.text, 0.16)
+      g.lineWidth = 8
+      g.stroke()
       g.strokeStyle = css(inks.text)
       g.lineWidth = 2.6
-      g.shadowColor = css(inks.text, 0.7)
-      g.shadowBlur = 10
-      g.beginPath()
-      for (const L of moving) {
-        const s = L.segments
-        for (let j = 0; j + 3 < s.length; j += 4) {
-          const [ax, ay] = toPx(view, size, s[j], s[j + 1])
-          const [bx, by] = toPx(view, size, s[j + 2], s[j + 3])
-          g.moveTo(ax, ay)
-          g.lineTo(bx, by)
-        }
-      }
       g.stroke()
-      g.shadowBlur = 0
     }
   })
 

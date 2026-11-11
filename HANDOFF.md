@@ -101,6 +101,18 @@ The user asked to fix all of Chance: Galton, Walks, Bell, and the dice, coin, un
 - **Not checked:** real phones, Safari, Firefox, screen readers. There is no keyboard way to move the measuring point. Committed on the branch; not merged.
 - **Next step:** review on a real phone, then merge and add the Cloudflare secrets.
 
+## Smoothness pass (2026-11-11, committed on `dimensions-chance`, not merged)
+
+Changed: latest-wins channel now shows stale answers instead of starving under a steady stream; Complex and Fractals precompute per-pixel colouring so recolouring is a table lookup; Complex keeps its previous picture under a pan and Fractals keeps the sharp previous frame over the coarse pass; Level sets no longer replays its fade on pan and computes past the edges; Surfaces stopped allocating per quad and sorts packed keys without a comparator; Workbench examples each carry a frame that centres the curve, and curves are sampled past the edges.
+
+Passed: `npm run check`, `npm run build`. Headless Chrome, dev server: at 1440x900 DPR 2 and at 390x844 DPR 3, Level sets, Complex, Fractals, Workbench and Surfaces hold 60 fps at rest, drag, wheel, hover and slide. At 4x CPU throttle all hold 60 except Surfaces interaction (drag 57, wheel 53, slide 49; was 46, -, 39). Contact sheet of the five worlds in all four palettes and both atmospheres with reduced motion: no console errors, colours unchanged in formula.
+
+Not checked: real phones, Safari, Firefox, screen readers, production build in a browser. On phones the world-crossing icons sit over the Workbench plot (unchanged by this pass).
+
+Slider readouts now have a fixed width taken from their whole range, including near-zero values like −0.000123, and never shrink while the range holds. Before, the Level sets sweep changed the `c` readout's width every frame and the preset chips after it (Ripples, Two wells…) jittered about 10 px. A layout tracker over 200 frames in all sixteen worlds, desktop and phone, now finds no toolbar movement.
+
+Next: merge when the user approves.
+
 ## Known rough edges
 
 - The printer orders factors as written by the engine, which gives forms like `−2c e^(−x²) x` and `1 + x^4` next to `x^4 + 3`. A canonical ordering pass in `print.rs` would fix both.
