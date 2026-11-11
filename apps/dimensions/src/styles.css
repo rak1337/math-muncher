@@ -193,3 +193,5 @@ button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent
   .doors{top:6px;right:4px;gap:0}
   .door{width:46px;height:46px}
 }
+.legend{display:inline-flex;flex-wrap:wrap;gap:4px 16px}.legend>span{display:inline-flex;align-items:center;gap:6px}
+.dot-text{background:var(--text)}

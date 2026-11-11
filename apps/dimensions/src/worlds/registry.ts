@@ -26,6 +26,9 @@ export const WORLDS: WorldInfo[] = [
   { id: 'matrices', name: 'Matrices', x: -0.4, y: 0.64 },
   { id: 'numbers', name: 'Numbers', x: -0.82, y: -0.38 },
   { id: 'chance', name: 'Chance', x: -0.88, y: 0.3 },
+  { id: 'waves', name: 'Waves', x: 0.42, y: -0.02 },
+  { id: 'topology', name: 'Topology', x: 0.9, y: 0.74 },
+  { id: 'spin', name: 'Spin', x: 0.64, y: 0.3 },
 ]
 
 const EDGE_LIST = `curves-circle curves-series curves-workbench curves-implicit curves-complex
@@ -33,7 +36,8 @@ circle-epicycles circle-matrices circle-numbers series-epicycles series-workbenc
 complex-fractals complex-epicycles complex-flows fractals-attractors flows-attractors
 flows-physics flows-implicit flows-matrices attractors-physics implicit-surfaces
 implicit-workbench surfaces-hyperspace hyperspace-matrices workbench-matrices
-numbers-chance chance-physics`
+numbers-chance chance-physics waves-flows waves-implicit waves-complex
+topology-surfaces topology-hyperspace spin-physics spin-flows spin-matrices`
 
 export const EDGES: [string, string][] = EDGE_LIST.split(/\s+/).map((e) => e.split('-') as [string, string])
 
@@ -62,6 +66,9 @@ const IMPORTERS: Record<string, Importer> = {
   matrices: () => import('./Matrices.tsx'),
   numbers: () => import('./Numbers.tsx'),
   chance: () => import('./Chance.tsx'),
+  waves: () => import('./Waves.tsx'),
+  topology: () => import('./Topology.tsx'),
+  spin: () => import('./Spin.tsx'),
 }
 
 export const isWorld = (id: string | null): id is string => !!id && id in IMPORTERS

@@ -34,6 +34,11 @@ export const DISCOVERIES: Record<string, { world: string; label: string }> = {
   'numbers.clock': { world: 'numbers', label: 'Aligned the clocks' },
   'chance.galton': { world: 'chance', label: 'Dropped two thousand balls' },
   'chance.clt': { world: 'chance', label: 'Watched a bell appear' },
+  'waves.slit': { world: 'waves', label: 'Sent a wave through two slits' },
+  'waves.rain': { world: 'waves', label: 'Dropped a dozen stones' },
+  'topology.sweep': { world: 'topology', label: 'Counted a surface by sweeping it' },
+  'topology.kuiper': { world: 'topology', label: 'Met the saddle Boy cannot lose' },
+  'spin.flip': { world: 'spin', label: 'Watched a spinning handle flip' },
 }
 
 interface Journal {

@@ -306,4 +306,59 @@ export const GLYPHS: Record<string, Glyph> = {
     g.arc(Math.sin(t * 9) * r * 0.2, y, 2.2, 0, TAU)
     g.fill()
   },
+  waves(g, t, r, k) {
+    for (let i = 0; i < 4; i++) {
+      const s = ((t * 0.45 + i / 4) % 1)
+      g.strokeStyle = css(i % 2 ? k.warm : k.cool, 0.9 * (1 - s))
+      g.lineWidth = 1.4
+      g.beginPath()
+      g.arc(0, 0, r * (0.12 + s * 0.85), 0, TAU)
+      g.stroke()
+    }
+  },
+  topology(g, t, r, k) {
+    // A torus seen from the side, with the sweeping plane and the curve where it cuts.
+    const R = r * 0.55
+    const a = r * 0.25
+    g.strokeStyle = css(k.mid, 0.5)
+    g.lineWidth = 1
+    for (const [rx, ry] of [[R + a, (R + a) * 0.38], [R - a, (R - a) * 0.38]]) {
+      g.beginPath()
+      g.ellipse(0, 0, rx, ry, 0, 0, TAU)
+      g.stroke()
+    }
+    const h = Math.sin(t * 0.8) * a * 0.95
+    g.strokeStyle = css(k.text, 0.85)
+    g.lineWidth = 1.3
+    const w = Math.sqrt(Math.max(0, a * a - h * h))
+    for (const s of [1, -1]) {
+      g.beginPath()
+      g.ellipse(0, -h * 0.9, R + s * w, (R + s * w) * 0.38, 0, 0, TAU)
+      g.stroke()
+    }
+    g.strokeStyle = css(k.warm, 0.35)
+    g.beginPath()
+    g.moveTo(-r, -h * 0.9)
+    g.lineTo(r, -h * 0.9)
+    g.stroke()
+  },
+  spin(g, t, r, k) {
+    // A T-handle spinning about its middle axis, turning over every few seconds.
+    const flip = Math.cos(Math.PI * Math.tanh(Math.sin(t * 0.7) * 4) * 0.5 + Math.PI * 0.5)
+    const spin = t * 5
+    const bar = r * 0.75 * Math.cos(spin)
+    g.strokeStyle = css(k.cool)
+    g.lineWidth = 2.2
+    g.lineCap = 'round'
+    g.beginPath()
+    g.moveTo(-bar, 0)
+    g.lineTo(bar, 0)
+    g.stroke()
+    g.strokeStyle = css(k.warm)
+    g.beginPath()
+    g.moveTo(0, 0)
+    g.lineTo(0, flip * r * 0.65)
+    g.stroke()
+    g.lineCap = 'butt'
+  },
 }

@@ -56,7 +56,7 @@ The work was done autonomously and is to be explained afterwards.
 
 The user missed the many views of the old app and asked for them back, with motion and depth that pull people in.
 
-- **Atlas.** The home screen is a drifting constellation of 16 worlds, each node a live glyph. Hovering lights its links; Wander jumps to a random unseen world. Each world has doors to related worlds.
+- **Atlas.** The home screen is a drifting constellation of 19 worlds (16 at first; Waves, Topology and Spin were added later), each node a live glyph. Hovering lights its links; Wander jumps to a random unseen world. Each world has doors to related worlds.
 - **Worlds** (`apps/dimensions/src/worlds/`, listed in `registry.ts`): Curves (the old workspace), Circle, Series (Taylor, Fourier, Riemann), Workbench, Level sets, Complex plane, Fractals, Epicycles (draw any closed path), Flows, Attractors, Motion, Surfaces, Hyperspace, Matrices, Numbers, Chance. All maths comes from the engine ops added in f49687b; the app only draws.
 - **Journal.** 32 discoveries (`lib/journal.ts`, stored in localStorage) are found by playing, announced with a toast and collected in a bottom sheet.
 - **Shared pieces** in `lib/`: the canvas plane (pan, zoom, drag), colour from the palettes, frame and size hooks, hash routing for shareable state, and the common controls.
@@ -112,6 +112,18 @@ Not checked: real phones, Safari, Firefox, screen readers, production build in a
 Slider readouts now have a fixed width taken from their whole range, including near-zero values like −0.000123, and never shrink while the range holds. Before, the Level sets sweep changed the `c` readout's width every frame and the preset chips after it (Ripples, Two wells…) jittered about 10 px. A layout tracker over 200 frames in all sixteen worlds, desktop and phone, now finds no toolbar movement.
 
 Next: merge when the user approves.
+
+## Three new worlds: Waves, Topology, Spin (2026-11-11, committed on `dimensions-chance`, not merged)
+
+The user asked for the wave equation u_tt = c²∇²u with its leapfrog step, the Morse-theory sweep from a matharium post, and the spinning T-handle (Dzhanibekov effect) from a TheMathFlow post. The atlas now has nineteen worlds.
+
+- **Waves** (`wave` op, `wave.rs`). Leapfrog with optional damping, absorbing edges, walls, lenses (a local wave speed), drops and line or point tones. The op is stateless: frames come packed two symbols per cell, and a damped run restarts from rest a horizon before `from`. Scenes: ripple tank, double slit, single slit, lens, two sources, drum. The readout shows the update rule and the Courant number. Labelled numerical.
+- **Topology** (`morse` op, `morse.rs`). Nine surfaces: sphere, torus, double and triple torus, Boy's surface, cross-cap, Klein bottle, figure-8 Klein and the Möbius band. Each is meshed, and the critical points of the height carry their Banchoff index, so minima − saddles + maxima = V − E + F = χ, exactly, at detail 1 to 3. A plane sweeps all nine at once; rings are the level sets, and each critical point flashes as the plane crosses it. A running Σ climbs to χ. Tap a surface (or press 1–9) to fill the stage with its finer mesh; hover for V − E + F, the counts, and the genus or cross-caps.
+- **Spin** (the existing `ode` op). Euler's equations plus a quaternion, I = (1, I₂, 3), RK4 at dt 0.004. Choose the long, middle or flat axis and a nudge. About the middle axis the handle flips periodically; the readout counts the flips and their period, and shows the drift of |L| and E (about 1e-8 to 1e-7, numerical). Polhodes are drawn exactly on the momentum sphere, with the separatrix in warm.
+- **Fixed during checking:** the ode parser reads `w1` as w times 1, so the variables are `w_1`, `q_a` and the constants `I_1`. On phones the Topology cells stack Σ over χ, the readout has its own room, and the grid stays clear of the crossing rail.
+- **Checked** in the in-app browser (dev server, pane hidden so frames were throttled): all three worlds at desktop width and at 375x812 with no console errors and no page overflow; Moonlight, Aurora (Quiet), Ultraviolet and Solar dust; Topology hover and focus with the detail-2 mesh (Boy: 513 − 1536 + 1024 = 1); the first Spin flip at t ≈ 3.1 s. `npm run check` and `npm run build` pass.
+- **Not checked:** real phones, Safari, Firefox, frame rate in a visible window, the production build in a browser.
+- **Next step:** merge when the user approves.
 
 ## Known rough edges
 

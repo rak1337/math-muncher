@@ -27,7 +27,7 @@ pub const MAX_REQUEST_BYTES: usize = 64 * 1024;
 const MAX_INTEGRATE_EVALUATIONS: usize = 200_000;
 const MAX_ORDER: u32 = 8;
 
-const OPS: [&str; 26] = [
+const OPS: [&str; 28] = [
     "capabilities",
     "parse",
     "simplify",
@@ -54,6 +54,8 @@ const OPS: [&str; 26] = [
     "matrix",
     "number",
     "chance",
+    "wave",
+    "morse",
 ];
 
 /// A rewrite that met a division by zero (0/0, 1/0) is undefined, not a number.
@@ -154,6 +156,8 @@ fn run(request: &str) -> Result<Json> {
         "matrix" => crate::explore::matrix(&req),
         "number" => crate::explore::number(&req),
         "chance" => crate::explore::chance(&req),
+        "wave" => crate::explore::wave(&req),
+        "morse" => crate::explore::morse(&req),
         other => Err(Error::new(
             ErrorKind::Unsupported,
             format!("Unknown op \"{other}\""),
