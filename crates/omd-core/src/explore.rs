@@ -1165,12 +1165,14 @@ pub fn chance(req: &Json) -> Result<Json> {
                 return Err(Error::budget("Too many steps for this many walkers"));
             }
             let w = chance::walk(dims, steps, walkers, s);
-            Json::obj().set(
-                "walks",
-                w.into_iter()
-                    .map(|p| Json::Arr(p.into_iter().map(|v| Json::Num(v as f64)).collect()))
-                    .collect::<Vec<_>>(),
-            )
+            Json::obj()
+                .set("rms", rounded(chance::rms(&w, dims), 6))
+                .set(
+                    "walks",
+                    w.into_iter()
+                        .map(|p| Json::Arr(p.into_iter().map(|v| Json::Num(v as f64)).collect()))
+                        .collect::<Vec<_>>(),
+                )
         }
         "clt" => {
             let d = Dist::from_name(req.get("dist").and_then(Json::as_str).unwrap_or("dice"))
@@ -1184,29 +1186,39 @@ pub fn chance(req: &Json) -> Result<Json> {
             }
             let bins = count(req, "bins", 40, 2, 120)?;
             let (mu, var) = d.moments();
-            let sd = (var / n as f64).sqrt();
-            let (lo, hi) = match d {
-                Dist::Uniform | Dist::Coin => (0.0, 1.0),
-                Dist::Dice => (1.0, 6.0),
-                Dist::Exponential => (0.0, mu + 6.0 * sd),
-            };
-            let means = chance::sample_means(d, n, trials, s);
-            let mut hist = vec![0u32; bins];
-            for &m in &means {
-                let k = (((m - lo) / (hi - lo)) * bins as f64)
-                    .floor()
-                    .clamp(0.0, bins as f64 - 1.0);
-                hist[k as usize] += 1;
-            }
+            let sampled = chance::sample_means(d, n, trials, s, 40);
+            let means = sampled.means;
+            let hist = chance::histogram(d, n, &means, bins);
             let mean = means.iter().sum::<f64>() / trials as f64;
             let variance =
                 means.iter().map(|m| (m - mean).powi(2)).sum::<f64>() / (trials.max(2) - 1) as f64;
+            let (axis_lo, axis_hi) = d.axis();
+            let (xs, ps): (Vec<f64>, Vec<f64>) = d.parent().into_iter().unzip();
             Json::obj()
+                .set("n", n as f64)
+                .set("trials", trials as f64)
                 .set(
                     "histogram",
-                    Json::Arr(hist.into_iter().map(|v| Json::Num(v as f64)).collect()),
+                    Json::Arr(
+                        hist.counts
+                            .into_iter()
+                            .map(|v| Json::Num(v as f64))
+                            .collect(),
+                    ),
                 )
-                .set("range", Json::Arr(vec![lo.into(), hi.into()]))
+                .set("range", Json::Arr(vec![hist.lo.into(), hist.hi.into()]))
+                .set("outside", hist.outside as f64)
+                .set("normal", rounded(hist.normal, 7))
+                .set("axis", Json::Arr(vec![axis_lo.into(), axis_hi.into()]))
+                .set("discrete", d.least().is_some())
+                .set(
+                    "parent",
+                    Json::obj()
+                        .set("x", rounded(xs, 7))
+                        .set("p", rounded(ps, 7))
+                        .build(),
+                )
+                .set("draws", rounded(sampled.draws, 6))
                 .set("means", rounded(means.into_iter().take(500), 7))
                 .set("mean", mean)
                 .set("variance", variance)
@@ -1216,6 +1228,241 @@ pub fn chance(req: &Json) -> Result<Json> {
         _ => return Err(Error::invalid("\"experiment\" must be galton, walk or clt")),
     };
     Ok(out.set("seed", s as f64).set("evidence", "sampled").build())
+}
+
+// ---------- waves ----------
+
+/// Up to `max` objects under `key` (absent means none).
+fn objects<'a>(req: &'a Json, key: &str, max: usize) -> Result<Vec<&'a Json>> {
+    match req.get(key) {
+        None | Some(Json::Null) => Ok(Vec::new()),
+        Some(Json::Arr(v)) if v.len() <= max => Ok(v.iter().collect()),
+        Some(Json::Arr(_)) => Err(Error::budget(format!(
+            "\"{key}\" holds at most {max} items"
+        ))),
+        _ => Err(Error::invalid(format!("\"{key}\" must be an array"))),
+    }
+}
+
+fn within(req: &Json, key: &str, default: f64, lo: f64, hi: f64) -> Result<f64> {
+    let v = num_or(req, key, default)?;
+    if !(lo..=hi).contains(&v) {
+        return Err(Error::invalid(format!(
+            "\"{key}\" must be from {lo} to {hi}"
+        )));
+    }
+    Ok(v)
+}
+
+pub fn wave(req: &Json) -> Result<Json> {
+    use crate::wave::{self, Drop, Lens, Scene, Tone};
+    let width = count(req, "width", 160, 8, wave::MAX_SIDE)?;
+    let height = count(req, "height", 120, 8, wave::MAX_SIDE)?;
+    if width * height > wave::MAX_CELLS {
+        return Err(Error::budget(format!(
+            "The tank holds at most {} cells",
+            wave::MAX_CELLS
+        )));
+    }
+    let (w, h) = (width as f64, height as f64);
+    let c = within(req, "c", 1.0, 0.01, 10.0)?;
+    let dt = within(req, "dt", 0.5, 0.001, 10.0)?;
+    if c * dt > wave::CFL + 1e-12 {
+        return Err(Error::invalid(format!(
+            "c·dt is {}, above the CFL limit 1/√2 ≈ 0.7071, where the scheme blows up",
+            round_sig(c * dt, 4)
+        )));
+    }
+    let damping = within(req, "damping", 0.0, 0.0, 2.0)?;
+    let open = req.get("open").and_then(Json::as_bool).unwrap_or(false);
+    let walls = objects(req, "walls", 64)?
+        .into_iter()
+        .map(|r| match r {
+            Json::Arr(v) if v.len() == 4 => {
+                let mut q = [0usize; 4];
+                for (k, x) in v.iter().enumerate() {
+                    match x.as_f64() {
+                        Some(x) if x.fract() == 0.0 && (0.0..=4096.0).contains(&x) => {
+                            q[k] = x as usize
+                        }
+                        _ => {
+                            return Err(Error::invalid(
+                                "Each wall is [x0, y0, x1, y1] in whole cells",
+                            ));
+                        }
+                    }
+                }
+                Ok(q)
+            }
+            _ => Err(Error::invalid(
+                "Each wall is [x0, y0, x1, y1] in whole cells",
+            )),
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let lenses = objects(req, "lenses", 8)?
+        .into_iter()
+        .map(|l| {
+            Ok(Lens {
+                x: within(l, "x", w / 2.0, 0.0, w)?,
+                y: within(l, "y", h / 2.0, 0.0, h)?,
+                r: within(l, "r", 10.0, 0.5, w.max(h))?,
+                n: within(l, "n", 1.5, 1.0, 4.0)?,
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let step = |o: &Json, key: &str| -> Result<usize> { count(o, key, 0, 0, 10_000_000) };
+    let drops = objects(req, "drops", 64)?
+        .into_iter()
+        .map(|d| {
+            Ok(Drop {
+                x: within(d, "x", w / 2.0, 0.0, w)?,
+                y: within(d, "y", h / 2.0, 0.0, h)?,
+                at: step(d, "at")?,
+                amp: within(d, "amp", 1.0, -10.0, 10.0)?,
+                width: within(d, "width", 2.5, 0.5, 20.0)?,
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let tones = objects(req, "tones", 8)?
+        .into_iter()
+        .map(|t| {
+            let (fx, fy) = pair(t, "from")?;
+            let (tx, ty) = pair(t, "to")?;
+            let inside = |x: f64, y: f64| (0.0..=w).contains(&x) && (0.0..=h).contains(&y);
+            if !inside(fx, fy) || !inside(tx, ty) {
+                return Err(Error::invalid("A tone's ends must lie in the tank"));
+            }
+            Ok(Tone {
+                from: (fx, fy),
+                to: (tx, ty),
+                at: step(t, "at")?,
+                amp: within(t, "amp", 1.0, -10.0, 10.0)?,
+                period: within(t, "period", 12.0, 2.0 * dt, 1000.0)?,
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let from = count(req, "from", 0, 0, 10_000_000)?;
+    let frames = count(req, "frames", 60, 1, 240)?;
+    let every = count(req, "every", 2, 1, 64)?;
+    if frames * width * height > 4_000_000 {
+        return Err(Error::budget("At most 4,000,000 cells across all frames"));
+    }
+    let range = within(req, "range", 1.0, 1e-6, 1e6)?;
+    let scene = Scene {
+        width,
+        height,
+        c,
+        dt,
+        damping,
+        open,
+        walls,
+        lenses,
+        drops,
+        tones,
+    };
+    if scene.work(from, frames, every) > wave::MAX_WORK {
+        return Err(Error::budget(
+            "This stretch needs too many steps from rest; start again or add damping",
+        ));
+    }
+    let take = scene.run(from, frames, every);
+    let mut clamped = 0;
+    let packed: Vec<Json> = take
+        .frames
+        .iter()
+        .map(|f| {
+            let (s, k) = wave::pack(f, range);
+            clamped += k;
+            Json::from(s)
+        })
+        .collect();
+    Ok(Json::obj()
+        .set("width", width)
+        .set("height", height)
+        .set("from", from)
+        .set("every", every)
+        .set("start", take.start)
+        .set("frames", Json::Arr(packed))
+        .set("energy", rounded(take.energy, 9))
+        .set("range", range)
+        .set("clamped", clamped)
+        .set("courant", round_sig(c * dt, 6))
+        .set("evidence", "numerical")
+        .build())
+}
+
+// ---------- topology ----------
+
+pub fn morse(req: &Json) -> Result<Json> {
+    use crate::morse::{self, Kind, Surface};
+    let name = req.get("surface").and_then(Json::as_str).unwrap_or("torus");
+    let s = Surface::from_name(name).ok_or_else(|| {
+        Error::invalid(format!(
+            "\"surface\" must be one of {}",
+            morse::ALL.map(|s| s.name()).join(", ")
+        ))
+    })?;
+    let detail = count(req, "detail", 1, 1, 3)?;
+    let m = morse::build(s, detail);
+    let f = morse::study(&m);
+    let total = |k: Kind| -> i64 {
+        f.criticals
+            .iter()
+            .filter(|c| c.kind == k)
+            .map(|c| c.index.unsigned_abs() as i64)
+            .sum()
+    };
+    let criticals: Vec<Json> = f
+        .criticals
+        .iter()
+        .map(|c| {
+            Json::obj()
+                .set("vertex", c.vertex)
+                .set(
+                    "kind",
+                    match c.kind {
+                        Kind::Minimum => "minimum",
+                        Kind::Saddle => "saddle",
+                        Kind::Maximum => "maximum",
+                    },
+                )
+                .set("index", c.index as i64)
+                .build()
+        })
+        .collect();
+    // χ = 2 − 2g − b for an orientable surface, χ = 2 − k − b otherwise.
+    let rest = 2 - f.euler - f.boundaries as i64;
+    let mut out = Json::obj()
+        .set("surface", s.name())
+        .set("positions", rounded(m.pos.iter().flatten().copied(), 5))
+        .set(
+            "triangles",
+            Json::Arr(m.tris.iter().flatten().map(|&v| v.into()).collect()),
+        )
+        .set("criticals", Json::Arr(criticals))
+        .set(
+            "counts",
+            Json::obj()
+                .set("minima", total(Kind::Minimum))
+                .set("saddles", total(Kind::Saddle))
+                .set("maxima", total(Kind::Maximum))
+                .build(),
+        )
+        .set("vertices", f.vertices)
+        .set("edges", f.edges)
+        .set("faces", f.faces)
+        .set("euler", f.euler)
+        .set("orientable", f.orientable)
+        .set("boundaries", f.boundaries);
+    out = if f.orientable {
+        out.set("genus", rest / 2)
+    } else {
+        out.set("crosscaps", rest)
+    };
+    Ok(out
+        .set("evidence", "exact")
+        .set("positionEvidence", "numerical")
+        .build())
 }
 
 #[cfg(test)]
@@ -1262,12 +1509,24 @@ mod tests {
         ok(r#"{"op":"number","task":"crt","residues":[2,3,2],"moduli":[3,5,7]}"#);
         ok(r#"{"op":"chance","experiment":"clt","dist":"dice","n":5,"trials":100}"#);
         ok(r#"{"op":"chance","experiment":"galton","rows":10,"balls":50}"#);
+        let r = ok(
+            r#"{"op":"wave","width":40,"height":30,"drops":[{"x":20,"y":15}],"frames":3,"every":4}"#,
+        );
+        assert!(r.contains("\"evidence\":\"numerical\"") && !r.contains("\\"));
+        let r = ok(r#"{"op":"morse","surface":"triple-torus"}"#);
+        assert!(r.contains("\"euler\":-4") && r.contains("\"genus\":3"));
+        let r = ok(r#"{"op":"morse","surface":"klein"}"#);
+        assert!(r.contains("\"crosscaps\":2") && r.contains("\"orientable\":false"));
         for bad in [
             r#"{"op":"grid","expr":"x","x":[0,1],"y":[0,1],"nx":400,"ny":400}"#,
             r#"{"op":"fractal","width":512,"height":512}"#,
             r#"{"op":"ode","vars":["x"],"rates":["x"],"initial":[[1],[1],[1],[1],[1],[1],[1],[1],[1]],"dt":0.001,"steps":50000,"every":1}"#,
             r#"{"op":"complex.contour","expr":"1/z","radius":1,"center":[1,0],"points":16}"#,
             r#"{"op":"polytope","dim":9}"#,
+            r#"{"op":"wave","c":1,"dt":0.8}"#,
+            r#"{"op":"wave","width":300,"height":300}"#,
+            r#"{"op":"wave","from":9000000,"frames":10}"#,
+            r#"{"op":"morse","surface":"pretzel"}"#,
             r#"{"op":"contour","expr":"x + = y","x":[0,1],"y":[0,1]}"#,
         ] {
             assert!(handle(bad).starts_with("{\"ok\":false"), "{bad}");

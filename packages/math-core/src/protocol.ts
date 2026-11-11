@@ -205,6 +205,92 @@ export interface Polytope {
   evidence: 'exact'
 }
 
+export interface WaveDrop {
+  x?: number
+  y?: number
+  /** The step at which it is released from rest. */
+  at?: number
+  amp?: number
+  width?: number
+}
+
+export interface WaveTone {
+  from: [number, number]
+  to: [number, number]
+  at?: number
+  amp?: number
+  period?: number
+}
+
+export interface WaveScene {
+  width?: number
+  height?: number
+  c?: number
+  dt?: number
+  damping?: number
+  open?: boolean
+  /** `[x0, y0, x1, y1)` in whole cells. */
+  walls?: [number, number, number, number][]
+  lenses?: { x?: number; y?: number; r?: number; n?: number }[]
+  drops?: WaveDrop[]
+  tones?: WaveTone[]
+}
+
+export interface WaveTake {
+  width: number
+  height: number
+  from: number
+  every: number
+  /** The step the run started from rest (later than 0 once damping has erased the past). */
+  start: number
+  /** Two symbols per cell, row 0 first; see `unpackWave`. */
+  frames: string[]
+  energy: number[]
+  range: number
+  clamped: number
+  courant: number
+  evidence: 'numerical'
+}
+
+export type MorseSurface =
+  | 'sphere'
+  | 'torus'
+  | 'double-torus'
+  | 'triple-torus'
+  | 'boy'
+  | 'cross-cap'
+  | 'klein'
+  | 'figure-8-klein'
+  | 'mobius'
+
+export interface MorseCritical {
+  vertex: number
+  kind: 'minimum' | 'saddle' | 'maximum'
+  /** +1 at an extremum, −k at a k-fold saddle. */
+  index: number
+}
+
+export interface MorseMesh {
+  surface: MorseSurface
+  /** Flat x y z; z is the height being swept, all within [−1, 1]. */
+  positions: number[]
+  /** Flat vertex index triples. */
+  triangles: number[]
+  /** Sorted by height. */
+  criticals: MorseCritical[]
+  counts: { minima: number; saddles: number; maxima: number }
+  vertices: number
+  edges: number
+  faces: number
+  euler: number
+  orientable: boolean
+  boundaries: number
+  genus?: number
+  crosscaps?: number
+  evidence: 'exact'
+  positionEvidence: 'numerical'
+}
+
 export interface ExactNumber {
   value: number
   text: string
@@ -251,8 +337,25 @@ export interface ChanceResult {
   bins?: number[]
   expected?: number[]
   walks?: number[][]
+  /** Root-mean-square distance from the start after each step. */
+  rms?: number[]
+  /** Draws per trial and number of trials in a `clt` run. */
+  n?: number
+  trials?: number
   histogram?: number[]
+  /** Exact extent of `histogram`; discrete bars are centred on values the mean can take. */
   range?: [number, number]
+  /** Means that fell outside `range`. */
+  outside?: number
+  /** The normal limit's probability per bin. */
+  normal?: number[]
+  /** The stretch of the number line one draw is shown on. */
+  axis?: [number, number]
+  discrete?: boolean
+  /** The law of one draw: probabilities when `discrete`, density samples otherwise. */
+  parent?: { x: number[]; p: number[] }
+  /** Draws of the first 40 trials, `n` per trial. */
+  draws?: number[]
   means?: number[]
   mean?: number
   variance?: number
@@ -356,7 +459,10 @@ export interface Ops {
   matrix: [{ entries: (number | string)[][] }, MatrixFacts]
   number: [NumberTask[0], NumberTask[1] & { evidence: 'exact' }]
   chance: [ChanceRequest, ChanceResult]
+  wave: [WaveScene & { from?: number; frames?: number; every?: number; range?: number }, WaveTake]
+  morse: [{ surface?: MorseSurface; detail?: 1 | 2 | 3 }, MorseMesh]
 }
+
 
 export type Op = keyof Ops
 export type RequestOf<O extends Op> = Ops[O][0]

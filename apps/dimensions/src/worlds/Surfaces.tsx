@@ -22,6 +22,15 @@ const PRESETS: [string, string, number][] = [
 ]
 
 const N = 58
+const HEIGHTS = 64
+const LIGHTS = 96
+
+// Reused every frame: three thousand quads must not allocate.
+const SX = new Float32Array(N * N)
+const SY = new Float32Array(N * N)
+const DEPTH = new Float32Array(N * N)
+// Far to near: depth and index packed in one number, so the sort needs no comparator.
+const ORDER = new Float64Array((N - 1) * (N - 1))
 
 export default function Surfaces({ query }: { query: URLSearchParams }) {
   const inks = useInks()
@@ -38,6 +47,8 @@ export default function Surfaces({ query }: { query: URLSearchParams }) {
   const angle = useRef({ yaw: -0.7, pitch: 0.55 })
   const zoom = useRef(1)
   const moved = useRef(0)
+  // Colour strings, built once per height and light and per palette.
+  const tints = useMemo(() => ({ fill: new Array<string>(HEIGHTS * LIGHTS), wire: new Array<string>(HEIGHTS * LIGHTS) }), [inks]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useShare('surfaces', { f: expr, r: extent, t: play ? null : t })
 
@@ -94,6 +105,8 @@ export default function Surfaces({ query }: { query: URLSearchParams }) {
     return () => c.removeEventListener('wheel', wheel)
   }, [])
 
+  const tint = (height: number, shade: number) => css(mix(mix(inks.base, along(inks, height), 0.35 + shade * 0.65), inks.text, Math.pow(shade, 12) * 0.5))
+
   useFrame(() => {
     const cv = canvas.current
     const gr = grid.current
@@ -109,7 +122,6 @@ export default function Surfaces({ query }: { query: URLSearchParams }) {
     const zmid = (gr.max + gr.min) / 2
     const S = Math.min(size.w, size.h) * 0.36 * zoom.current
     const cam = 4
-    const sx = new Float32Array(N * N), sy2 = new Float32Array(N * N), dep = new Float32Array(N * N)
     const X = (i: number) => (i / (N - 1)) * 2 - 1
     for (let j = 0; j < N; j++)
       for (let i = 0; i < N; i++) {
@@ -122,24 +134,25 @@ export default function Surfaces({ query }: { query: URLSearchParams }) {
         const ty = ry * cp - zz * sp
         const tz = ry * sp + zz * cp
         const persp = cam / (cam + ty)
-        sx[k] = size.w / 2 + rx * S * persp
-        sy2[k] = size.h * 0.54 - tz * S * persp
-        dep[k] = ty
+        SX[k] = size.w / 2 + rx * S * persp
+        SY[k] = size.h * 0.54 - tz * S * persp
+        DEPTH[k] = ty
       }
     // Quads, far to near.
-    const quads: [number, number][] = []
+    let count = 0
     for (let j = 0; j < N - 1; j++)
       for (let i = 0; i < N - 1; i++) {
         const k = j * N + i
-        const d = dep[k] + dep[k + 1] + dep[k + N] + dep[k + N + 1]
+        const d = DEPTH[k] + DEPTH[k + 1] + DEPTH[k + N] + DEPTH[k + N + 1]
         if (Number.isNaN(d)) continue
-        quads.push([k, d])
+        ORDER[count++] = Math.round((64 - d) * 1e5) * 4096 + k
       }
-    quads.sort((a, b) => b[1] - a[1])
+    const order = ORDER.subarray(0, count).sort()
     const light = [0.4, -0.5, 0.75]
     const h = 2 / (N - 1)
     g.lineJoin = 'round'
-    for (const [k] of quads) {
+    for (let q = 0; q < count; q++) {
+      const k = order[q] % 4096
       const z00 = gr.z[k], z10 = gr.z[k + 1], z01 = gr.z[k + N], z11 = gr.z[k + N + 1]
       const dzx = ((z10 - z00 + z11 - z01) / 2) * zs
       const dzy = ((z01 - z00 + z11 - z10) / 2) * zs
@@ -150,22 +163,24 @@ export default function Surfaces({ query }: { query: URLSearchParams }) {
       const rny = nx * sy + ny * cy
       const shade = Math.max(0, rnx * light[0] + rny * light[1] + nz * light[2])
       const height = ((z00 + z11) / 2 - gr.min) / span
-      const base = along(inks, height)
-      const c = mix(mix(inks.base, base, 0.35 + shade * 0.65), inks.text, Math.pow(shade, 12) * 0.5)
+      const hi = Math.max(0, Math.min(HEIGHTS - 1, Math.round(height * (HEIGHTS - 1))))
+      const li = Math.max(0, Math.min(LIGHTS - 1, Math.round(shade * (LIGHTS - 1))))
+      const key = hi * LIGHTS + li
       g.beginPath()
-      g.moveTo(sx[k], sy2[k])
-      g.lineTo(sx[k + 1], sy2[k + 1])
-      g.lineTo(sx[k + N + 1], sy2[k + N + 1])
-      g.lineTo(sx[k + N], sy2[k + N])
+      g.moveTo(SX[k], SY[k])
+      g.lineTo(SX[k + 1], SY[k + 1])
+      g.lineTo(SX[k + N + 1], SY[k + N + 1])
+      g.lineTo(SX[k + N], SY[k + N])
       g.closePath()
       if (wire) {
-        g.strokeStyle = css(base, 0.25 + shade * 0.6)
+        g.strokeStyle = tints.wire[key] ??= css(along(inks, hi / (HEIGHTS - 1)), 0.25 + (li / (LIGHTS - 1)) * 0.6)
         g.lineWidth = 0.7
         g.stroke()
       } else {
-        g.fillStyle = css(c)
+        const c = (tints.fill[key] ??= tint(hi / (HEIGHTS - 1), li / (LIGHTS - 1)))
+        g.fillStyle = c
         g.fill()
-        g.strokeStyle = css(c)
+        g.strokeStyle = c
         g.lineWidth = 0.6
         g.stroke()
       }

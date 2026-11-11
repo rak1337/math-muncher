@@ -56,7 +56,7 @@ The work was done autonomously and is to be explained afterwards.
 
 The user missed the many views of the old app and asked for them back, with motion and depth that pull people in.
 
-- **Atlas.** The home screen is a drifting constellation of 16 worlds, each node a live glyph. Hovering lights its links; Wander jumps to a random unseen world. Each world has doors to related worlds.
+- **Atlas.** The home screen is a drifting constellation of 19 worlds (16 at first; Waves, Topology and Spin were added later), each node a live glyph. Hovering lights its links; Wander jumps to a random unseen world. Each world has doors to related worlds.
 - **Worlds** (`apps/dimensions/src/worlds/`, listed in `registry.ts`): Curves (the old workspace), Circle, Series (Taylor, Fourier, Riemann), Workbench, Level sets, Complex plane, Fractals, Epicycles (draw any closed path), Flows, Attractors, Motion, Surfaces, Hyperspace, Matrices, Numbers, Chance. All maths comes from the engine ops added in f49687b; the app only draws.
 - **Journal.** 32 discoveries (`lib/journal.ts`, stored in localStorage) are found by playing, announced with a toast and collected in a bottom sheet.
 - **Shared pieces** in `lib/`: the canvas plane (pan, zoom, drag), colour from the palettes, frame and size hooks, hash routing for shareable state, and the common controls.
@@ -87,6 +87,43 @@ The user reported that the theme was misapplied (header and body looked like dif
 - **Pointing measures.** Follow is gone. `Reading` in `lib/ui.tsx` puts the measurement beside the pointer and stays inside the stage. Curves reads x, f, f′ and snaps to roots and turning points within 18 px. Complex, Flows, Fractals, Level sets and the prime spirals read their own values. Evidence labels stay on every reading except plain coordinates in Fractals. On touch a tap pins a reading and a second tap on it dismisses it.
 - **Checked** in headless Chrome: Curves in all 4 palettes and both atmospheres; Complex, Fractals, the atlas and Area in other palettes; all 16 worlds at 1285x800 (audit at 1280x800) and 390x844 with no console errors, no page overflow and 60 fps; emulated touch pin and dismiss in the six pointer worlds; snapping to a root; readings stay in the stage at all four corners. `npm run check` and `npm run build` pass.
 - **Not checked:** real phones, Safari, Firefox, screen readers. Readings need a mouse or touch; there is no keyboard way to move the measuring point.
+
+## Dimensions Chance on 2026-11-11 (branch `dimensions-chance`)
+
+The user asked to fix all of Chance: Galton, Walks, Bell, and the dice, coin, uniform and exponential sources.
+
+- **Engine.** `chance` now bins means with `histogram`: the window is the mean plus or minus 4.2 sd, clipped to the distribution's axis, and values past it are counted as `outside`, never clamped into the end bars. Dice and coin means get one bar per reachable value, grouped at large n. The response gained `rms`, `n`, `trials`, `outside`, `normal`, `axis`, `discrete`, `parent` and `draws` (see PROTOCOL.md).
+- **Galton.** Balls fall at an accelerating rate and continue down the channels to their stack. Each bin shows its expected height. Pointing at a bin shows its count, its expected count and up to 60 routes.
+- **Walks.** Fixed scale, so the picture does not rescale mid-run. Bright heads, a measured rms ring and a dashed sqrt(n) ring. Steps are capped by walkers so the request stays in budget.
+- **Bell.** The source is drawn at the top: die faces, coins, or the density. The first 40 trials show their draws collapsing into a mean that falls through a funnel, then the histogram fades in. Play on n runs up to 100.
+- **Rule.** Sliders jump to the finished picture. A new experiment, source or seed plays from the start.
+- **Checked** in headless Chrome: every source at n = 1, 2, 4, 30, 100; Galton rows 2, 12 and 30, 5000 balls, p = 0.15; walks with 1, 8 and 16 walkers; 1285x800 and 390x844, plus Bell and Galton at 844x390; no console errors and no page overflow. Sample means and variances match theory. Over 200 seeds, mean squared displacement divided by n is 0.97 to 1.01 with the expected spread. All 4 palettes and both atmospheres in each mode. Readings stay inside the stage. Emulated touch pin and dismiss, Play, Again, the steps cap. 60 fps with a worst frame of 17 ms in the heaviest cases. `npm run check` and `npm run build` pass.
+- **Not checked:** real phones, Safari, Firefox, screen readers. There is no keyboard way to move the measuring point. Committed on the branch; not merged.
+- **Next step:** review on a real phone, then merge and add the Cloudflare secrets.
+
+## Smoothness pass (2026-11-11, committed on `dimensions-chance`, not merged)
+
+Changed: latest-wins channel now shows stale answers instead of starving under a steady stream; Complex and Fractals precompute per-pixel colouring so recolouring is a table lookup; Complex keeps its previous picture under a pan and Fractals keeps the sharp previous frame over the coarse pass; Level sets no longer replays its fade on pan and computes past the edges; Surfaces stopped allocating per quad and sorts packed keys without a comparator; Workbench examples each carry a frame that centres the curve, and curves are sampled past the edges.
+
+Passed: `npm run check`, `npm run build`. Headless Chrome, dev server: at 1440x900 DPR 2 and at 390x844 DPR 3, Level sets, Complex, Fractals, Workbench and Surfaces hold 60 fps at rest, drag, wheel, hover and slide. At 4x CPU throttle all hold 60 except Surfaces interaction (drag 57, wheel 53, slide 49; was 46, -, 39). Contact sheet of the five worlds in all four palettes and both atmospheres with reduced motion: no console errors, colours unchanged in formula.
+
+Not checked: real phones, Safari, Firefox, screen readers, production build in a browser. On phones the world-crossing icons sit over the Workbench plot (unchanged by this pass).
+
+Slider readouts now have a fixed width taken from their whole range, including near-zero values like −0.000123, and never shrink while the range holds. Before, the Level sets sweep changed the `c` readout's width every frame and the preset chips after it (Ripples, Two wells…) jittered about 10 px. A layout tracker over 200 frames in all sixteen worlds, desktop and phone, now finds no toolbar movement.
+
+Next: merge when the user approves.
+
+## Three new worlds: Waves, Topology, Spin (2026-11-11, committed on `dimensions-chance`, not merged)
+
+The user asked for the wave equation u_tt = c²∇²u with its leapfrog step, the Morse-theory sweep from a matharium post, and the spinning T-handle (Dzhanibekov effect) from a TheMathFlow post. The atlas now has nineteen worlds.
+
+- **Waves** (`wave` op, `wave.rs`). Leapfrog with optional damping, absorbing edges, walls, lenses (a local wave speed), drops and line or point tones. The op is stateless: frames come packed two symbols per cell, and a damped run restarts from rest a horizon before `from`. Scenes: ripple tank, double slit, single slit, lens, two sources, drum. The readout shows the update rule and the Courant number. Labelled numerical.
+- **Topology** (`morse` op, `morse.rs`). Nine surfaces: sphere, torus, double and triple torus, Boy's surface, cross-cap, Klein bottle, figure-8 Klein and the Möbius band. Each is meshed, and the critical points of the height carry their Banchoff index, so minima − saddles + maxima = V − E + F = χ, exactly, at detail 1 to 3. A plane sweeps all nine at once; rings are the level sets, and each critical point flashes as the plane crosses it. A running Σ climbs to χ. Tap a surface (or press 1–9) to fill the stage with its finer mesh; hover for V − E + F, the counts, and the genus or cross-caps.
+- **Spin** (the existing `ode` op). Euler's equations plus a quaternion, I = (1, I₂, 3), RK4 at dt 0.004. Choose the long, middle or flat axis and a nudge. About the middle axis the handle flips periodically; the readout counts the flips and their period, and shows the drift of |L| and E (about 1e-8 to 1e-7, numerical). Polhodes are drawn exactly on the momentum sphere, with the separatrix in warm.
+- **Fixed during checking:** the ode parser reads `w1` as w times 1, so the variables are `w_1`, `q_a` and the constants `I_1`. On phones the Topology cells stack Σ over χ, the readout has its own room, and the grid stays clear of the crossing rail.
+- **Checked** in the in-app browser (dev server, pane hidden so frames were throttled): all three worlds at desktop width and at 375x812 with no console errors and no page overflow; Moonlight, Aurora (Quiet), Ultraviolet and Solar dust; Topology hover and focus with the detail-2 mesh (Boy: 513 − 1536 + 1024 = 1); the first Spin flip at t ≈ 3.1 s. `npm run check` and `npm run build` pass.
+- **Not checked:** real phones, Safari, Firefox, frame rate in a visible window, the production build in a browser.
+- **Next step:** merge when the user approves.
 
 ## Known rough edges
 

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ComplexGrid, EngineErrorShape, ResultOf } from '@omd/math-core'
 import { channel } from '../engine-client.ts'
 import { css, ramp } from '../lib/color.ts'
-import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
+import { fit, reducedMotion, useFrame, useLatest, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { drawGrid, usePlane } from '../lib/plane.ts'
 import { centredRaster, drawRaster, type Raster } from '../lib/raster.ts'
@@ -17,6 +17,50 @@ const PRESETS = ['(z^2 - 1)/(z^2 + 1)', 'z^3 - 1', 'sin(z)', 'exp(1/z)', '1/(z^4
 
 type Loop = { x: number; y: number; r: number }
 type Measure = ResultOf<'complex.contour'>
+
+const HUES = 720
+
+/** Per-pixel colouring of a grid, ready to be repainted at any hue offset or palette. */
+interface Shaded {
+  img: ImageData
+  hue: Uint16Array
+  gain: Float32Array
+  ground: Float32Array
+  pole: Float32Array
+}
+
+function shadeGrid(g: ComplexGrid): Shaded {
+  const count = g.re.length
+  const data = new Uint8ClampedArray(count * 4)
+  for (let o = 3; o < data.length; o += 4) data[o] = 255
+  const out: Shaded = { img: new ImageData(data, g.width, g.height), hue: new Uint16Array(count), gain: new Float32Array(count), ground: new Float32Array(count), pole: new Float32Array(count) }
+  for (let k = 0; k < count; k++) {
+    const a = g.re[k]
+    const b = g.im[k]
+    if (!Number.isFinite(a) || !Number.isFinite(b)) {
+      out.ground[k] = 1
+      continue
+    }
+    const arg = Math.atan2(b, a) / (2 * Math.PI) + 0.5
+    const m = Math.hypot(a, b)
+    const lm = Math.log2(m || 1e-300)
+    // A short fall in place of the sawtooth's jump: a jump stair-steps on this coarse grid.
+    const wrap = lm - Math.floor(lm)
+    const band = wrap < 0.9 ? wrap / 0.9 : (1 - wrap) / 0.1
+    const spokes = Math.abs(((arg * 12) % 1) - 0.5) * 2
+    let l = 0.58 + 0.42 * band
+    l *= 0.78 + 0.22 * Math.min(1, spokes * 4)
+    // Fade to the base near zeros and toward the text colour near poles.
+    const near = m / (1 + m)
+    const t = near < 0.5 ? 1 - (0.5 - near) * 0.9 : 1
+    const w = Math.min(0.7, near > 0.97 ? (near - 0.97) * 20 : 0)
+    out.hue[k] = Math.floor(arg * HUES) % HUES
+    out.gain[k] = l * t * (t - w)
+    out.ground[k] = 1 - t
+    out.pole[k] = w
+  }
+  return out
+}
 
 export const fmtC = (re: number, im: number, sig = 5) => {
   const a = Math.abs(re) < 1e-9 ? 0 : re
@@ -40,6 +84,9 @@ export default function Complex({ query }: { query: URLSearchParams }) {
   const [measure, setMeasure] = useState<Measure | null>(null)
   const [hover, setHover] = useState<{ x: number; y: number; re: number; im: number; px: number; py: number } | null>(null)
   const raster = useRef<Raster | null>(null)
+  const shaded = useRef<Shaded | null>(null)
+  const under = useRef<Raster | null>(null)
+  const lastExpr = useRef('')
   const phase = useRef(0)
   const preset = useRef(Math.max(0, PRESETS.indexOf(expr)))
 
@@ -47,47 +94,25 @@ export default function Complex({ query }: { query: URLSearchParams }) {
 
   const lut = useMemo(() => ramp([inks.cool, inks.mid, inks.warm, inks.mid], 720, true), [inks])
 
-  // Recolour the cached values; the flow animation only moves the hue offset.
-  const paint = (g: ComplexGrid, r: Raster) => {
-    const c = r.canvas.getContext('2d')!
-    const img = c.createImageData(g.width, g.height)
-    const d = img.data
-    const off = phase.current
+  // The flow only moves the hue offset, so everything else is worked out once per grid.
+  const paint = (p: Shaded, r: Raster) => {
+    const d = p.img.data
     const n = lut.length / 3
-    for (let k = 0; k < g.re.length; k++) {
-      const a = g.re[k]
-      const b = g.im[k]
-      const o = k * 4
-      if (!Number.isFinite(a) || !Number.isFinite(b)) {
-        d[o] = inks.base[0]
-        d[o + 1] = inks.base[1]
-        d[o + 2] = inks.base[2]
-        d[o + 3] = 255
-        continue
-      }
-      const arg = Math.atan2(b, a) / (2 * Math.PI) + 0.5
-      const m = Math.hypot(a, b)
-      const lm = Math.log2(m || 1e-300)
-      // A short fall in place of the sawtooth's jump: a jump stair-steps on this coarse grid.
-      const wrap = lm - Math.floor(lm)
-      const band = wrap < 0.9 ? wrap / 0.9 : (1 - wrap) / 0.1
-      const spokes = Math.abs(((arg * 12) % 1) - 0.5) * 2
-      let l = 0.58 + 0.42 * band
-      l *= 0.78 + 0.22 * Math.min(1, spokes * 4)
-      // Fade to the base near zeros and toward the text colour near poles.
-      const near = m / (1 + m)
-      const j = (Math.floor(((arg + off) % 1) * n) % n) * 3
-      const t = near < 0.5 ? 1 - (0.5 - near) * 0.9 : 1
-      const w = near > 0.97 ? (near - 0.97) * 20 : 0
-      for (let ch = 0; ch < 3; ch++) {
-        const v = lut[j + ch] * l * t
-        const base = inks.base[ch]
-        d[o + ch] = base + (v - base) * t + (inks.text[ch] - v) * Math.min(0.7, w)
-      }
-      d[o + 3] = 255
+    const off = Math.floor(phase.current * n)
+    const [b0, b1, b2] = inks.base
+    const [t0, t1, t2] = inks.text
+    for (let k = 0, o = 0; k < p.hue.length; k++, o += 4) {
+      const j = ((p.hue[k] + off) % n) * 3
+      const m = p.gain[k]
+      const a = p.ground[k]
+      const w = p.pole[k]
+      d[o] = b0 * a + t0 * w + lut[j] * m
+      d[o + 1] = b1 * a + t1 * w + lut[j + 1] * m
+      d[o + 2] = b2 * a + t2 * w + lut[j + 2] * m
     }
-    c.putImageData(img, 0, 0)
+    r.canvas.getContext('2d')!.putImageData(p.img, 0, 0)
   }
+  const paintLatest = useLatest(paint)
 
   const gridChannel = useMemo(
     () =>
@@ -100,7 +125,14 @@ export default function Complex({ query }: { query: URLSearchParams }) {
         const g = out.result
         const span = args.span!
         const r = centredRaster(g.width, g.height, args.center![0], args.center![1], span)
+        // Painted before it is shown: an empty raster on screen for one frame is a flicker.
+        const p = shadeGrid(g)
+        paintLatest.current(p, r)
+        // The last picture stays underneath, so a pan uncovers it rather than bare ground.
+        under.current = raster.current && lastExpr.current === args.expr ? raster.current : null
+        lastExpr.current = args.expr
         raster.current = r
+        shaded.current = p
         setGrid(g)
       }),
     [],
@@ -116,9 +148,9 @@ export default function Complex({ query }: { query: URLSearchParams }) {
   }, [expr, view, size, gridChannel])
 
   useEffect(() => {
-    if (grid && raster.current) paint(grid, raster.current)
+    if (shaded.current && raster.current) paint(shaded.current, raster.current)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [grid, lut])
+  }, [lut])
 
   const measureChannel = useMemo(
     () =>
@@ -176,13 +208,14 @@ export default function Complex({ query }: { query: URLSearchParams }) {
   useFrame((t, dt) => {
     const c = canvas.current
     if (!c || !size.w) return
-    if (flow && grid && raster.current) {
+    if (flow && shaded.current && raster.current) {
       phase.current = (phase.current + dt * 0.06) % 1
-      paint(grid, raster.current)
+      paint(shaded.current, raster.current)
     }
     const g = fit(c, size.w, size.h)
     g.fillStyle = css(inks.base)
     g.fillRect(0, 0, size.w, size.h)
+    if (under.current) drawRaster(g, under.current, view, size)
     if (raster.current) drawRaster(g, raster.current, view, size)
     drawGrid(g, view, size, inks, true, 0.6)
     if (grid) {

@@ -23,6 +23,7 @@ pub mod field;
 pub mod fractal;
 pub mod json;
 pub mod linalg;
+pub mod morse;
 pub mod muncher;
 pub mod number;
 pub mod ode;
@@ -35,6 +36,7 @@ pub mod random;
 pub mod rational;
 pub mod series;
 pub mod simplify;
+pub mod wave;
 
 pub use error::{Error, ErrorKind, Result};
 pub use expr::Expr;

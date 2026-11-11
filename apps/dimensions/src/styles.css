@@ -54,7 +54,7 @@ button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent
 
 .param{display:inline-flex;align-items:center;gap:9px;height:36px;padding:0 6px}
 .param label{font:italic 500 18px/1 var(--font);color:var(--dp-cool)}
-.param output{min-width:50px;font:400 16px/1 var(--mono);color:var(--text);text-align:right}
+.param output{flex:none;font:400 16px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--text);text-align:right}
 .param input[type=range]{width:150px;height:28px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
 .param input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line-strong)}
 .param input[type=range]::-moz-range-track{height:2px;background:var(--line-strong)}
@@ -193,3 +193,5 @@ button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent
   .doors{top:6px;right:4px;gap:0}
   .door{width:46px;height:46px}
 }
+.legend{display:inline-flex;flex-wrap:wrap;gap:4px 16px}.legend>span{display:inline-flex;align-items:center;gap:6px}
+.dot-text{background:var(--text)}

@@ -41,7 +41,9 @@ export const ask = <O extends Op>(op: O, args: RequestOf<O>) => askOn(0, op, arg
 
 /**
  * Latest-wins channel: while one request is in flight, newer requests replace the queued
- * one, so a fast drag costs at most one stale computation.
+ * one, so a fast drag costs at most one stale computation. A stale answer is still shown:
+ * under a steady stream of requests, dropping it would freeze the picture until the stream
+ * stops. Stale errors are dropped, since the input that caused them has already changed.
  */
 export function channel<O extends Op>(op: O, onResult: (o: Outcome<ResultOf<O>>, args: RequestOf<O>) => void, k = 0) {
   let busy = false
@@ -50,11 +52,10 @@ export function channel<O extends Op>(op: O, onResult: (o: Outcome<ResultOf<O>>,
     busy = true
     const out = await askOn(k, op, args)
     busy = false
-    if (queued) {
-      const q = queued
-      queued = null
-      void run(q)
-    } else onResult(out, args)
+    const q = queued
+    queued = null
+    if (!q || out.ok) onResult(out, args)
+    if (q) void run(q)
   }
   return (args: RequestOf<O>) => {
     if (busy) queued = args
