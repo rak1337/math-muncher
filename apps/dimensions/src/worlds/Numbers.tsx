@@ -2,14 +2,14 @@
 // that line up by the Chinese remainder theorem, and exact factoring of big integers.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Big, EngineErrorShape } from '@omd/math-core'
-import { ask, channel } from '../engine-client.ts'
+import { ask, channel } from '../lib/engine.ts'
 import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Line, Problem, Reading, Segmented, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import type { View } from '../view.ts'
+import type { View } from '../lib/view.ts'
 
 type Mode = 'spiral' | 'euclid' | 'clocks' | 'factor'
 const MODES = [

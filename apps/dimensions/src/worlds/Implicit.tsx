@@ -2,14 +2,14 @@
 // a sweeping level that moves through them. Equations lhs = rhs draw their zero set.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EngineErrorShape } from '@omd/math-core'
-import { channel } from '../engine-client.ts'
+import { channel } from '../lib/engine.ts'
 import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useDebounced, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { drawGrid, fitView, usePlane } from '../lib/plane.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Line, Problem, Reading, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import { bounds, fmt, type View } from '../view.ts'
+import { bounds, fmt, type View } from '../lib/view.ts'
 
 const PRESETS: { name: string; expr: string; lo: number; hi: number }[] = [
   { name: 'Ripples', expr: 'sin(3 sqrt(x^2 + y^2)) / (1 + (x^2 + y^2) / 8)', lo: -0.7, hi: 0.7 },

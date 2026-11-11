@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { Size } from '../view.ts'
+import type { Size } from './view.ts'
 
 /** Tracks an element's content size. */
 export function useSize<T extends HTMLElement>(): [RefObject<T | null>, Size] {

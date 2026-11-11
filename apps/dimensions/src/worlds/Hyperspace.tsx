@@ -3,14 +3,14 @@
 // time. A slicing hyperplane cuts the shape, computed by the engine in the same frame.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EngineErrorShape, Polytope } from '@omd/math-core'
-import { ask, channel } from '../engine-client.ts'
+import { ask, channel } from '../lib/engine.ts'
 import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Segmented, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import { fmt, type View } from '../view.ts'
+import { fmt, type View } from '../lib/view.ts'
 
 type Family = 'cube' | 'simplex' | 'cross'
 const FAMILIES = [

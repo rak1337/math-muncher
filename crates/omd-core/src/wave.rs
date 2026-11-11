@@ -15,9 +15,16 @@
 //! When every cell is damped, the field forgets its past: the run starts from rest at the
 //! point where everything older has decayed below `FORGET` of its size, so the cost of a
 //! stretch does not grow with the time at which it starts.
+//!
+//! A caller playing a tank forward asks for stretch after stretch. `play` keeps a few
+//! checkpoints of recent runs and resumes from one when it is the very state the requested
+//! scene reaches at that step: the same tank, and the same drops released before it. Later
+//! drops may differ, which is how a drop scheduled ahead is added without starting over.
 
-pub const MAX_CELLS: usize = 40_000;
-pub const MAX_SIDE: usize = 320;
+use std::sync::Mutex;
+
+pub const MAX_CELLS: usize = 100_000;
+pub const MAX_SIDE: usize = 640;
 /// The stability limit on `cΔt` for the five-point Laplacian in two dimensions.
 pub const CFL: f64 = std::f64::consts::FRAC_1_SQRT_2;
 /// Cell updates allowed in one request.
@@ -26,19 +33,25 @@ pub const MAX_WORK: usize = 240_000_000;
 pub const FORGET: f64 = 1e-4;
 const SPONGE: usize = 14;
 const SPONGE_RATE: f64 = 0.32;
+/// Steps between checkpoints, and how many are kept (at most 2 × 8 × `MAX_CELLS` values).
+const SNAP: usize = 30;
+const KEEP: usize = 8;
 
 /// A Gaussian bump of displacement released from rest at step `at`.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Drop {
     pub x: f64,
     pub y: f64,
     pub at: usize,
     pub amp: f64,
     pub width: f64,
+    /// When above zero, the bump is a ring packet, `cos(2πr/wavelength)` under the Gaussian,
+    /// which leaves as a train of ripples instead of one pulse.
+    pub wavelength: f64,
 }
 
 /// A sinusoidal source along a segment of cells, switched on at step `at`.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Tone {
     pub from: (f64, f64),
     pub to: (f64, f64),
@@ -48,7 +61,7 @@ pub struct Tone {
     pub period: f64,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Lens {
     pub x: f64,
     pub y: f64,
@@ -56,7 +69,7 @@ pub struct Lens {
     pub n: f64,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Scene {
     pub width: usize,
     pub height: usize,
@@ -79,6 +92,19 @@ pub struct Take {
     pub energy: Vec<f64>,
     pub wall: Vec<bool>,
 }
+
+/// The state at the top of step `step`, before that step's drops: `cur` is uⁿ, `prev` uⁿ⁻¹.
+#[derive(Clone)]
+struct Point {
+    /// The scene with only the drops released before `step`.
+    key: Scene,
+    start: usize,
+    step: usize,
+    prev: Vec<f64>,
+    cur: Vec<f64>,
+}
+
+static MEMO: Mutex<Vec<Point>> = Mutex::new(Vec::new());
 
 struct Field {
     w: usize,
@@ -145,14 +171,76 @@ impl Scene {
 
     /// Runs the scene and records `frames` fields, `every` steps apart, from step `from`.
     pub fn run(&self, from: usize, frames: usize, every: usize) -> Take {
-        self.simulate(self.forget_from(from), from, frames, every)
+        self.simulate(self.rest(self.forget_from(from)), from, frames, every, None)
     }
 
-    fn simulate(&self, start: usize, from: usize, frames: usize, every: usize) -> Take {
+    /// `run`, resuming from a checkpoint of an earlier run when one fits, and leaving
+    /// checkpoints for the next stretch. Returns `None` when the work would pass `max_work`.
+    pub fn play(&self, from: usize, frames: usize, every: usize, max_work: usize) -> Option<Take> {
+        let end = from + frames.saturating_sub(1) * every.max(1);
+        let fresh = self.forget_from(from);
+        let found = {
+            let memo = MEMO.lock().unwrap_or_else(|e| e.into_inner());
+            memo.iter()
+                .filter(|p| p.step <= from && p.step > fresh && p.key == self.before(p.step))
+                .max_by_key(|p| p.step)
+                .cloned()
+        };
+        let origin = found.unwrap_or_else(|| self.rest(fresh));
+        let cells = self.width * self.height;
+        if (end - origin.step + 1).saturating_mul(cells) > max_work {
+            return None;
+        }
+        let mut snaps = Vec::new();
+        let take = self.simulate(origin, from, frames, every, Some(&mut snaps));
+        let mut memo = MEMO.lock().unwrap_or_else(|e| e.into_inner());
+        // Checkpoints of other tanks are of no further use once this one is playing.
+        memo.retain(|p| p.key.width == self.width && p.key.height == self.height);
+        for s in snaps {
+            if !memo.iter().any(|p| p.step == s.step && p.key == s.key) {
+                memo.push(s);
+            }
+        }
+        let over = memo.len().saturating_sub(KEEP);
+        memo.drain(..over);
+        Some(take)
+    }
+
+    /// This scene with only the drops released before `step`.
+    fn before(&self, step: usize) -> Scene {
+        let mut s = self.clone();
+        s.drops.retain(|d| d.at < step);
+        s
+    }
+
+    fn rest(&self, start: usize) -> Point {
+        let cells = self.width * self.height;
+        Point {
+            key: self.before(start),
+            start,
+            step: start,
+            prev: vec![0.0; cells],
+            cur: vec![0.0; cells],
+        }
+    }
+
+    fn simulate(
+        &self,
+        origin: Point,
+        from: usize,
+        frames: usize,
+        every: usize,
+        mut snaps: Option<&mut Vec<Point>>,
+    ) -> Take {
         let f = self.field();
         let (w, h) = (f.w, f.h);
-        let mut prev = vec![0.0; w * h];
-        let mut cur = vec![0.0; w * h];
+        let Point {
+            start,
+            step: first,
+            mut prev,
+            mut cur,
+            ..
+        } = origin;
         let mut next = vec![0.0; w * h];
         let mut lap = vec![0.0; w * h];
         let mut take = Take {
@@ -168,8 +256,20 @@ impl Scene {
             .map(|t| (segment_cells(t.from, t.to, w, h, &f.wall), t))
             .collect();
         let end = from + frames.saturating_sub(1) * every.max(1);
-        let mut n = start;
+        let mut n = first;
         loop {
+            if let Some(out) = snaps.as_deref_mut()
+                && n > first
+                && ((n - first).is_multiple_of(SNAP) || n == end)
+            {
+                out.push(Point {
+                    key: self.before(n),
+                    start,
+                    step: n,
+                    prev: prev.clone(),
+                    cur: cur.clone(),
+                });
+            }
             // Drops released at this step (those before `start` have been forgotten).
             for d in self.drops.iter().filter(|d| d.at == n) {
                 add_drop(d, &f, &mut cur, &mut prev);
@@ -216,12 +316,6 @@ impl Scene {
         }
         take
     }
-
-    /// Cell updates a run would need, for budgeting before it starts.
-    pub fn work(&self, from: usize, frames: usize, every: usize) -> usize {
-        let end = from + frames.saturating_sub(1) * every.max(1);
-        (end - self.forget_from(from) + 1).saturating_mul(self.width * self.height)
-    }
 }
 
 fn add_drop(d: &Drop, f: &Field, cur: &mut [f64], prev: &mut [f64]) {
@@ -234,7 +328,13 @@ fn add_drop(d: &Drop, f: &Field, cur: &mut [f64], prev: &mut [f64]) {
                 continue;
             }
             let (dx, dy) = (x as f64 + 0.5 - d.x, y as f64 + 0.5 - d.y);
-            let v = d.amp * (-(dx * dx + dy * dy) / (2.0 * d.width * d.width)).exp();
+            let r2 = dx * dx + dy * dy;
+            let ring = if d.wavelength > 0.0 {
+                (std::f64::consts::TAU * r2.sqrt() / d.wavelength).cos()
+            } else {
+                1.0
+            };
+            let v = d.amp * (-r2 / (2.0 * d.width * d.width)).exp() * ring;
             cur[i] += v;
             prev[i] += v;
         }
@@ -353,6 +453,7 @@ mod tests {
                 at: 0,
                 amp: 1.0,
                 width: 2.0,
+                wavelength: 0.0,
             }],
             tones: vec![],
         }
@@ -394,11 +495,12 @@ mod tests {
             at: 900,
             amp: 1.0,
             width: 2.0,
+            wavelength: 0.0,
         });
         let from = 1200;
         assert!(s.forget_from(from) > 0);
         let quick = s.run(from, 1, 1);
-        let full = s.simulate(0, from, 1, 1);
+        let full = s.simulate(s.rest(0), from, 1, 1, None);
         let cur = &full.frames[0];
         let peak = cur.iter().fold(0.0f64, |m, v| m.max(v.abs()));
         let err = quick.frames[0]
@@ -407,6 +509,34 @@ mod tests {
             .fold(0.0f64, |m, (a, b)| m.max((a - b).abs()));
         assert!(peak > 0.01);
         assert!(err < 1e-3 * peak, "err {err} peak {peak}");
+    }
+
+    #[test]
+    fn playing_on_from_a_checkpoint_matches_one_run() {
+        // A scene of its own size, so other tests' checkpoints never fit it.
+        let mut s = tank(false, 0.0);
+        s.width = 47;
+        let a = s.play(0, 4, 40, usize::MAX).unwrap();
+        // A drop scheduled after the checkpoints so far does not invalidate them.
+        s.drops.push(Drop {
+            x: 30.0,
+            y: 12.0,
+            at: 170,
+            amp: 0.5,
+            width: 2.0,
+            wavelength: 0.0,
+        });
+        let b = s.play(160, 3, 10, 70 * s.width * s.height).unwrap();
+        let full = s.run(0, 23, 10);
+        assert_eq!(a.frames[3], full.frames[12]);
+        for k in 0..3 {
+            assert_eq!(b.frames[k], full.frames[16 + k]);
+            assert_eq!(b.energy[k], full.energy[16 + k]);
+        }
+        // Without a checkpoint the same stretch costs every step from rest.
+        let mut fresh = s.clone();
+        fresh.c = 0.9;
+        assert!(fresh.play(160, 3, 10, 70 * s.width * s.height).is_none());
     }
 
     #[test]

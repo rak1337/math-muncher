@@ -2,14 +2,14 @@
 // quads. Drag to turn, play t to set the surface in motion.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EngineErrorShape } from '@omd/math-core'
-import { channel } from '../engine-client.ts'
+import { channel } from '../lib/engine.ts'
 import { along, css, mix } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Line, Problem, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import { fmt, type View } from '../view.ts'
+import { fmt, type View } from '../lib/view.ts'
 
 const PRESETS: [string, string, number][] = [
   ['Ripple', 'sin(3*sqrt(x^2 + y^2) - 2*t)/(1 + x^2 + y^2)', 3],

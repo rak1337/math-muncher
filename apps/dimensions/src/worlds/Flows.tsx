@@ -2,14 +2,14 @@
 // releases an exact-to-RK4 trajectory forward and backward in time.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EngineErrorShape } from '@omd/math-core'
-import { ask, channel } from '../engine-client.ts'
+import { ask, channel } from '../lib/engine.ts'
 import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { drawGrid, fitView, usePlane } from '../lib/plane.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Line, Problem, Reading, Sep, useInks, World } from '../lib/ui.tsx'
-import { bounds, toPx, type View } from '../view.ts'
+import { bounds, toPx, type View } from '../lib/view.ts'
 
 const SYSTEMS: { id: string; name: string; dx: string; dy: string; win: [number, number, number, number] }[] = [
   { id: 'pendulum', name: 'Pendulum', dx: 'y', dy: '-sin(x) - 0.15y', win: [-7, 7, -3.5, 3.5] },

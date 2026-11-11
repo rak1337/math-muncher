@@ -1320,6 +1320,7 @@ pub fn wave(req: &Json) -> Result<Json> {
                 at: step(d, "at")?,
                 amp: within(d, "amp", 1.0, -10.0, 10.0)?,
                 width: within(d, "width", 2.5, 0.5, 20.0)?,
+                wavelength: within(d, "wavelength", 0.0, 0.0, 200.0)?,
             })
         })
         .collect::<Result<Vec<_>>>()?;
@@ -1360,12 +1361,11 @@ pub fn wave(req: &Json) -> Result<Json> {
         drops,
         tones,
     };
-    if scene.work(from, frames, every) > wave::MAX_WORK {
-        return Err(Error::budget(
-            "This stretch needs too many steps from rest; start again or add damping",
-        ));
-    }
-    let take = scene.run(from, frames, every);
+    let take = scene
+        .play(from, frames, every, wave::MAX_WORK)
+        .ok_or_else(|| {
+            Error::budget("This stretch needs too many steps from rest; start again or add damping")
+        })?;
     let mut clamped = 0;
     let packed: Vec<Json> = take
         .frames

@@ -2,14 +2,14 @@
 // Fourier sums out of waves, Riemann sums out of rectangles. Each new piece morphs in.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Curve, EngineErrorShape, FourierSeries, TaylorResult } from '@omd/math-core'
-import { channel } from '../engine-client.ts'
+import { channel } from '../lib/engine.ts'
 import { css, mix } from '../lib/color.ts'
 import { fit, reducedMotion, useDebounced, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { drawGrid, fitView, strokeWorld, usePlane } from '../lib/plane.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Line, Problem, Segmented, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import { bounds, fmt, toPx, type View } from '../view.ts'
+import { bounds, fmt, toPx, type View } from '../lib/view.ts'
 
 type Mode = 'taylor' | 'fourier' | 'riemann'
 const MODES = [

@@ -2,7 +2,7 @@
 // of two in |f(z)|. Zeros and poles are found by winding. A circle measures ∮ f dz.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ComplexGrid, EngineErrorShape, ResultOf } from '@omd/math-core'
-import { channel } from '../engine-client.ts'
+import { channel } from '../lib/engine.ts'
 import { css, ramp } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useLatest, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
@@ -10,8 +10,8 @@ import { drawGrid, usePlane } from '../lib/plane.ts'
 import { centredRaster, drawRaster, type Raster } from '../lib/raster.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Line, Problem, Reading, Sep, useInks, World } from '../lib/ui.tsx'
-import { MathView } from '../Math.tsx'
-import { fmt, toPx, type View } from '../view.ts'
+import { MathView } from '../lib/Math.tsx'
+import { fmt, toPx, type View } from '../lib/view.ts'
 
 const PRESETS = ['(z^2 - 1)/(z^2 + 1)', 'z^3 - 1', 'sin(z)', 'exp(1/z)', '1/(z^4 + 1)', '(z - i)^2*(z + 1)/(z - 1)', 'z^5 - z', 'tan(z)', '(z^3 - 1)/(z^3 + 1)']
 

@@ -212,6 +212,8 @@ export interface WaveDrop {
   at?: number
   amp?: number
   width?: number
+  /** Cells; above 0 the drop is a ring packet that leaves as a train of ripples. */
+  wavelength?: number
 }
 
 export interface WaveTone {
