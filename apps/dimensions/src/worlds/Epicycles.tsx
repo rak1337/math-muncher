@@ -2,14 +2,14 @@
 // a curve, and the engine's Fourier transform hands back the circles, largest first.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Epicycles as Result, EngineErrorShape } from '@omd/math-core'
-import { channel } from '../engine-client.ts'
+import { channel } from '../lib/engine.ts'
 import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { fitView, usePlane } from '../lib/plane.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import { fmt, toPx, type View } from '../view.ts'
+import { fmt, toPx, type View } from '../lib/view.ts'
 
 const CURVES: { id: string; name: string; x: string; y: string }[] = [
   { id: 'heart', name: 'Heart', x: '16 sin(t)^3 / 9', y: '(13 cos(t) - 5 cos(2t) - 2 cos(3t) - cos(4t)) / 9' },

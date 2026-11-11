@@ -3,15 +3,15 @@
 // gives the exact values.
 import { useEffect, useRef, useState } from 'react'
 import type { Formatted, ResultOf } from '@omd/math-core'
-import { ask, type Outcome } from '../engine-client.ts'
+import { ask, type Outcome } from '../lib/engine.ts'
 import { css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
 import { qnum, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Slider, useInks, World } from '../lib/ui.tsx'
-import { MathView } from '../Math.tsx'
-import { fmt, type View } from '../view.ts'
+import { MathView } from '../lib/Math.tsx'
+import { fmt, type View } from '../lib/view.ts'
 
 const TAU = Math.PI * 2
 const STEP = Math.PI / 12

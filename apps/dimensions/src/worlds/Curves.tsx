@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { EngineErrorShape, Integral, Study } from '@omd/math-core'
-import { channel } from '../engine-client.ts'
+import { channel } from '../lib/engine.ts'
 import { discover } from '../lib/journal.ts'
 import { Chip, Evidence, Line, Problem, Reading, Sep, Tools, useInks } from '../lib/ui.tsx'
-import { MathView } from '../Math.tsx'
-import { Plot, type Probe } from '../Plot.tsx'
-import { type Param, range, readHash, writeHash } from '../state.ts'
-import { bounds, fmt, HOME, type Size, toPx, type View } from '../view.ts'
+import { MathView } from '../lib/Math.tsx'
+import { Plot, type Probe } from '../lib/Plot.tsx'
+import { type Param, range, readHash, writeHash } from '../lib/state.ts'
+import { bounds, fmt, HOME, type Size, toPx, type View } from '../lib/view.ts'
 
 const PRESETS: [string, Record<string, number>][] = [
   ['a sin(x) + x^2/6', { a: 2 }],

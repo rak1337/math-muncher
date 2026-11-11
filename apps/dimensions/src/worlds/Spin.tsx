@@ -4,14 +4,14 @@
 // L and the energy never change.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EngineErrorShape } from '@omd/math-core'
-import { channel } from '../engine-client.ts'
+import { channel } from '../lib/engine.ts'
 import { css, mix, type RGB } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import { fmt, type View } from '../view.ts'
+import { fmt, type View } from '../lib/view.ts'
 
 type Axis = 'e1' | 'e2' | 'e3'
 const AXES: readonly (readonly [Axis, string])[] = [

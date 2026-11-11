@@ -2,7 +2,7 @@
 import { type RefObject, useEffect } from 'react'
 import { type Inks, css } from './color.ts'
 import { useLatest } from './hooks.ts'
-import { bounds, type Size, tickLabel, tickStep, toPx, toWorld, type View, zoomAt } from '../view.ts'
+import { bounds, type Size, tickLabel, tickStep, toPx, toWorld, type View, zoomAt } from './view.ts'
 
 export interface Gesture {
   view: View

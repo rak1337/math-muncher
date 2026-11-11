@@ -1,6 +1,6 @@
 // An image covering a world rectangle, drawn under the current view so pans and zooms show
 // the last answer at once while a new one is computed.
-import { toPx, type Size, type View } from '../view.ts'
+import { toPx, type Size, type View } from './view.ts'
 
 export interface Raster {
   canvas: HTMLCanvasElement

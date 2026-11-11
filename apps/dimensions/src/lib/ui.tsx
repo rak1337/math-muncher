@@ -3,7 +3,7 @@ import { createContext, type ReactNode, type RefObject, useContext, useId, useLa
 import { createPortal } from 'react-dom'
 import type { EngineErrorShape } from '@omd/math-core'
 import type { Inks } from './color.ts'
-import { fmt, type Size } from '../view.ts'
+import { fmt, type Size } from './view.ts'
 
 export const InksContext = createContext<Inks | null>(null)
 export const useInks = () => useContext(InksContext)!
@@ -175,5 +175,3 @@ export const PauseIcon = () => (
     <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor" />
   </svg>
 )
-
-export const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`

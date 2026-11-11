@@ -4,14 +4,14 @@
 // page cuts the slices.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EngineErrorShape, MorseMesh, MorseSurface } from '@omd/math-core'
-import { askOn, LANES } from '../engine-client.ts'
+import { askOn, LANES } from '../lib/engine.ts'
 import { along, css, mix, type RGB } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize, useSweep } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
 import { useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Reading, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import { fmt, type View } from '../view.ts'
+import { fmt, type View } from '../lib/view.ts'
 
 const SURFACES: readonly (readonly [MorseSurface, string])[] = [
   ['sphere', 'Sphere'],

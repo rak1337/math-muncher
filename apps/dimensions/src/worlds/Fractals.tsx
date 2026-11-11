@@ -2,7 +2,7 @@
 // arrive from every worker lane. Hovering the Mandelbrot set previews the Julia set of
 // that point; an orbit shows where the point travels.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { askOn, channel, LANES } from '../engine-client.ts'
+import { askOn, channel, LANES } from '../lib/engine.ts'
 import { css, ramp } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
@@ -10,7 +10,7 @@ import { usePlane } from '../lib/plane.ts'
 import { drawRaster, makeRaster, type Raster } from '../lib/raster.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Reading, Segmented, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import { bounds, fmt, toPx, type View } from '../view.ts'
+import { bounds, fmt, toPx, type View } from '../lib/view.ts'
 import { fmtC } from './Complex.tsx'
 
 type Kind = 'mandelbrot' | 'julia'

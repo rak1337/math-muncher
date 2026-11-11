@@ -1,57 +1,74 @@
 // The wave equation u_tt = c²∇²u in a ripple tank. The engine steps the leapfrog scheme and
-// sends the field in stretches; the page lights it from the side and plays it back. A drop
-// is scheduled a moment ahead, so frames already here stay true and playback never stalls.
+// sends the field in stretches; the page lights it as water and plays it back. A drop is
+// scheduled a moment ahead, so frames already here stay true and playback never stalls.
+// The water is drawn on the GPU at screen resolution (`lib/water.ts`), with a 2D fallback.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EngineErrorShape, WaveScene } from '@omd/math-core'
-import { channel } from '../engine-client.ts'
+import { channel } from '../lib/engine.ts'
 import { css, mix, type RGB } from '../lib/color.ts'
+import { water, type Water } from '../lib/water.ts'
 import { fit, reducedMotion, useDebounced, useFrame, useLatest, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Reading, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import { horizon, SCENES, type SceneId, tank, unpackWave } from '../lib/wave.ts'
-import { fmt, type View } from '../view.ts'
+import { fmt, type View } from '../lib/view.ts'
 
 const DT = 0.5
 const EVERY = 2
 const CHUNK = 60 // frames per request
 const RATE = 60 // steps per second of playback
-const CELLS = 19_200
+const CELLS = 64_000
+const SIDE = 640
 const SHADES = 65
 const LIGHTS = 33
 
 interface Frame {
   step: number
-  u: Float32Array
+  /** Packed by the engine; read on first use, so a stretch never arrives as one long task. */
+  packed: string
+  range: number
+  u: Float32Array | null
   e: number
+}
+
+const field = (f: Frame, cells: number) => {
+  if (!f.u) {
+    f.u = new Float32Array(cells)
+    unpackWave(f.packed, f.range, f.u)
+    f.packed = ''
+  }
+  return f.u
 }
 
 export default function Waves({ query }: { query: URLSearchParams }) {
   const inks = useInks()
   const [stageRef, size] = useSize<HTMLDivElement>()
   const canvas = useRef<HTMLCanvasElement>(null)
+  const surface = useRef<HTMLCanvasElement>(null)
+  const gpu = useRef<Water | null>(null)
   const [id, setId] = useState<SceneId>(() => qstr(query, 's', 'ripple', SCENES.map((s) => s[0])))
   const [c, setC] = useState(() => qnum(query, 'c', 1, 0.3, 1.4))
-  const [lambda, setLambda] = useState(() => qnum(query, 'l', 16, 6, 32))
+  const [lambda, setLambda] = useState(() => qnum(query, 'l', 14, 8, 40))
   const [play, setPlay] = useState(!reducedMotion())
   const [error, setError] = useState<EngineErrorShape | null>(null)
   const [pointer, setPointer] = useState<[number, number] | null>(null)
   const [stats, setStats] = useState({ t: 0, e: 0 })
   const value = useRef<HTMLSpanElement>(null)
 
-  useShare('waves', { s: id === 'ripple' ? null : id, c: c === 1 ? null : c, l: lambda === 16 ? null : lambda })
+  useShare('waves', { s: id === 'ripple' ? null : id, c: c === 1 ? null : c, l: lambda === 14 ? null : lambda })
 
   // The tank's cells follow the stage's shape; a resize settles before the tank is rebuilt.
   const settled = useDebounced(size, 220)
   const [W, H] = useMemo(() => {
     if (!settled.w || !settled.h) return [0, 0]
     const cell = Math.sqrt((settled.w * settled.h) / CELLS)
-    return [Math.max(8, Math.min(320, Math.round(settled.w / cell))), Math.max(8, Math.min(320, Math.round(settled.h / cell)))]
+    return [Math.max(8, Math.min(SIDE, Math.round(settled.w / cell))), Math.max(8, Math.min(SIDE, Math.round(settled.h / cell)))]
   }, [settled.w, settled.h])
   const base = useMemo(() => (W ? tank(id, W, H, c, lambda) : null), [id, W, H, c, lambda])
 
-  const clock = useRef({ now: 0, gen: 0, end: 0, pending: false, frames: [] as Frame[], drops: [] as NonNullable<WaveScene['drops']>, lead: 12, sent: 0, rain: 0, dropped: 0, gain: 2, shown: null as Float32Array | null })
+  const clock = useRef({ now: 0, gen: 0, end: 0, pending: false, frames: [] as Frame[], drops: [] as NonNullable<WaveScene['drops']>, lead: 12, sent: 0, rain: 0, dropped: 0, gain: 2, level: 0.12, dirty: Infinity, shown: null as Float32Array | null })
   const gens = useRef(new WeakMap<object, number>())
   const marks = useRef<{ x: number; y: number; t: number }[]>([])
 
@@ -76,13 +93,10 @@ export default function Waves({ query }: { query: URLSearchParams }) {
           }
           setError(null)
           const r = out.result
-          const cells = r.width * r.height
-          r.frames.forEach((f, i) => {
-            const u = new Float32Array(cells)
-            unpackWave(f, r.range, u)
-            k.frames.push({ step: r.from + i * r.every, u, e: r.energy[i] })
-          })
+          r.frames.forEach((packed, i) => k.frames.push({ step: r.from + i * r.every, packed, range: r.range, u: null, e: r.energy[i] }))
           k.end = r.from + r.frames.length * r.every
+          // Drops that came in while this stretch was out are folded in now, in one go.
+          if (k.dirty < Infinity) latest.current.amend(k.dirty)
         },
         1,
       ),
@@ -103,6 +117,7 @@ export default function Waves({ query }: { query: URLSearchParams }) {
   /** The scene changed from step `at` on: keep the frames before it and fetch the rest. */
   const amend = (at: number) => {
     const k = clock.current
+    k.dirty = Infinity
     k.gen++
     k.pending = false
     k.frames = k.frames.filter((f) => f.step < at)
@@ -119,11 +134,13 @@ export default function Waves({ query }: { query: URLSearchParams }) {
     k.end = 0
     k.frames = []
     k.drops = []
+    k.dirty = Infinity
     request()
   }
 
-  // A new tank starts from rest; a new speed or wavelength rewrites the past from here on.
-  const shape = `${id} ${W} ${H}`
+  // A new tank starts from rest, and so does a driven one with a new speed or wavelength:
+  // the new waves roll in from the source. A settling tank rewrites its past from here on.
+  const shape = base?.driven ? `${id} ${W} ${H} ${c} ${lambda}` : `${id} ${W} ${H}`
   const lastShape = useRef('')
   useEffect(() => {
     if (!base) return
@@ -137,17 +154,27 @@ export default function Waves({ query }: { query: URLSearchParams }) {
     }
   }, [base]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const drop = (x: number, y: number, amp: number) => {
+  /** A drop as strong as the water already showing, so a touch never blows the picture out. */
+  const touch = (share: number) => {
+    const r = base?.range ?? 1
+    return Math.max(0.12 * r, Math.min(0.5 * r, clock.current.level * 2 * share))
+  }
+
+  const drop = (x: number, y: number, amp: number, width = 7) => {
     const k = clock.current
     if (!base) return
-    const at = Math.ceil(k.now) + k.lead
+    // While a stretch is being computed, a new drop waits for it rather than cancelling it:
+    // cancelling on every move of a drag starves playback.
+    const busy = k.pending
+    const at = Math.ceil(k.now) + k.lead * (busy ? 2 : 1)
     // Drops older than the engine's memory change nothing; past 60 the oldest go.
     const forget = horizon(base.scene.damping ?? 0, DT)
     k.drops = k.drops.filter((d) => (d.at ?? 0) > k.now - forget).slice(-56)
     if (k.drops.length >= 56 && forget === Infinity) return restart()
-    k.drops.push({ x, y, at, amp, width: 2.5 })
+    k.drops.push({ x, y, at, amp, width, wavelength: 7 })
     if (++k.dropped >= 12) discover('waves.rain')
-    amend(at)
+    if (busy) k.dirty = Math.min(k.dirty, at)
+    else amend(at)
   }
 
   const fake: View = { cx: 0, cy: 0, scale: 1 }
@@ -157,16 +184,16 @@ export default function Waves({ query }: { query: URLSearchParams }) {
     grab: (_a, _b, px, py) => {
       if (!W) return null
       const at = (qx: number, qy: number): [number, number] => [(qx / size.w) * W, (qy / size.h) * H]
-      drop(...at(px, py), 1.4)
+      drop(...at(px, py), touch(1))
       marks.current.push({ x: px, y: py, t: performance.now() })
       let lx = px, ly = py, lt = performance.now()
       return (_x, _y, qx, qy) => {
         const now = performance.now()
-        if (Math.hypot(qx - lx, qy - ly) < 14 || now - lt < 60) return
+        if (Math.hypot(qx - lx, qy - ly) < 18 || now - lt < 90) return
         lx = qx
         ly = qy
         lt = now
-        drop(...at(qx, qy), 0.8)
+        drop(...at(qx, qy), touch(0.55), 5)
         marks.current.push({ x: qx, y: qy, t: now })
       }
     },
@@ -180,8 +207,8 @@ export default function Waves({ query }: { query: URLSearchParams }) {
       for (let l = 0; l < LIGHTS; l++) {
         const h = (s / (SHADES - 1)) * 2 - 1
         const li = (l / (LIGHTS - 1)) * 2 - 1
-        let col: RGB = mix(inks.base, h < 0 ? inks.cool : inks.warm, Math.pow(Math.abs(h), 0.8) * 0.72)
-        col = li > 0 ? mix(col, inks.text, li * 0.6) : mix(col, inks.base, -li * 0.7)
+        let col: RGB = mix(inks.base, h < 0 ? inks.cool : inks.warm, Math.pow(Math.abs(h), 0.85) * 0.78)
+        col = li > 0 ? mix(col, inks.text, Math.pow(li, 1.4) * 0.5) : mix(col, inks.base, -li * 0.45)
         out.set(col, (s * LIGHTS + l) * 3)
       }
     return out
@@ -196,7 +223,22 @@ export default function Waves({ query }: { query: URLSearchParams }) {
     return m
   }, [base, W, H])
 
-  const latest = useLatest({ restart })
+  // The GPU draws the water; the 2D canvas above it carries the marks. Without WebGL 2, or
+  // after the context is lost, the 2D canvas draws the water too.
+  useEffect(() => {
+    const cv = surface.current
+    if (!cv) return
+    gpu.current = water(cv)
+    return () => {
+      gpu.current?.dispose()
+      gpu.current = null
+    }
+  }, [])
+  useEffect(() => {
+    if (wallMask) gpu.current?.shape(W, H, wallMask)
+  }, [wallMask, W, H])
+
+  const latest = useLatest({ restart, amend })
   const tick = useRef(0)
   useFrame((t, dt) => {
     const k = clock.current
@@ -215,59 +257,93 @@ export default function Waves({ query }: { query: URLSearchParams }) {
     const a = k.frames[0]
     const b = k.frames[1]
     const cells = W * H
-    if (a && a.u.length === cells) {
+    if (a && (a.u ? a.u.length : a.packed.length / 2) === cells) {
+      const ua = field(a, cells)
       const m = (mixed.current = mixed.current?.length === cells ? mixed.current : new Float32Array(cells))
       const f = b ? Math.max(0, Math.min(1, (k.now - a.step) / (b.step - a.step))) : 0
-      if (b && f > 0) for (let i = 0; i < cells; i++) m[i] = a.u[i] + (b.u[i] - a.u[i]) * f
-      else m.set(a.u)
+      if (b && f > 0) {
+        const ub = field(b, cells)
+        for (let i = 0; i < cells; i++) m[i] = ua[i] + (ub[i] - ua[i]) * f
+      } else m.set(ua)
       k.shown = m
     }
     const u = k.shown?.length === cells ? k.shown : null
+    const gl = gpu.current && !gpu.current.lost() ? gpu.current : null
     const g = fit(cv, size.w, size.h)
-    g.fillStyle = css(inks.base)
-    g.fillRect(0, 0, size.w, size.h)
+    if (gl) g.clearRect(0, 0, size.w, size.h)
+    else {
+      g.fillStyle = css(inks.base)
+      g.fillRect(0, 0, size.w, size.h)
+    }
     if (!u) return
 
     // Gain follows the field's size, so a fading ripple stays readable.
+    // A loud cell or two should not darken the tank, and the faint residue at the open
+    // edge should never be blown up into blotches: the gain follows a high percentile
+    // of the field, slowly, and stops at a ceiling.
     let peak = 0
-    for (let i = 0; i < cells; i += 7) peak = Math.max(peak, Math.abs(u[i]))
-    k.gain += (1 / Math.max(0.06, peak * 1.1) - k.gain) * Math.min(1, dt * 1.5)
+    let sum = 0
+    let n = 0
+    // Only from the scene's focus rightwards: past a slit, not the busy water before it.
+    const fx = Math.min(base.focus, W - 1)
+    for (let y = 0; y < H; y += 2)
+      for (let x = fx; x < W; x += 3) {
+        const a = Math.abs(u[y * W + x])
+        peak = Math.max(peak, a)
+        sum += a * a
+        n++
+      }
+    const level = Math.max(Math.sqrt(sum / n) * 3, peak * 0.55, 0.12)
+    k.level = level
+    // Like a compressor: quick to duck under a new drop, slow to brighten again.
+    const target = 1.15 / level
+    k.gain += (target - k.gain) * Math.min(1, dt * (target < k.gain ? 5 : 0.8))
     const gain = k.gain
 
-    const o = off.current
-    if (o.c.width !== W || o.c.height !== H) {
-      o.c.width = W
-      o.c.height = H
-      o.img = null
-    }
-    const og = o.c.getContext('2d')!
-    const img = (o.img ??= og.createImageData(W, H))
-    const px = img.data
-    for (let y = 0; y < H; y++)
-      for (let x = 0; x < W; x++) {
-        const i = y * W + x
-        const p = i * 4
-        if (wallMask[i]) {
-          px[p] = wallInk[0]
-          px[p + 1] = wallInk[1]
-          px[p + 2] = wallInk[2]
-          px[p + 3] = 255
-          continue
-        }
-        const gx = (x + 1 < W ? u[i + 1] : 0) - (x > 0 ? u[i - 1] : 0)
-        const gy = (y + 1 < H ? u[i + W] : 0) - (y > 0 ? u[i - W] : 0)
-        const h = Math.max(-1, Math.min(1, u[i] * gain))
-        const l = Math.max(-1, Math.min(1, (-gx * 0.75 + gy * 0.65) * gain * 1.6))
-        const q = ((Math.round((h + 1) * 0.5 * (SHADES - 1)) * LIGHTS + Math.round((l + 1) * 0.5 * (LIGHTS - 1))) * 3) | 0
-        px[p] = lut[q]
-        px[p + 1] = lut[q + 1]
-        px[p + 2] = lut[q + 2]
-        px[p + 3] = 255
+    if (gl) {
+      gl.size(size.w, size.h, Math.min(window.devicePixelRatio || 1, 2))
+      gl.draw(u, gain * 2, { base: inks.base, cool: inks.cool, warm: inks.warm, text: inks.text, wall: wallInk })
+    } else {
+      const o = off.current
+      if (o.c.width !== W || o.c.height !== H) {
+        o.c.width = W
+        o.c.height = H
+        o.img = null
       }
-    og.putImageData(img, 0, 0)
-    g.imageSmoothingEnabled = true
-    g.imageSmoothingQuality = 'high'
-    g.drawImage(o.c, 0, 0, size.w, size.h)
+      const og = o.c.getContext('2d')!
+      const img = (o.img ??= og.createImageData(W, H))
+      const px = img.data
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          const i = y * W + x
+          const p = i * 4
+          if (wallMask[i]) {
+            px[p] = wallInk[0]
+            px[p + 1] = wallInk[1]
+            px[p + 2] = wallInk[2]
+            px[p + 3] = 255
+            continue
+          }
+          const ul = x > 0 ? u[i - 1] : 0
+          const ur = x + 1 < W ? u[i + 1] : 0
+          const uu = y > 0 ? u[i - W] : 0
+          const ud = y + 1 < H ? u[i + W] : 0
+          // Light through a ripple tank focuses under crests: brightness follows −∇²u, with a
+          // little side light from the slope so the surface reads as a surface.
+          const lap = ul + ur + uu + ud - 4 * u[i]
+          const h = Math.tanh(u[i] * gain)
+          const l = Math.tanh((-lap * 1.1 + (ul - ur) * 0.35 + (ud - uu) * 0.3) * gain)
+          const q = ((Math.round((h + 1) * 0.5 * (SHADES - 1)) * LIGHTS + Math.round((l + 1) * 0.5 * (LIGHTS - 1))) * 3) | 0
+          px[p] = lut[q]
+          px[p + 1] = lut[q + 1]
+          px[p + 2] = lut[q + 2]
+          px[p + 3] = 255
+        }
+      og.putImageData(img, 0, 0)
+      g.imageSmoothingEnabled = true
+      g.imageSmoothingQuality = 'high'
+      g.drawImage(o.c, 0, 0, size.w, size.h)
+    }
 
     const sx = size.w / W
     const sy = size.h / H
@@ -278,15 +354,15 @@ export default function Waves({ query }: { query: URLSearchParams }) {
       g.ellipse(l.x * sx, l.y * sy, l.r * sx, l.r * sy, 0, 0, Math.PI * 2)
       g.stroke()
     }
-    g.fillStyle = css(inks.text, 0.7)
     for (const tn of base.scene.tones ?? []) {
       if (tn.from[0] === tn.to[0] && tn.from[1] === tn.to[1]) {
+        g.fillStyle = css(inks.text, 0.7)
         g.beginPath()
         g.arc(tn.from[0] * sx, tn.from[1] * sy, 3, 0, Math.PI * 2)
         g.fill()
       } else {
-        g.fillStyle = css(inks.text, 0.25)
-        g.fillRect(tn.from[0] * sx - 1, 0, 2, size.h)
+        g.fillStyle = css(inks.text, 0.16)
+        g.fillRect(Math.round(tn.from[0] * sx), 0, 1, size.h)
       }
     }
     // Where a finger landed, until its drop arrives.
@@ -326,10 +402,15 @@ export default function Waves({ query }: { query: URLSearchParams }) {
           ))}
           <Sep />
           <Slider name="c" value={c} min={0.3} max={1.4} step={0.05} onChange={setC} playing={play} onPlay={() => setPlay(!play)} format={(v) => fmt(v, 2)} />
-          {base?.driven && <Slider name="λ" value={lambda} min={6} max={32} step={1} onChange={setLambda} format={(v) => String(Math.round(v))} />}
+          {base?.driven && <Slider name="λ" value={lambda} min={8} max={40} step={1} onChange={setLambda} format={(v) => String(Math.round(v))} />}
         </>
       }
-      stage={<canvas ref={canvas} className="plot point" tabIndex={0} aria-label="Ripple tank; press or drag to drop" />}
+      stage={
+        <>
+          <canvas ref={surface} className="plot layer" aria-hidden="true" />
+          <canvas ref={canvas} className="plot point layer" tabIndex={0} aria-label="Ripple tank; press or drag to drop" />
+        </>
+      }
       reading={
         pointer && (
           <Reading at={pointer} size={size}>

@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { ChanceResult, EngineErrorShape } from '@omd/math-core'
-import { ask } from '../engine-client.ts'
+import { ask } from '../lib/engine.ts'
 import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Reading, Segmented, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import { fmt } from '../view.ts'
+import { fmt } from '../lib/view.ts'
 
 type Mode = 'galton' | 'walk' | 'clt'
 const MODES = [

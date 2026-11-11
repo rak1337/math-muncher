@@ -3,15 +3,15 @@
 // compared against it; when the engine proves them equal, the two curves fuse.
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import type { Curve, EngineErrorShape, Formatted, Verdict } from '@omd/math-core'
-import { ask } from '../engine-client.ts'
+import { ask } from '../lib/engine.ts'
 import { css } from '../lib/color.ts'
 import { fit, useDebounced, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { drawGrid, fitView, strokeWorld, usePlane } from '../lib/plane.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Problem, Sep, Slider, Tools, useInks } from '../lib/ui.tsx'
-import { MathView } from '../Math.tsx'
-import { bounds, fmt, type View } from '../view.ts'
+import { MathView } from '../lib/Math.tsx'
+import { bounds, fmt, type View } from '../lib/view.ts'
 
 // Each example with the window that puts its curve in the middle of the plot.
 const EXAMPLES: { a: string; b: string; frame: [number, number, number, number] }[] = [

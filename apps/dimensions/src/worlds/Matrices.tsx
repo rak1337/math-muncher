@@ -3,14 +3,14 @@
 // inverse, characteristic polynomial, and the eigenvalues numerically.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EngineErrorShape, MatrixFacts } from '@omd/math-core'
-import { channel } from '../engine-client.ts'
+import { channel } from '../lib/engine.ts'
 import { css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { drawGrid, fitView, usePlane } from '../lib/plane.ts'
 import { qnum, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Sep, useInks, World } from '../lib/ui.tsx'
-import { fmt, toPx, type View } from '../view.ts'
+import { fmt, toPx, type View } from '../lib/view.ts'
 
 type M = [number, number, number, number] // a b / c d, columns î = (a, c), ĵ = (b, d)
 

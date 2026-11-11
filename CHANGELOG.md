@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Waves is drawn on the GPU at screen resolution: the field's height, slope and curvature are read through a cubic B-spline and lit per pixel, over a tank of about 64,000 cells. The water refracts a graph-paper floor, gathers caustics under crests and catches a thin glint, and drops leave as trains of ripples (the new `wavelength` field on a `wave` drop). The engine's `wave` op resumes from recent states of the same tank, so a stretch costs its own steps instead of the whole decay horizon, and its limits rose to 640 cells a side and 100,000 cells. The slit scenes were reworked: the wall sits at 22% of the tank, damping is 0.01 so the fans carry across, brightness is set from the water past the wall, the single slit is three wavelengths wide, λ defaults to 14, and a change of c or λ restarts the source. Clicking or dragging in the tank no longer blows the picture out: drops are scaled to the water already showing, drag drops are batched while a stretch computes, and the brightness ducks quickly and recovers slowly.
+
+- Dimensions became an atlas of nineteen worlds. The home screen is a constellation of live glyphs, and each world opens through a portal and links to related worlds. The worlds are Curves, Circle, Series, Workbench, Level sets, Complex plane, Fractals, Epicycles, Flows, Attractors, Motion, Surfaces, Hyperspace, Matrices, Numbers, Chance, Waves, Topology and Spin.
+- A journal of 32 discoveries, found by playing and kept on the device.
+- Pointing at a world measures it, with the evidence label beside the value.
+- Engine operations for exploration: `grid`, `contour`, `parametric`, `ode`, `taylor`, `fourier`, `riemann`, `fractal`, `polytope`, `matrix`, `number`, `chance`, `wave` (a leapfrog wave equation) and `morse` (meshed surfaces whose critical points sum to the Euler characteristic).
+- `chance` bins with an honest window and counts values that fall outside it, instead of clamping them into the end bars.
+- `npm run dev` starts Dimensions. Shared Dimensions code moved into `src/lib`.
+
 ## 0.1.0 — rebuild (November 2026)
 
 - Replace the React/Python/OCR workspace with a Rust engine and two small apps. The previous app is preserved at tag `legacy-v1`.
