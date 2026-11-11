@@ -8,7 +8,7 @@ import { fit, reducedMotion, useDebounced, useFrame, useSize } from '../lib/hook
 import { discover } from '../lib/journal.ts'
 import { drawGrid, fitView, usePlane } from '../lib/plane.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
-import { Chip, Evidence, Field, Line, Problem, Sep, Slider, useInks, World } from '../lib/ui.tsx'
+import { Chip, Evidence, Field, Line, Problem, Reading, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import { bounds, fmt, toPx, type View } from '../view.ts'
 
 const PRESETS: { name: string; expr: string; lo: number; hi: number }[] = [
@@ -38,6 +38,8 @@ export default function Implicit({ query }: { query: URLSearchParams }) {
   const [levels, setLevels] = useState<Levels | null>(null)
   const [moving, setMoving] = useState<Levels | null>(null)
   const [error, setError] = useState<EngineErrorShape | null>(null)
+  const [point, setPoint] = useState<{ x: number; y: number; px: number; py: number } | null>(null)
+  const [value, setValue] = useState<{ x: number; y: number; v: number | null } | null>(null)
   const born = useRef(0)
   const swept = useRef(0)
 
@@ -101,7 +103,26 @@ export default function Implicit({ query }: { query: URLSearchParams }) {
     one({ expr, x: [win.x0, win.x1], y: [win.y0, win.y1], levels: [c], nx: res, ny: Math.min(400, Math.max(2, Math.round((res * size.h) / size.w))) })
   }, [c, expr, equation, win?.x0, win?.x1, win?.y0, win?.y1, res]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  usePlane(canvas, { view, size, setView })
+  usePlane(canvas, { view, size, setView, hover: (p) => setPoint(p && { x: p.wx, y: p.wy, px: p.px, py: p.py }) })
+
+  // An equation is read as how far its two sides are apart.
+  const measure = useMemo(() => {
+    const sides = expr.split('=')
+    return sides.length === 2 ? `(${sides[0]}) - (${sides[1]})` : expr
+  }, [expr])
+  const reader = useMemo(
+    () =>
+      channel(
+        'evaluate',
+        (out, args) => setValue({ x: args.env?.x ?? 0, y: args.env?.y ?? 0, v: out.ok ? out.result.value : null }),
+        1,
+      ),
+    [],
+  )
+  useEffect(() => {
+    if (point && !error) reader({ expr: measure, env: { x: point.x, y: point.y } })
+    else setValue(null)
+  }, [point, error, measure, reader])
 
   useFrame(() => {
     const cv = canvas.current
@@ -181,7 +202,16 @@ export default function Implicit({ query }: { query: URLSearchParams }) {
           ))}
         </>
       }
-      stage={<canvas ref={canvas} className="plot" tabIndex={0} aria-label="Level sets; drag to pan, scroll to zoom" />}
+      stage={<canvas ref={canvas} className="plot point" tabIndex={0} aria-label="Level sets; drag to pan, scroll to zoom" />}
+      reading={
+        point && value && (
+          <Reading at={[point.px, point.py]} size={size}>
+            <Line label="x, y" swatch="mid"><span className="mono">{fmt(value.x, 4)}, {fmt(value.y, 4)}</span></Line>
+            <Line label={equation ? 'lhs − rhs' : 'f'} swatch="cool"><span className="mono">{value.v === null ? 'undefined' : fmt(value.v, 5)}</span></Line>
+            <Evidence kind="numerical" />
+          </Reading>
+        )
+      }
       readout={
         error ? (
           <Problem source={expr} error={error} />

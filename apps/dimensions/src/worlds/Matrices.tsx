@@ -171,7 +171,7 @@ export default function Matrices({ query }: { query: URLSearchParams }) {
           g.lineTo(...P(dx * 20, dy * 20))
           g.stroke()
           g.fillStyle = css(inks.text, 0.8)
-          g.font = '12px ui-sans-serif, system-ui, sans-serif'
+          g.font = '15px ui-sans-serif, system-ui, sans-serif'
           const [lx, ly] = P(dx * e.re * 1.0 + dx * 0.3, dy * e.re + dy * 0.3)
           g.fillText(`λ = ${fmt(e.re, 4)}`, lx + 6, ly - 6)
         }
@@ -199,7 +199,7 @@ export default function Matrices({ query }: { query: URLSearchParams }) {
       g.strokeStyle = css(c, 0.4)
       g.lineWidth = 1
       g.stroke()
-      g.font = '14px ui-sans-serif, system-ui, sans-serif'
+      g.font = '16px ui-sans-serif, system-ui, sans-serif'
       g.fillText(label, tx + 10, ty + 16)
     }
     arrow(cur[0], cur[2], inks.cool, 'î')

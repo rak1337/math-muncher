@@ -19,10 +19,12 @@ function place(w: number, h: number): Placed[] {
   const portrait = h > w * 1.1
   const r = Math.max(20, Math.min(40, Math.min(w, h) * 0.05))
   const ax = (w / 2 - r * 1.8) * 0.98
-  const ay = (h / 2 - r * 2.2) * 0.96
+  // The counter along the foot keeps its own strip.
+  const field = h - 44
+  const ay = (field / 2 - r * 2.2) * 0.96
   return WORLDS.map((n) => {
     const [u, v] = portrait ? [n.y, n.x] : [n.x, n.y]
-    return { x: w / 2 + u * ax, y: h / 2 + v * ay, r }
+    return { x: w / 2 + u * ax, y: field / 2 + v * ay, r }
   })
 }
 

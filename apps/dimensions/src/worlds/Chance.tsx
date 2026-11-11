@@ -264,7 +264,7 @@ export default function Chance({ query }: { query: URLSearchParams }) {
     g.lineTo(size.w - pad, base + 0.5)
     g.stroke()
     g.fillStyle = css(inks.text, 0.45)
-    g.font = '11px ui-sans-serif, system-ui, sans-serif'
+    g.font = '14px ui-sans-serif, system-ui, sans-serif'
     g.textAlign = 'left'
     g.fillText(fmt(lo, 3), pad, base + 6)
     g.textAlign = 'right'

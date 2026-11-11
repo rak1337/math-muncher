@@ -8,7 +8,7 @@ import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
-import { Chip, Evidence, Field, Line, Problem, Segmented, Sep, Slider, useInks, World } from '../lib/ui.tsx'
+import { Chip, Evidence, Field, Line, Problem, Reading, Segmented, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import type { View } from '../view.ts'
 
 type Mode = 'spiral' | 'euclid' | 'clocks' | 'factor'
@@ -52,6 +52,7 @@ export default function Numbers({ query }: { query: URLSearchParams }) {
   const [primes, setPrimes] = useState<number[] | null>(null)
   const [view, setView] = useState<View>({ cx: 0, cy: 0, scale: 0 })
   const [hover, setHover] = useState<{ n: number; factors: string; prime: boolean } | null>(null)
+  const [at, setAt] = useState<[number, number]>([0, 0])
 
   // Euclid
   const [ea, setEa] = useState<string>(() => qstr(query, 'a', '1071'))
@@ -114,11 +115,13 @@ export default function Numbers({ query }: { query: URLSearchParams }) {
     return [r * Math.cos(th), r * Math.sin(th)]
   }
 
+  const reading = useRef(false)
   const hoverCh = useMemo(
     () =>
       channel('number', (out, args) => {
         if (!out.ok) return
         const r = out.result as { factors: [Big, number][]; prime: boolean }
+        if (!reading.current) return
         setHover({ n: Number((args as { n: number }).n), prime: r.prime, factors: r.factors.map(([p, e]) => `${p}${e > 1 ? sup(e) : ''}`).join(' · ') })
       }),
     [],
@@ -151,15 +154,12 @@ export default function Numbers({ query }: { query: URLSearchParams }) {
     setView: mode === 'spiral' ? setView : undefined,
     minScale: 0.002,
     hover: (p) => {
-      if (mode !== 'spiral' || !p) return setHover(null)
+      reading.current = mode === 'spiral' && !!p
+      if (!reading.current || !p) return setHover(null)
+      setAt([p.px, p.py])
       const n = nearest(p.wx, p.wy)
       if (n) hoverCh({ task: 'factor', n })
       else setHover(null)
-    },
-    tap: (wx, wy) => {
-      if (mode !== 'spiral') return
-      const n = nearest(wx, wy)
-      if (n) hoverCh({ task: 'factor', n })
     },
   })
 
@@ -434,7 +434,16 @@ export default function Numbers({ query }: { query: URLSearchParams }) {
           )}
         </>
       }
-      stage={<canvas ref={canvas} className="plot" tabIndex={0} aria-label={mode === 'spiral' ? 'Prime spiral; hover a point to factor it' : mode} />}
+      stage={<canvas ref={canvas} className="plot point" tabIndex={0} aria-label={mode === 'spiral' ? 'Prime spiral; hover a point to factor it' : mode} />}
+      reading={
+        mode === 'spiral' && hover && (
+          <Reading at={at} size={size}>
+            <span className="name">{hover.n.toLocaleString()}</span>
+            <span className="mono">{hover.prime ? 'prime' : hover.factors}</span>
+            <Evidence kind="exact" />
+          </Reading>
+        )
+      }
       readout={
         error ? (
           <Problem source={error.source} error={error.error} />
@@ -444,7 +453,6 @@ export default function Numbers({ query }: { query: URLSearchParams }) {
               <Line label="π(n)" swatch="cool">
                 <span className="mono">
                   {primes.length.toLocaleString()} primes up to {limit.toLocaleString()}
-                  {hover && ` · ${hover.n} = ${hover.prime ? 'prime' : hover.factors}`}
                 </span>
                 <Evidence kind="exact" />
               </Line>

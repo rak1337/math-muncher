@@ -38,6 +38,9 @@ export function usePlane(el: RefObject<HTMLElement | null>, g: Gesture) {
     let moved = 0
     let pinch: { d: number; v: View; mx: number; my: number } | null = null
     let last: [number, number] = [0, 0]
+    // Touch has no hover: a press reads the point and the reading stays until tapped again.
+    let pinned: [number, number] | null = null
+    let repeat = false
     const local = (e: PointerEvent | WheelEvent): [number, number] => {
       const r = node.getBoundingClientRect()
       return [e.clientX - r.left, e.clientY - r.top]
@@ -55,6 +58,11 @@ export function usePlane(el: RefObject<HTMLElement | null>, g: Gesture) {
         moved = 0
         last = p
         pinch = null
+        if (e.pointerType !== 'mouse') {
+          repeat = !!pinned && Math.hypot(p[0] - pinned[0], p[1] - pinned[1]) < 28
+          pinned = p
+          latest.current.hover?.({ wx, wy, px: p[0], py: p[1] })
+        }
       } else if (pts.size === 2 && latest.current.setView) {
         drag = null
         const [a, b] = [...pts.values()]
@@ -93,6 +101,7 @@ export function usePlane(el: RefObject<HTMLElement | null>, g: Gesture) {
       }
       if (e.pointerType !== 'mouse') {
         const [wx, wy] = world(p)
+        pinned = p
         latest.current.hover?.({ wx, wy, px: p[0], py: p[1] })
       }
     }
@@ -104,6 +113,10 @@ export function usePlane(el: RefObject<HTMLElement | null>, g: Gesture) {
         if (moved < 6 && !pinch) {
           const [wx, wy] = world(p)
           latest.current.tap?.(wx, wy, p[0], p[1])
+          if (e.pointerType !== 'mouse' && repeat) {
+            pinned = null
+            latest.current.hover?.(null)
+          }
         }
         if (drag) latest.current.release?.()
         drag = null
@@ -112,7 +125,7 @@ export function usePlane(el: RefObject<HTMLElement | null>, g: Gesture) {
         last = [...pts.values()][0]
       }
     }
-    const leave = () => pts.size === 0 && latest.current.hover?.(null)
+    const leave = (e: PointerEvent) => e.pointerType === 'mouse' && pts.size === 0 && latest.current.hover?.(null)
     const wheel = (e: WheelEvent) => {
       if (!latest.current.setView) return
       e.preventDefault()
@@ -165,11 +178,11 @@ export function drawGrid(g: CanvasRenderingContext2D, view: View, size: Size, k:
   const step = tickStep(view.scale)
   const px = (x: number, y: number) => toPx(view, size, x, y)
   g.lineWidth = 1
-  g.font = '11px ui-sans-serif, system-ui, sans-serif'
+  g.font = '14px ui-sans-serif, system-ui, sans-serif'
   g.textBaseline = 'top'
   const [ox, oy] = px(0, 0)
-  const labelY = Math.min(Math.max(oy + 6, 6), size.h - 18)
-  const labelX = Math.min(Math.max(ox + 6, 6), size.w - 40)
+  const labelY = Math.min(Math.max(oy + 6, 46), size.h - 22)
+  const labelX = Math.min(Math.max(ox + 6, 6), size.w - 110)
   for (let x = Math.ceil(b.x0 / step) * step; x <= b.x1; x += step) {
     const [sx] = px(x, 0)
     const axis = Math.abs(x) < step / 2
@@ -179,7 +192,7 @@ export function drawGrid(g: CanvasRenderingContext2D, view: View, size: Size, k:
     g.lineTo(Math.round(sx) + 0.5, size.h)
     g.stroke()
     if (labels && !axis) {
-      g.fillStyle = css(k.text, 0.38 * alpha)
+      g.fillStyle = css(k.text, 0.62)
       g.textAlign = 'center'
       g.fillText(tickLabel(x, step), sx, labelY)
     }
@@ -193,9 +206,9 @@ export function drawGrid(g: CanvasRenderingContext2D, view: View, size: Size, k:
     g.lineTo(size.w, Math.round(sy) + 0.5)
     g.stroke()
     if (labels && !axis) {
-      g.fillStyle = css(k.text, 0.38 * alpha)
+      g.fillStyle = css(k.text, 0.62)
       g.textAlign = 'left'
-      g.fillText(tickLabel(y, step), labelX, sy - 6)
+      g.fillText(tickLabel(y, step), labelX, sy - 8)
     }
   }
 }

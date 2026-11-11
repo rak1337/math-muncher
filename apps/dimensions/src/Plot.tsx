@@ -17,21 +17,25 @@ interface Props {
   showDerivative: boolean
   area: [number, number] | null
   onArea: (a: [number, number]) => void
-  follow: boolean
   probe: Probe | null
-  onProbe: (x: number | null) => void
+  /** The root or turning point being pointed at, if any. */
+  target: { x: number; y: number } | null
+  onPoint: (p: { x: number; y: number } | null) => void
   /** Changes when the palette does, so the canvas repaints with new inks. */
   palette: unknown
 }
 
 const HANDLE_PX = 12
 
-export function Plot({ view, onView, size, study, showDerivative, area, onArea, follow, probe, onProbe, palette }: Props) {
+export function Plot({ view, onView, size, study, showDerivative, area, onArea, probe, target, onPoint, palette }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const pointers = useRef(new Map<number, [number, number]>())
   const drag = useRef<{ kind: 'pan'; view: View; x: number; y: number } | { kind: 'bound'; index: 0 | 1 } | null>(null)
   const pinch = useRef<{ dist: number; view: View } | null>(null)
-  const [cursor, setCursor] = useState('grab')
+  const [cursor, setCursor] = useState('crosshair')
+  // Touch has no hover: a tap pins a reading and a second tap on it dismisses it.
+  const press = useRef<[number, number] | null>(null)
+  const pin = useRef<[number, number] | null>(null)
   const latest = useRef({ view, size, area })
   latest.current = { view, size, area }
 
@@ -52,11 +56,11 @@ export function Plot({ view, onView, size, study, showDerivative, area, onArea, 
     // Grid and axes.
     const step = tickStep(view.scale)
     g.lineWidth = 1
-    g.font = '11px ui-sans-serif, system-ui, sans-serif'
+    g.font = '14px ui-sans-serif, system-ui, sans-serif'
     g.textBaseline = 'top'
     const [ox, oy] = px(0, 0)
-    const labelY = Math.min(Math.max(oy + 6, 6), size.h - 18)
-    const labelX = Math.min(Math.max(ox + 6, 6), size.w - 40)
+    const labelY = Math.min(Math.max(oy + 6, 46), size.h - 22)
+    const labelX = Math.min(Math.max(ox + 6, 6), size.w - 110)
     for (let x = Math.ceil(b.x0 / step) * step; x <= b.x1; x += step) {
       const [sx] = px(x, 0)
       const axis = Math.abs(x) < step / 2
@@ -66,7 +70,7 @@ export function Plot({ view, onView, size, study, showDerivative, area, onArea, 
       g.lineTo(Math.round(sx) + 0.5, size.h)
       g.stroke()
       if (!axis) {
-        g.fillStyle = withAlpha(ink.text, 0.42)
+        g.fillStyle = withAlpha(ink.text, 0.62)
         g.textAlign = 'center'
         g.fillText(tickLabel(x, step), sx, labelY)
       }
@@ -80,9 +84,9 @@ export function Plot({ view, onView, size, study, showDerivative, area, onArea, 
       g.lineTo(size.w, Math.round(sy) + 0.5)
       g.stroke()
       if (!axis) {
-        g.fillStyle = withAlpha(ink.text, 0.42)
+        g.fillStyle = withAlpha(ink.text, 0.62)
         g.textAlign = 'left'
-        g.fillText(tickLabel(y, step), labelX, sy - 6)
+        g.fillText(tickLabel(y, step), labelX, sy - 8)
       }
     }
     if (!study) return
@@ -122,11 +126,11 @@ export function Plot({ view, onView, size, study, showDerivative, area, onArea, 
         g.setLineDash([])
         g.fillStyle = ink.mid
         g.beginPath()
-        g.roundRect(sx - 8, 8, 16, 22, 8)
+        g.roundRect(sx - 10, 46, 20, 26, 10)
         g.fill()
         g.fillStyle = ink.base
         g.textAlign = 'center'
-        g.fillText(i === 0 ? 'a' : 'b', sx, 13)
+        g.fillText(i === 0 ? 'a' : 'b', sx, 51)
       }
     }
 
@@ -167,7 +171,14 @@ export function Plot({ view, onView, size, study, showDerivative, area, onArea, 
       g.fill()
     }
 
-    if (follow && probe) {
+    if (target) {
+      const [sx, sy] = px(target.x, target.y)
+      g.strokeStyle = ink.text
+      g.lineWidth = 2
+      g.beginPath()
+      g.arc(sx, sy, 9, 0, Math.PI * 2)
+      g.stroke()
+    } else if (probe) {
       const [sx] = px(probe.x, 0)
       g.strokeStyle = withAlpha(ink.text, 0.25)
       g.lineWidth = 1
@@ -186,7 +197,7 @@ export function Plot({ view, onView, size, study, showDerivative, area, onArea, 
       if (showDerivative) dot(probe.dy, ink.warm)
       dot(probe.y, ink.cool)
     }
-  }, [view, size, study, showDerivative, area, follow, probe, palette])
+  }, [view, size, study, showDerivative, area, probe, target, palette])
 
   // Wheel zoom needs a non-passive listener.
   useEffect(() => {
@@ -231,12 +242,15 @@ export function Plot({ view, onView, size, study, showDerivative, area, onArea, 
         if (pointers.current.size === 2) {
           const [m, n] = [...pointers.current.values()]
           pinch.current = { dist: Math.hypot(m[0] - n[0], m[1] - n[1]), view }
+          press.current = null
           drag.current = null
           return
         }
+        press.current = p
         const bound = boundAt(p[0])
         drag.current = bound === null ? { kind: 'pan', view, x: p[0], y: p[1] } : { kind: 'bound', index: bound }
         setCursor(bound === null ? 'grabbing' : 'ew-resize')
+        if (e.pointerType === 'mouse') onPoint(null)
       }}
       onPointerMove={(e) => {
         const p = local(e)
@@ -257,22 +271,39 @@ export function Plot({ view, onView, size, study, showDerivative, area, onArea, 
           next[d.index] = snap(x, view.scale)
           onArea(next)
         } else {
-          setCursor(boundAt(p[0]) === null ? 'grab' : 'ew-resize')
+          setCursor(boundAt(p[0]) === null ? 'crosshair' : 'ew-resize')
+          if (e.pointerType === 'mouse') {
+            const [x, y] = toWorld(view, size, p[0], p[1])
+            onPoint({ x, y })
+          }
         }
-        if (follow && e.pointerType !== 'touch') onProbe(toWorld(view, size, p[0], p[1])[0])
       }}
       onPointerUp={(e) => {
+        const p = local(e)
+        const from = press.current
+        press.current = null
+        if (e.pointerType !== 'mouse' && from && drag.current?.kind === 'pan' && Math.hypot(p[0] - from[0], p[1] - from[1]) < 8) {
+          const [x, y] = toWorld(view, size, p[0], p[1])
+          const old = pin.current && toPx(view, size, pin.current[0], pin.current[1])
+          if (old && Math.hypot(p[0] - old[0], p[1] - old[1]) < 28) {
+            pin.current = null
+            onPoint(null)
+          } else {
+            pin.current = [x, y]
+            onPoint({ x, y })
+          }
+        }
         pointers.current.delete(e.pointerId)
         if (pointers.current.size < 2) pinch.current = null
         drag.current = null
-        setCursor('grab')
+        setCursor('crosshair')
       }}
       onPointerCancel={(e) => {
         pointers.current.delete(e.pointerId)
         pinch.current = null
         drag.current = null
       }}
-      onPointerLeave={() => follow && onProbe(null)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && onPoint(null)}
       onKeyDown={(e) => {
         const pan = 40 * view.scale
         const moves: Record<string, [number, number]> = {

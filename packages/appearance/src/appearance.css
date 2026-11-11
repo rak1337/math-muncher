@@ -24,11 +24,14 @@
 
 *,*:before,*:after{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{
-  background:var(--dp-base);
+/* An app whose content is opaque renders .omd-veil above it, so the atmosphere still shows. */
+body,.omd-veil{
   background-image:
     radial-gradient(ellipse 80% 60% at 12% 0%,rgba(var(--dp-cloud),.16),transparent 70%),
     radial-gradient(ellipse 70% 60% at 100% 100%,rgba(var(--dp-cloud2),.14),transparent 70%);
+}
+body{
+  background-color:var(--dp-base);
   background-attachment:fixed;
   color:var(--text);
   font:400 15px/1.5 var(--font);
@@ -41,7 +44,7 @@ button,input,select{font:inherit;color:inherit}
 math{font-size:1.08em}
 
 /* Starfield: two fixed, sparse dot lattices behind everything. Quiet shows neither. */
-.dp-atmosphere-1 body:before{
+.dp-atmosphere-1 body:before,.dp-atmosphere-1 .omd-veil:before{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background-image:
     radial-gradient(circle at 20% 30%,color-mix(in srgb,var(--dp-mid) 55%,transparent) .7px,transparent 1.2px),
@@ -70,9 +73,9 @@ math{font-size:1.08em}
 @keyframes omd-pop{from{opacity:0;transform:scale(.96)}}
 .omd-appearance fieldset{border:0;margin:0;padding:0}
 .omd-appearance fieldset+fieldset{margin-top:14px}
-.omd-appearance legend{padding:0;margin-bottom:8px;font-size:12px;color:var(--faint)}
+.omd-appearance legend{padding:0;margin-bottom:8px;font-size:14px;color:var(--muted)}
 .omd-options{display:grid;gap:4px}
-.omd-options label{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:14px}
+.omd-options label{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:16px}
 .omd-options label:hover{background:color-mix(in srgb,var(--dp-mid) 8%,transparent)}
 .omd-options input{position:absolute;opacity:0;pointer-events:none}
 .omd-options label:has(input:checked){background:color-mix(in srgb,var(--dp-mid) 14%,transparent)}

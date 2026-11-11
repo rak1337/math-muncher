@@ -8,7 +8,7 @@ import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { drawGrid, fitView, usePlane } from '../lib/plane.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
-import { Chip, Evidence, Field, Line, Problem, Sep, useInks, World } from '../lib/ui.tsx'
+import { Chip, Evidence, Field, Line, Problem, Reading, Sep, useInks, World } from '../lib/ui.tsx'
 import { bounds, toPx, type View } from '../view.ts'
 
 const SYSTEMS: { id: string; name: string; dx: string; dy: string; win: [number, number, number, number] }[] = [
@@ -62,7 +62,7 @@ export default function Flows({ query }: { query: URLSearchParams }) {
   const [error, setError] = useState<{ source: string; error: EngineErrorShape } | null>(null)
   const [paths, setPaths] = useState<Path[]>([])
   const [clines, setClines] = useState<{ x: number[][]; y: number[][] } | null>(null)
-  const [hover, setHover] = useState<[number, number] | null>(null)
+  const [hover, setHover] = useState<[number, number, number, number] | null>(null)
   const field = useRef<VecField | null>(null)
   const trail = useRef<HTMLCanvasElement | null>(null)
   const motes = useRef<Float32Array>(new Float32Array(MOTES * 3))
@@ -168,7 +168,7 @@ export default function Flows({ query }: { query: URLSearchParams }) {
     size,
     setView,
     tap: (wx, wy) => void release(wx, wy),
-    hover: (p) => setHover(p ? [p.wx, p.wy] : null),
+    hover: (p) => setHover(p ? [p.wx, p.wy, p.px, p.py] : null),
   })
 
   useFrame((t, dt) => {
@@ -328,7 +328,16 @@ export default function Flows({ query }: { query: URLSearchParams }) {
           <Chip onClick={() => setPaths([])} disabled={!paths.length}>Clear</Chip>
         </>
       }
-      stage={<canvas ref={canvas} className="plot" tabIndex={0} aria-label="Phase portrait; tap to release a trajectory" />}
+      stage={<canvas ref={canvas} className="plot point" tabIndex={0} aria-label="Phase portrait; tap to release a trajectory" />}
+      reading={
+        hover && here && (
+          <Reading at={[hover[2], hover[3]]} size={size}>
+            <Line label="at" swatch="mid"><span className="mono">({hover[0].toFixed(2)}, {hover[1].toFixed(2)})</span></Line>
+            <Line label="v" swatch="cool"><span className="mono">({here[0].toFixed(3)}, {here[1].toFixed(3)})</span></Line>
+            <Evidence kind="sampled" />
+          </Reading>
+        )
+      }
       readout={
         error ? (
           <Problem error={error.error} />
@@ -351,13 +360,6 @@ export default function Flows({ query }: { query: URLSearchParams }) {
             {clines && (
               <Line label="0" swatch="cool">
                 <span className="muted">ẋ = 0 cool, ẏ = 0 warm</span>
-              </Line>
-            )}
-            {hover && here && (
-              <Line label="v" swatch="mid">
-                <span className="mono">
-                  ({hover[0].toFixed(2)}, {hover[1].toFixed(2)}) → ({here[0].toFixed(3)}, {here[1].toFixed(3)})
-                </span>
               </Line>
             )}
           </>

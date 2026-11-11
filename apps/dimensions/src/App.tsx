@@ -91,6 +91,7 @@ export function App() {
               <Atlas onEnter={enter} />
             )}
           </main>
+          <div className="omd-veil" aria-hidden />
           <Toasts />
         </div>
       </ToolSlot.Provider>
@@ -147,14 +148,14 @@ function Door({ id, name, index, onEnter }: { id: string; name: string; index: n
   useFrame((t) => {
     const c = canvas.current
     if (!c) return
-    const g = fit(c, 28, 28)
-    g.clearRect(0, 0, 28, 28)
+    const g = fit(c, 42, 42)
+    g.clearRect(0, 0, 42, 42)
     g.save()
-    g.translate(14, 14)
+    g.translate(21, 21)
     g.beginPath()
-    g.arc(0, 0, 13, 0, Math.PI * 2)
+    g.arc(0, 0, 20, 0, Math.PI * 2)
     g.clip()
-    GLYPHS[id]?.(g, t * (hot ? 2 : 0.6), 11, k)
+    GLYPHS[id]?.(g, t * (hot ? 2 : 0.6), 17, k)
     g.restore()
   }, true)
   return (
@@ -168,7 +169,7 @@ function Door({ id, name, index, onEnter }: { id: string; name: string; index: n
         onEnter(id, b.left + b.width / 2, b.top + b.height / 2)
       }}
     >
-      <canvas ref={canvas} aria-hidden style={{ width: 28, height: 28 }} />
+      <canvas ref={canvas} aria-hidden style={{ width: 42, height: 42 }} />
       <span className="door-name">{name}</span>
     </button>
   )

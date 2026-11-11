@@ -1,9 +1,9 @@
 // Small shared pieces of every world: chips, sliders, readout lines and the stage layout.
-import { createContext, type ReactNode, type RefObject, useContext, useId } from 'react'
+import { createContext, type ReactNode, type RefObject, useContext, useId, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import type { EngineErrorShape } from '@omd/math-core'
 import type { Inks } from './color.ts'
-import { fmt } from '../view.ts'
+import { fmt, type Size } from '../view.ts'
 
 export const InksContext = createContext<Inks | null>(null)
 export const useInks = () => useContext(InksContext)!
@@ -105,13 +105,32 @@ export function Tools({ children }: { children: ReactNode }) {
   )
 }
 
-/** Controls in the header, the stage filling the rest, readout card at the bottom. */
-export function World({ tools, stage, readout, stageRef, className }: { tools?: ReactNode; stage: ReactNode; readout?: ReactNode; stageRef: RefObject<HTMLDivElement | null>; className?: string }) {
+/** Measurements beside whatever is being pointed at, kept inside the stage. */
+export function Reading({ at, size, children }: { at: readonly [number, number]; size: Size; children: ReactNode }) {
+  const el = useRef<HTMLDivElement>(null)
+  const [x, y] = at
+  useLayoutEffect(() => {
+    const n = el.current
+    if (!n) return
+    const w = n.offsetWidth
+    const h = n.offsetHeight
+    const gap = 20
+    const left = x + gap + w > size.w - 8 ? x - gap - w : x + gap
+    const top = y - gap - h < 8 ? y + gap : y - gap - h
+    n.style.transform = `translate(${Math.round(Math.max(8, Math.min(size.w - w - 8, left)))}px,${Math.round(Math.max(8, Math.min(size.h - h - 8, top)))}px)`
+  })
+  if (x < 0 || y < 0 || x > size.w || y > size.h) return null
+  return <div className="reading" ref={el}>{children}</div>
+}
+
+/** Controls in the header, the stage filling the rest, the standing results along its foot. */
+export function World({ tools, stage, reading, readout, stageRef, className }: { tools?: ReactNode; stage: ReactNode; reading?: ReactNode; readout?: ReactNode; stageRef: RefObject<HTMLDivElement | null>; className?: string }) {
   return (
     <div className={`world ${className ?? ''}`}>
       {tools && <Tools>{tools}</Tools>}
       <div className="stage" ref={stageRef}>
         {stage}
+        {reading}
         {readout && (
           <div className="readout">
             {readout}

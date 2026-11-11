@@ -77,6 +77,17 @@ The user approved the atlas and asked to verify that everything works, fix the h
 - **Not checked:** real phones and real touch (mouse events and an emulated viewport only), Safari and Firefox (View Transitions fall back to an instant change where unsupported), screen readers.
 - **Judgement call left in place:** the parser splits unknown words into variables, so `foo(x)` means `f*o^2*x` rather than an error (`parse.rs`).
 
+## Dimensions surface and readings on 2026-11-11 (branch `dimensions-atlas`)
+
+The user reported that the theme was misapplied (header and body looked like different surfaces), that the layout was too boxy, that Follow should become measurement on pointing, and that type was too small.
+
+- **One surface.** Stages painted opaque `--dp-base`, so clouds and Starfield only showed in the header. `.app` now has the base colour and one `.omd-veil` layer draws clouds and stars above everything, without intercepting pointers. Palette values are unchanged. Complex and Fractals (`.bright`) get a longer fade under the header so their images do not meet it as a hard band.
+- **No boxes.** Controls, readouts, Workbench cards, toasts and the atlas counter lost their borders and fills. Pressed state is text colour plus a 2 px underline.
+- **Type.** Controls, readouts and canvas labels went up to 14 to 22 px. Nothing in the app renders below 14 px.
+- **Pointing measures.** Follow is gone. `Reading` in `lib/ui.tsx` puts the measurement beside the pointer and stays inside the stage. Curves reads x, f, f′ and snaps to roots and turning points within 18 px. Complex, Flows, Fractals, Level sets and the prime spirals read their own values. Evidence labels stay on every reading except plain coordinates in Fractals. On touch a tap pins a reading and a second tap on it dismisses it.
+- **Checked** in headless Chrome: Curves in all 4 palettes and both atmospheres; Complex, Fractals, the atlas and Area in other palettes; all 16 worlds at 1285x800 (audit at 1280x800) and 390x844 with no console errors, no page overflow and 60 fps; emulated touch pin and dismiss in the six pointer worlds; snapping to a root; readings stay in the stage at all four corners. `npm run check` and `npm run build` pass.
+- **Not checked:** real phones, Safari, Firefox, screen readers. Readings need a mouse or touch; there is no keyboard way to move the measuring point.
+
 ## Known rough edges
 
 - The printer orders factors as written by the engine, which gives forms like `−2c e^(−x²) x` and `1 + x^4` next to `x^4 + 3`. A canonical ordering pass in `print.rs` would fix both.

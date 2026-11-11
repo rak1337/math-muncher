@@ -231,7 +231,7 @@ export default function Attractors({ query }: { query: URLSearchParams }) {
       }
       g.stroke()
       g.fillStyle = css(inks.text, 0.55)
-      g.font = '11px ui-sans-serif, system-ui, sans-serif'
+      g.font = '14px ui-sans-serif, system-ui, sans-serif'
       g.textAlign = 'left'
       g.textBaseline = 'top'
       const cur = separation[Math.max(0, m - 1)]

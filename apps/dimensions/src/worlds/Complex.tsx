@@ -9,7 +9,7 @@ import { discover } from '../lib/journal.ts'
 import { drawGrid, usePlane } from '../lib/plane.ts'
 import { centredRaster, drawRaster, type Raster } from '../lib/raster.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
-import { Chip, Evidence, Field, Line, Problem, Sep, useInks, World } from '../lib/ui.tsx'
+import { Chip, Evidence, Field, Line, Problem, Reading, Sep, useInks, World } from '../lib/ui.tsx'
 import { MathView } from '../Math.tsx'
 import { fmt, toPx, type View } from '../view.ts'
 
@@ -38,7 +38,7 @@ export default function Complex({ query }: { query: URLSearchParams }) {
   const [grid, setGrid] = useState<ComplexGrid | null>(null)
   const [error, setError] = useState<{ source: string; error: EngineErrorShape } | null>(null)
   const [measure, setMeasure] = useState<Measure | null>(null)
-  const [hover, setHover] = useState<{ x: number; y: number; re: number; im: number } | null>(null)
+  const [hover, setHover] = useState<{ x: number; y: number; re: number; im: number; px: number; py: number } | null>(null)
   const raster = useRef<Raster | null>(null)
   const phase = useRef(0)
   const preset = useRef(Math.max(0, PRESETS.indexOf(expr)))
@@ -169,7 +169,7 @@ export default function Complex({ query }: { query: URLSearchParams }) {
       const j = Math.round(((r.y1 - p.wy) / (r.y1 - r.y0)) * grid.height - 0.5)
       if (i < 0 || j < 0 || i >= grid.width || j >= grid.height) return setHover(null)
       const k = j * grid.width + i
-      setHover({ x: p.wx, y: p.wy, re: grid.re[k], im: grid.im[k] })
+      setHover({ x: p.wx, y: p.wy, re: grid.re[k], im: grid.im[k], px: p.px, py: p.py })
     },
   })
 
@@ -248,7 +248,7 @@ export default function Complex({ query }: { query: URLSearchParams }) {
       g.stroke()
     }
     if (order > 1) {
-      g.font = '600 11px ui-sans-serif, system-ui, sans-serif'
+      g.font = '600 14px ui-sans-serif, system-ui, sans-serif'
       g.fillStyle = css(inks.text)
       g.textAlign = 'left'
       g.textBaseline = 'bottom'
@@ -264,6 +264,7 @@ export default function Complex({ query }: { query: URLSearchParams }) {
 
   return (
     <World
+      className="bright"
       stageRef={stageRef}
       tools={
         <>
@@ -275,7 +276,16 @@ export default function Complex({ query }: { query: URLSearchParams }) {
           <Chip onClick={() => setView({ cx: 0, cy: 0, scale: 1 / 120 })}>Home</Chip>
         </>
       }
-      stage={<canvas ref={canvas} className="plot" tabIndex={0} aria-label="Domain colouring of f in the complex plane" />}
+      stage={<canvas ref={canvas} className="plot point" tabIndex={0} aria-label="Domain colouring of f in the complex plane" />}
+      reading={
+        hover && (
+          <Reading at={[hover.px, hover.py]} size={size}>
+            <Line label="z" swatch="mid"><span className="mono">{fmtC(hover.x, hover.y, 4)}</span></Line>
+            <Line label="f" swatch="cool"><span className="mono">{fmtC(hover.re, hover.im, 4)}</span></Line>
+            <Evidence kind="sampled" />
+          </Reading>
+        )
+      }
       readout={
         error ? (
           <Problem source={error.source} error={error.error} />
@@ -291,13 +301,6 @@ export default function Complex({ query }: { query: URLSearchParams }) {
                   {grid.zeros.length} {grid.zeros.length === 1 ? 'zero' : 'zeros'} · {grid.poles.length} {grid.poles.length === 1 ? 'pole' : 'poles'} in view
                 </span>
               </Line>
-              {hover && (
-                <Line label="z" swatch="mid">
-                  <span className="mono">
-                    f({fmtC(hover.x, hover.y, 4)}) ≈ {fmtC(hover.re, hover.im, 4)}
-                  </span>
-                </Line>
-              )}
               {measure && (
                 <Line label="∮" swatch="warm">
                   <span className="mono">

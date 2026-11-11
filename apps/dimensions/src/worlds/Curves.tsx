@@ -2,11 +2,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { EngineErrorShape, Integral, Study } from '@omd/math-core'
 import { channel } from '../engine-client.ts'
 import { discover } from '../lib/journal.ts'
-import { Chip, Evidence, Line, Problem, Sep, Tools, useInks } from '../lib/ui.tsx'
+import { Chip, Evidence, Line, Problem, Reading, Sep, Tools, useInks } from '../lib/ui.tsx'
 import { MathView } from '../Math.tsx'
 import { Plot, type Probe } from '../Plot.tsx'
 import { type Param, range, readHash, writeHash } from '../state.ts'
-import { bounds, fmt, HOME, type Size, type View } from '../view.ts'
+import { bounds, fmt, HOME, type Size, toPx, type View } from '../view.ts'
 
 const PRESETS: [string, Record<string, number>][] = [
   ['a sin(x) + x^2/6', { a: 2 }],
@@ -33,8 +33,7 @@ export default function Curves({ query }: { query: URLSearchParams }) {
   const [view, setView] = useState<View>(initial.view)
   const [size, setSize] = useState<Size>({ w: 0, h: 0 })
   const [showDerivative, setShowDerivative] = useState(true)
-  const [follow, setFollow] = useState(false)
-  const [probeX, setProbeX] = useState<number | null>(null)
+  const [point, setPoint] = useState<{ x: number; y: number } | null>(null)
   const [probe, setProbe] = useState<Probe | null>(null)
   const [study, setStudy] = useState<Study | null>(null)
   const [error, setError] = useState<{ source: string; error: EngineErrorShape } | null>(null)
@@ -133,7 +132,26 @@ export default function Curves({ query }: { query: URLSearchParams }) {
     return () => clearTimeout(t)
   }, [contentKey, requestStudy])
 
-  // Follow pointer: exact-evaluation readout of f and f′ at the pointer.
+  // Pointing near a root or turning point reads that feature; anywhere else reads f and f′ at x.
+  const target = useMemo(() => {
+    if (!point || !study || size.w === 0) return null
+    const [mx, my] = toPx(view, size, point.x, point.y)
+    let best: { x: number; y: number; name: string } | null = null
+    let reach = 18
+    const consider = (f: { x: number; y: number }, name: string) => {
+      const [sx, sy] = toPx(view, size, f.x, f.y)
+      const d = Math.hypot(sx - mx, sy - my)
+      if (d < reach) {
+        reach = d
+        best = { x: f.x, y: f.y, name }
+      }
+    }
+    for (const r of study.features.roots) consider(r, 'Root')
+    for (const m of study.features.extrema) consider(m, m.kind === 'minimum' ? 'Minimum' : 'Maximum')
+    return best as { x: number; y: number; name: string } | null
+  }, [point, study, view, size])
+  const probeX = target ? null : (point?.x ?? null)
+
   const evalChannel = useMemo(
     () =>
       channel('evaluate', (out, args) => {
@@ -151,13 +169,13 @@ export default function Curves({ query }: { query: URLSearchParams }) {
     [],
   )
   useEffect(() => {
-    if (!follow || probeX === null || !study) {
+    if (probeX === null || !study) {
       setProbe(null)
       return
     }
     evalChannel({ expr: study.expr.text, env: { ...env, x: probeX } })
     if (showDerivative) evalD({ expr: study.derivative.text, env: { ...env, x: probeX } })
-  }, [follow, probeX, study, env, showDerivative, evalChannel, evalD])
+  }, [probeX, study, env, showDerivative, evalChannel, evalD])
 
   // Keep the URL shareable.
   useEffect(() => {
@@ -188,12 +206,6 @@ export default function Curves({ query }: { query: URLSearchParams }) {
   }, [playing])
 
   const names = Object.keys(params)
-  const visible = useMemo(() => {
-    if (!study || size.w === 0) return null
-    const b = bounds(view, size)
-    const inView = (p: { x: number; y: number }) => p.x >= b.x0 && p.x <= b.x1 && p.y >= b.y0 && p.y <= b.y1
-    return { roots: study.features.roots.filter(inView).length, extrema: study.features.extrema.filter(inView).length }
-  }, [study, view, size])
   const toggleArea = () => {
     if (area) return setArea(null)
     const b = bounds(view, size)
@@ -240,9 +252,6 @@ export default function Curves({ query }: { query: URLSearchParams }) {
         <Chip on={!!area} onClick={toggleArea} dot="mid">
           Area
         </Chip>
-        <Chip on={follow} onClick={() => setFollow(!follow)}>
-          Follow
-        </Chip>
         <Chip onClick={() => setView(HOME)} disabled={view === HOME}>
           Reset
         </Chip>
@@ -287,21 +296,35 @@ export default function Curves({ query }: { query: URLSearchParams }) {
           showDerivative={showDerivative}
           area={area}
           onArea={setArea}
-          follow={follow}
           probe={probe}
-          onProbe={setProbeX}
+          target={target}
+          onPoint={setPoint}
           palette={inks}
         />
+        {target ? (
+          <Reading at={toPx(view, size, target.x, target.y)} size={size}>
+            <span className="name">{target.name}</span>
+            <Line label="x" swatch="none"><span className="mono">{fmt(target.x)}</span></Line>
+            {target.name !== 'Root' && <Line label="f" swatch="cool"><span className="mono">{fmt(target.y)}</span></Line>}
+            <Evidence kind="sampled" />
+          </Reading>
+        ) : (
+          point &&
+          probe && (
+            <Reading at={toPx(view, size, point.x, point.y)} size={size}>
+              <Line label="x" swatch="none"><span className="mono">{fmt(probe.x)}</span></Line>
+              <Line label="f" swatch="cool"><span className="mono">{probe.y === null ? 'undefined' : fmt(probe.y)}</span></Line>
+              {showDerivative && probe.dy !== null && <Line label="f′" swatch="warm"><span className="mono">{fmt(probe.dy)}</span></Line>}
+              <Evidence kind="numerical" />
+            </Reading>
+          )
+        )}
         <div className="readout" aria-live="polite">
           {error && error.source === source ? (
             <Problem source={source} error={error.error} />
           ) : (
             study && (
               <>
-                <Line label="f" swatch="cool">
-                  <MathView value={study.expr} />
-                  <Evidence kind="exact" />
-                </Line>
                 {showDerivative && (
                   <Line label="f′" swatch="warm">
                     <MathView value={study.derivative} />
@@ -310,23 +333,6 @@ export default function Curves({ query }: { query: URLSearchParams }) {
                   </Line>
                 )}
                 {area && study.integral && <AreaLine integral={study.integral} area={area} onArea={setArea} />}
-                {visible && (visible.roots > 0 || visible.extrema > 0) && (
-                  <Line label="∘" swatch="cool">
-                    <span>
-                      {count(visible.roots, 'root')} · {count(visible.extrema, 'turning point')} in view
-                    </span>
-                    <Evidence kind="sampled" />
-                  </Line>
-                )}
-                {follow && probe && (
-                  <Line label="x" swatch="none">
-                    <span className="mono">
-                      {fmt(probe.x)} → f = {probe.y === null ? 'undefined' : fmt(probe.y)}
-                      {showDerivative && probe.dy !== null && `, f′ = ${fmt(probe.dy)}`}
-                    </span>
-                    <Evidence kind="numerical" />
-                  </Line>
-                )}
               </>
             )
           )}
@@ -380,7 +386,6 @@ function AreaLine({
   )
 }
 
-const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 const PlayIcon = () => (
   <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden>
     <path d="M4 2.5v11l9-5.5z" fill="currentColor" />

@@ -9,7 +9,7 @@ import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
 import { drawRaster, makeRaster, type Raster } from '../lib/raster.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
-import { Chip, Evidence, Line, Segmented, Sep, Slider, useInks, World } from '../lib/ui.tsx'
+import { Chip, Evidence, Line, Reading, Segmented, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import { bounds, fmt, toPx, type View } from '../view.ts'
 import { fmtC } from './Complex.tsx'
 
@@ -58,7 +58,7 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
   const [depth, setDepth] = useState(() => qnum(query, 'd', 1, 0.25, 4))
   const [cycle, setCycle] = useState(!reducedMotion())
   const [orbit, setOrbit] = useState<number[] | null>(null)
-  const [pointer, setPointer] = useState<[number, number] | null>(null)
+  const [pointer, setPointer] = useState<[number, number, number, number] | null>(null)
   const [progress, setProgress] = useState(1)
   const frames = useRef<{ prev: Frame | null; lo: Frame | null; cur: Frame | null }>({ prev: null, lo: null, cur: null })
   const gen = useRef(0)
@@ -227,7 +227,7 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
         preview.current = null
         return
       }
-      setPointer([p.wx, p.wy])
+      setPointer([p.wx, p.wy, p.px, p.py])
       if (kind === 'mandelbrot') juliaChannel({ kind: 'julia', c: [p.wx, p.wy], power, center: [0, 0], span: 3.2, width: 128, height: 128, iterations: 200 })
     },
     tap: (wx, wy) => {
@@ -310,10 +310,11 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
 
   return (
     <World
+      className="bright"
       stageRef={stageRef}
       tools={
         <>
-          <Segmented label="Set" value={kind} options={[['mandelbrot', 'Mandelbrot'], ['julia', 'Julia']] as const} onChange={(k) => (k === 'julia' ? enterJulia(...(pointer ?? c)) : enterMandelbrot())} />
+          <Segmented label="Set" value={kind} options={[['mandelbrot', 'Mandelbrot'], ['julia', 'Julia']] as const} onChange={(k) => (k === 'julia' ? enterJulia(pointer?.[0] ?? c[0], pointer?.[1] ?? c[1]) : enterMandelbrot())} />
           <Sep />
           {kind === 'mandelbrot'
             ? JUMPS.map(([name, x, y, span]) => (
@@ -332,7 +333,14 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
           <Chip on={cycle} onClick={() => setCycle(!cycle)}>Cycle</Chip>
         </>
       }
-      stage={<canvas ref={canvas} className="plot" tabIndex={0} aria-label={`${kind === 'julia' ? 'Julia' : 'Mandelbrot'} set`} />}
+      stage={<canvas ref={canvas} className="plot point" tabIndex={0} aria-label={`${kind === 'julia' ? 'Julia' : 'Mandelbrot'} set`} />}
+      reading={
+        pointer && (
+          <Reading at={[pointer[2], pointer[3]]} size={size}>
+            <Line label={kind === 'julia' ? 'z' : 'c'} swatch="mid"><span className="mono">{fmtC(pointer[0], pointer[1], 8)}</span></Line>
+          </Reading>
+        )
+      }
       readout={
         <>
           <Line label="×">
@@ -342,15 +350,10 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
             </span>
             <Evidence kind="sampled" title="Each pixel is iterated to a bound; a point that has not escaped may still escape later" />
           </Line>
-          {pointer && (
-            <Line label="z" swatch="mid">
-              <span className="mono">{fmtC(pointer[0], pointer[1], 8)}</span>
-            </Line>
-          )}
           {orbit && (
             <Line label="⋯" swatch="warm">
               <span className="mono">
-                orbit of {orbit.length / 2} points {orbit.length / 2 >= 400 ? 'stays bounded so far' : 'escapes'}
+                {orbit.length / 2 >= 400 ? `bounded for ${orbit.length / 2} steps` : `escapes after ${orbit.length / 2} steps`}
               </span>
             </Line>
           )}
