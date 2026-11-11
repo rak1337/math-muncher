@@ -34,7 +34,7 @@ export const toWorld = (v: View, s: Size, px: number, py: number): [number, numb
 
 /** Zoom by `factor` (<1 zooms in) keeping the world point under (px, py) fixed. */
 export function zoomAt(v: View, s: Size, px: number, py: number, factor: number): View {
-  const scale = Math.min(1e4, Math.max(1e-6, v.scale * factor))
+  const scale = Math.min(1e4, Math.max(1e-15, v.scale * factor))
   const [wx, wy] = toWorld(v, s, px, py)
   return {
     scale,

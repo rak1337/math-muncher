@@ -54,6 +54,30 @@ Muncher tiers are `sums`, `products`, `fractions`, `powers` and `derivatives`.
 - In the `derivatives` tier the rule is `derivative`: a tile is correct when its derivative equals the target.
 - Rounds are a pure function of `(seed, tier, level, count)`.
 
+### Exploration operations
+
+These feed the Dimensions views. Every list of numbers is flat and rounded to the shown significant digits, so a response stays small. Grids are row-major.
+
+| op | request | result | evidence |
+| --- | --- | --- | --- |
+| `grid` | `expr` or `exprs` (≤ 3), `x`, `y`, `vars?` (default `x`, `y`), `nx?`, `ny?` (≤ 400; ≤ 120,000 values in all) | `fields[{values, min, max}]`, with row 0 at `y[0]` and NaN where undefined | sampled |
+| `contour` | `expr` (`f` or `lhs = rhs`), `x`, `y`, `levels?` (≤ 32, default `[0]`), `nx?`, `ny?` | `levels[{level, segments}]`, where segments are flat `x0 y0 x1 y1` | sampled |
+| `parametric` | `expr` or `exprs` (≤ 8) in `var?` (default `t`), `from`, `to`, `samples?` (≤ 4000) | `values[]`, one array per expression | sampled |
+| `ode` | `vars` (≤ 8), `rates`, `initial` (one state or ≤ 256), `dt`, `steps?` (≤ 50,000), `every?`, `t0?`, `time?` | `runs[{times, states, steps, stop}]`, where `stop` is `done`, `undefined` or `blowup` | numerical (RK4) |
+| `taylor` | `expr`, `at?`, `order?` (≤ 12), `from?`, `to?`, `samples?` | `coefficients[{value, exact}]`, `polynomial`, `truncated`, and `partials[]` (one per order) when a range is given | exact when every coefficient is rational, else numerical |
+| `fourier` | `mode: "series"`: `expr`, `from`, `to` (one period), `terms?` (≤ 64), `points?`, `orders?`, `view?` | `a0`, `a[]`, `b[]`, and `sums[]` (one per order) | numerical |
+| `fourier` | `mode: "curve"`: `points` (flat x y pairs) or `exprs: [x(t), y(t)]`, `keep?` | `epicycles`, as flat `freq re im` triples with the largest first | numerical |
+| `riemann` | `expr`, `from`, `to`, `n?` (≤ 2000), `rule?` (`left`, `right`, `mid` or `trapezoid`) | `pieces` (flat `x0 x1 left right`), `sum`, and the adaptive `integral` | numerical |
+| `complex.grid` | `expr` in `z` (`i` is the imaginary unit), `center?`, `span?`, `width?`, `height?` (≤ 400; ≤ 90,000 points) | `re[]` and `im[]` with row 0 at the top, plus `zeros[]` and `poles[]` with their orders (by winding) | sampled |
+| `complex.contour` | `expr`, `center?`, `radius`, `points?` (≤ 16,384) | `integral` (∮ f dz), `residueSum` (the integral ÷ 2πi), and `winding` (zeros − poles inside) | numerical |
+| `fractal` | `kind?` (`mandelbrot` or `julia`, which needs `c`), `power?` (2–8), `center?`, `span?`, `width?` and `height?` (≤ 65,536 pixels), `iterations?` (≤ 5000), `orbit?` | `counts[]` (smooth escape count, −1 inside), `inside`, and `orbit[]` | sampled |
+| `polytope` | `family?` (`cube`, `simplex` or `cross`), `dim?` (2–8), `rotation?` (≤ 64 `[i, j, angle]`), `slice?` (an offset along the last axis) | `vertices`, `edges`, `fVector`, `euler`, and `slice` segments | exact counts; numerical coordinates |
+| `matrix` | `entries`: 2×2 or 3×3, as numbers or strings such as `"3/4"` | `det`, `trace`, `rank`, `inverse`, `charpoly` (each `{value, text}`), and `eigen[{re, im, vectors}]` | exact; eigen numerical |
+| `number` | `task`: `gcd`, `modinv`, `modpow`, `crt`, `factor` or `primes`, with its fields; integers may be decimal strings | the answer and its steps; integers above 2⁵³ come back as strings | exact |
+| `chance` | `experiment`: `galton`, `walk` or `clt`, plus `seed?` and the experiment's sizes | the samples together with the exact expectation they approach | sampled |
+
+A rewrite that divides by zero, such as `0/0`, is an `undefined` error rather than a number.
+
 ## Limits
 
 Call `capabilities` to read the current limits:

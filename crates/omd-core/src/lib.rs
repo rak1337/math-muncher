@@ -12,18 +12,28 @@
 //! function, which is what the WebAssembly build and the `omd` CLI use.
 
 pub mod calculus;
+pub mod chance;
+pub mod complex;
 pub mod equiv;
 pub mod error;
 pub mod eval;
+pub mod explore;
 pub mod expr;
+pub mod field;
+pub mod fractal;
 pub mod json;
+pub mod linalg;
 pub mod muncher;
+pub mod number;
+pub mod ode;
 pub mod parse;
 pub mod plot;
+pub mod polytope;
 pub mod print;
 pub mod protocol;
 pub mod random;
 pub mod rational;
+pub mod series;
 pub mod simplify;
 
 pub use error::{Error, ErrorKind, Result};

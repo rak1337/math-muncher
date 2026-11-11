@@ -115,6 +115,153 @@ export interface Capabilities {
   limits: Record<string, number>
 }
 
+
+// ---------- exploration ops ----------
+
+export interface Field {
+  /** Row-major, row 0 at y.from; NaN where undefined. */
+  values: number[]
+  min: number | null
+  max: number | null
+}
+
+export interface OdeRun {
+  times: number[]
+  /** Flat: one record of `vars.length` values per recorded time. */
+  states: number[]
+  steps: number
+  stop: 'done' | 'undefined' | 'blowup'
+}
+
+export interface TaylorResult {
+  coefficients: { value: number; exact: string | null }[]
+  polynomial: Formatted
+  order: number
+  truncated: boolean
+  evidence: 'exact' | 'numerical'
+  /** Partial sums of order 0…n on [from, to] when a range was given. */
+  partials?: number[][]
+  samples?: number
+  partialsEvidence?: 'sampled'
+}
+
+export interface FourierSeries {
+  a0: number
+  a: number[]
+  b: number[]
+  evaluations: number
+  evidence: 'numerical'
+  sums?: number[][]
+  view?: [number, number]
+  samples?: number
+}
+
+export interface Epicycles {
+  /** Flat triples [frequency, re, im], largest amplitude first. */
+  epicycles: number[]
+  points: number
+  evidence: 'numerical'
+}
+
+export interface ComplexMark {
+  re: number
+  im: number
+  order: number
+}
+
+export interface ComplexGrid {
+  /** Row-major, row 0 at the top of the window. */
+  re: number[]
+  im: number[]
+  width: number
+  height: number
+  zeros: ComplexMark[]
+  poles: ComplexMark[]
+  expr: Formatted
+  evidence: 'sampled'
+}
+
+export interface Fractal {
+  /** Smooth escape count per pixel, row 0 at the top; −1 inside the set. */
+  counts: number[]
+  width: number
+  height: number
+  inside: number
+  iterations: number
+  orbit?: number[]
+  evidence: 'sampled'
+}
+
+export interface Polytope {
+  dim: number
+  /** Flat, `dim` coordinates per vertex. */
+  vertices: number[]
+  /** Flat vertex index pairs. */
+  edges: number[]
+  fVector: number[]
+  euler: number
+  /** Flat segments in the slicing hyperplane: 2·(dim) coordinates each. */
+  slice?: number[]
+  evidence: 'exact'
+}
+
+export interface ExactNumber {
+  value: number
+  text: string
+}
+
+export interface MatrixFacts {
+  det: ExactNumber
+  trace: ExactNumber
+  rank: number
+  inverse: ExactNumber[][] | null
+  charpoly: ExactNumber[]
+  eigen: { re: number; im: number; vectors: number[][] | null }[]
+  evidence: 'exact'
+  eigenEvidence: 'numerical'
+}
+
+/** Integers beyond 2^53 come back as decimal strings. */
+export type Big = number | string
+
+export type NumberTask =
+  | [{ task: 'gcd'; a: Big; b: Big }, { gcd: Big; lcm: Big; bezout: [Big, Big]; steps: [Big, Big, Big, Big][] }]
+  | [{ task: 'modinv'; a: Big; m: Big }, { inverse: Big | null }]
+  | [{ task: 'modpow'; base: Big; exp: Big; m: Big }, { value: Big; steps: [0 | 1, Big][] }]
+  | [{ task: 'crt'; residues: Big[]; moduli: Big[] }, { solution: Big | null; modulus: Big | null }]
+  | [{ task: 'factor'; n: Big }, { factors: [Big, number][]; prime: boolean }]
+  | [{ task: 'primes'; limit: number }, { count: number; primes: number[] }]
+
+export type ChanceRequest =
+  | { experiment: 'galton'; rows?: number; balls?: number; p?: number; seed?: number }
+  | { experiment: 'walk'; dims?: 1 | 2; steps?: number; walkers?: number; seed?: number }
+  | {
+      experiment: 'clt'
+      dist?: 'uniform' | 'exponential' | 'dice' | 'coin'
+      n?: number
+      trials?: number
+      bins?: number
+      seed?: number
+    }
+
+export interface ChanceResult {
+  seed: number
+  evidence: 'sampled'
+  paths?: number[]
+  bins?: number[]
+  expected?: number[]
+  walks?: number[][]
+  histogram?: number[]
+  range?: [number, number]
+  means?: number[]
+  mean?: number
+  variance?: number
+  expectedMean?: number
+  expectedVariance?: number
+}
+
+type Window2 = { x: [number, number]; y: [number, number]; vars?: [string, string]; env?: Env }
+
 /** Request → result map, so `engine.request` is fully typed per operation. */
 export interface Ops {
   capabilities: [{}, Capabilities]
@@ -138,6 +285,77 @@ export interface Ops {
     { seed: number; tier: MuncherTier; level?: number; count?: number },
     Round,
   ]
+  grid: [
+    Window2 & ({ expr: string } | { exprs: string[] }) & { nx?: number; ny?: number },
+    { fields: Field[]; nx: number; ny: number; evidence: 'sampled' },
+  ]
+  contour: [
+    Window2 & { expr: string; levels?: number[]; nx?: number; ny?: number },
+    { levels: { level: number; segments: number[] }[]; segments: number; expr: Formatted; evidence: 'sampled' },
+  ]
+  parametric: [
+    ({ expr: string } | { exprs: string[] }) & Range & { var?: string; env?: Env; samples?: number },
+    { values: number[][]; samples: number; evidence: 'sampled' },
+  ]
+  ode: [
+    {
+      vars: string[]
+      rates: string[]
+      initial: number[] | number[][]
+      dt: number
+      steps?: number
+      every?: number
+      t0?: number
+      time?: string
+      env?: Env
+    },
+    { runs: OdeRun[]; method: 'rk4'; evidence: 'numerical' },
+  ]
+  taylor: [Base & { expr: string; at?: number; order?: number; from?: number; to?: number; samples?: number }, TaylorResult]
+  fourier: [
+    | (Base & Range & { mode?: 'series'; expr: string; terms?: number; points?: number; orders?: number[]; view?: [number, number]; samples?: number })
+    | { mode: 'curve'; points?: number[]; exprs?: [string, string]; var?: string; env?: Env; from?: number; to?: number; samples?: number; keep?: number },
+    FourierSeries | Epicycles,
+  ]
+  riemann: [
+    Base & Range & { expr: string; n?: number; rule?: 'left' | 'right' | 'mid' | 'trapezoid' },
+    { pieces: number[]; sum: number; integral: Integral | null; evidence: 'numerical' },
+  ]
+  'complex.grid': [
+    { expr: string; var?: string; env?: Env; center?: [number, number]; span?: number; width?: number; height?: number },
+    ComplexGrid,
+  ]
+  'complex.contour': [
+    { expr: string; var?: string; env?: Env; center?: [number, number]; radius: number; points?: number },
+    {
+      integral: { re: number; im: number }
+      residueSum: { re: number; im: number }
+      winding: number
+      evaluations: number
+      evidence: 'numerical'
+    },
+  ]
+  fractal: [
+    {
+      kind?: 'mandelbrot' | 'julia'
+      c?: [number, number]
+      power?: number
+      center?: [number, number]
+      span?: number
+      width?: number
+      height?: number
+      iterations?: number
+      orbit?: [number, number]
+    },
+    Fractal,
+  ]
+  polytope: [
+    { family?: 'cube' | 'simplex' | 'cross'; dim?: number; rotation?: [number, number, number][]; slice?: number },
+    Polytope,
+  ]
+  matrix: [{ entries: (number | string)[][] }, MatrixFacts]
+  number: [NumberTask[0], NumberTask[1] & { evidence: 'exact' }]
+  chance: [ChanceRequest, ChanceResult]
 }
 
 export type Op = keyof Ops

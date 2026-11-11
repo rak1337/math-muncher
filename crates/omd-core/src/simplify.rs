@@ -244,8 +244,13 @@ fn pow(b: Expr, e: Expr) -> Expr {
     }
     match (&b, &e) {
         (Expr::Rat(bq), Expr::Rat(eq)) => {
-            if bq.is_zero() && !eq.is_negative() {
-                return Expr::zero();
+            if bq.is_zero() {
+                // 0^(−k) is a division by zero: keep it undefined so 0/0 never becomes 0.
+                return if eq.is_negative() {
+                    float(f64::NAN)
+                } else {
+                    Expr::zero()
+                };
             }
             if let Some(r) = if eq.is_int() {
                 bq.pow_int(eq.numer())

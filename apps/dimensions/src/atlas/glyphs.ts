@@ -1,0 +1,309 @@
+// A tiny, live drawing for each world on the atlas. Decorative only: none of these are results.
+import { css, type Inks, mix } from '../lib/color.ts'
+
+type Glyph = (g: CanvasRenderingContext2D, t: number, r: number, k: Inks) => void
+const TAU = Math.PI * 2
+
+const path = (g: CanvasRenderingContext2D, n: number, f: (u: number) => [number, number], close = false) => {
+  g.beginPath()
+  for (let i = 0; i <= n; i++) {
+    const [x, y] = f(i / n)
+    if (i === 0) g.moveTo(x, y)
+    else g.lineTo(x, y)
+  }
+  if (close) g.closePath()
+}
+
+export const GLYPHS: Record<string, Glyph> = {
+  curves(g, t, r, k) {
+    g.strokeStyle = css(k.cool)
+    g.lineWidth = 1.6
+    path(g, 40, (u) => {
+      const x = (u * 2 - 1) * r
+      return [x, -Math.sin(u * TAU * 1.5 + t * 1.2) * r * 0.45 - (x / r) ** 2 * r * 0.15]
+    })
+    g.stroke()
+  },
+  circle(g, t, r, k) {
+    g.strokeStyle = css(k.mid, 0.6)
+    g.lineWidth = 1
+    g.beginPath()
+    g.arc(0, 0, r * 0.7, 0, TAU)
+    g.stroke()
+    const a = t * 0.9
+    const [x, y] = [Math.cos(a) * r * 0.7, -Math.sin(a) * r * 0.7]
+    g.strokeStyle = css(k.cool)
+    g.lineWidth = 1.5
+    g.beginPath()
+    g.moveTo(0, 0)
+    g.lineTo(x, y)
+    g.lineTo(x, 0)
+    g.stroke()
+    g.fillStyle = css(k.warm)
+    g.beginPath()
+    g.arc(x, y, 2.4, 0, TAU)
+    g.fill()
+  },
+  series(g, t, r, k) {
+    const n = 1 + Math.floor((t * 0.7) % 6)
+    for (let m = 0; m < 2; m++) {
+      g.strokeStyle = m ? css(k.warm, 0.9) : css(k.mid, 0.35)
+      g.lineWidth = m ? 1.5 : 1
+      path(g, 60, (u) => {
+        const x = (u * 2 - 1) * Math.PI
+        let s = 0
+        if (m) for (let j = 1; j <= n; j++) s += (4 / Math.PI) * Math.sin((2 * j - 1) * x) / (2 * j - 1)
+        else s = Math.sign(Math.sin(x))
+        return [(x / Math.PI) * r, -s * r * 0.4]
+      })
+      g.stroke()
+    }
+  },
+  workbench(g, t, r, k) {
+    g.font = `italic ${Math.round(r * 0.55)}px ui-serif, Georgia, serif`
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    const p = (Math.sin(t * 0.8) + 1) / 2
+    g.fillStyle = css(mix(k.cool, k.warm, p))
+    g.fillText(p > 0.5 ? '(a+b)²' : 'a²+2ab+b²', 0, 0)
+  },
+  implicit(g, t, r, k) {
+    for (let j = 0; j < 4; j++) {
+      const c = 0.3 + j * 0.25 + Math.sin(t * 0.6) * 0.1
+      g.strokeStyle = css(j % 2 ? k.mid : k.cool, 0.8 - j * 0.15)
+      g.lineWidth = 1.2
+      // Cassini ovals: polar form r² = a² cos 2θ ± …, drawn by sampling.
+      path(g, 80, (u) => {
+        const th = u * TAU
+        const cos2 = Math.cos(2 * th)
+        const disc = c ** 4 - Math.sin(2 * th) ** 2 * 0.0625
+        const rr = Math.sqrt(Math.max(0, 0.25 * cos2 + Math.sqrt(Math.max(disc, 0))))
+        return [Math.cos(th) * rr * r * 0.9, Math.sin(th) * rr * r * 0.9]
+      }, true)
+      g.stroke()
+    }
+  },
+  complex(g, t, r, k) {
+    const n = 18
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + t * 0.5
+      g.strokeStyle = css(i % 3 === 0 ? k.cool : i % 3 === 1 ? k.mid : k.warm, 0.85)
+      g.lineWidth = 3
+      g.beginPath()
+      g.arc(0, 0, r * 0.62, a, a + TAU / n + 0.02)
+      g.stroke()
+    }
+    g.fillStyle = css(k.base)
+    g.beginPath()
+    g.arc(0, 0, r * 0.18, 0, TAU)
+    g.fill()
+  },
+  fractals(g, t, r, k) {
+    g.strokeStyle = css(k.mid, 0.9)
+    g.lineWidth = 1.2
+    // Cardioid plus bulb: the outline of the main body of the Mandelbrot set.
+    const s = r * 0.62
+    path(g, 80, (u) => {
+      const th = u * TAU
+      const x = 0.5 * Math.cos(th) - 0.25 * Math.cos(2 * th)
+      const y = 0.5 * Math.sin(th) - 0.25 * Math.sin(2 * th)
+      return [(x + 0.2) * s * 1.6, y * s * 1.6]
+    }, true)
+    g.stroke()
+    g.beginPath()
+    g.arc((-1 + 0.2) * s * 1.6, 0, 0.25 * s * 1.6, 0, TAU)
+    g.stroke()
+    const a = t * 0.8
+    g.fillStyle = css(k.warm)
+    g.beginPath()
+    g.arc((-1 + 0.2 + 0.25 * Math.cos(a)) * s * 1.6, 0.25 * Math.sin(a) * s * 1.6, 2, 0, TAU)
+    g.fill()
+  },
+  epicycles(g, t, r, k) {
+    let x = 0
+    let y = 0
+    const cs = [
+      [1, 0.45],
+      [-2, 0.22],
+      [3, 0.12],
+    ]
+    g.lineWidth = 1
+    for (const [f, a] of cs) {
+      g.strokeStyle = css(k.mid, 0.35)
+      g.beginPath()
+      g.arc(x, y, a * r, 0, TAU)
+      g.stroke()
+      const nx = x + Math.cos(f * t) * a * r
+      const ny = y + Math.sin(f * t) * a * r
+      g.strokeStyle = css(k.cool, 0.8)
+      g.beginPath()
+      g.moveTo(x, y)
+      g.lineTo(nx, ny)
+      g.stroke()
+      x = nx
+      y = ny
+    }
+    g.strokeStyle = css(k.warm, 0.9)
+    g.lineWidth = 1.4
+    path(g, 60, (u) => {
+      const s = t - u * 2
+      let px = 0
+      let py = 0
+      for (const [f, a] of cs) {
+        px += Math.cos(f * s) * a * r
+        py += Math.sin(f * s) * a * r
+      }
+      return [px, py]
+    })
+    g.stroke()
+  },
+  flows(g, t, r, k) {
+    for (let i = 0; i < 5; i++) {
+      g.strokeStyle = css(i % 2 ? k.mid : k.cool, 0.75)
+      g.lineWidth = 1.2
+      const a0 = (i / 5) * TAU + t * 0.4
+      path(g, 40, (u) => {
+        const a = a0 + u * 3
+        const rr = r * (0.85 - u * 0.6)
+        return [Math.cos(a) * rr, Math.sin(a) * rr]
+      })
+      g.stroke()
+    }
+  },
+  attractors(g, t, r, k) {
+    // A short Lorenz trace, integrated on the fly from a fixed seed.
+    let [x, y, z] = [1, 1, 20]
+    g.lineWidth = 1
+    g.beginPath()
+    const n = 500
+    const rot = t * 0.3
+    for (let i = 0; i < n; i++) {
+      const dt = 0.01
+      const dx = 10 * (y - x)
+      const dy = x * (28 - z) - y
+      const dz = x * y - (8 / 3) * z
+      x += dx * dt
+      y += dy * dt
+      z += dz * dt
+      const px = (x * Math.cos(rot) - y * Math.sin(rot)) * r * 0.036
+      const py = -(z - 25) * r * 0.036
+      if (i === 0) g.moveTo(px, py)
+      else g.lineTo(px, py)
+    }
+    g.strokeStyle = css(k.warm, 0.7)
+    g.stroke()
+  },
+  physics(g, t, r, k) {
+    const a = Math.sin(t * 1.6) * 0.9
+    const b = Math.sin(t * 2.3 + 1) * 1.4
+    const l = r * 0.42
+    const x1 = Math.sin(a) * l
+    const y1 = Math.cos(a) * l - r * 0.5
+    const x2 = x1 + Math.sin(b) * l
+    const y2 = y1 + Math.cos(b) * l
+    g.strokeStyle = css(k.mid, 0.7)
+    g.lineWidth = 1.2
+    g.beginPath()
+    g.moveTo(0, -r * 0.5)
+    g.lineTo(x1, y1)
+    g.lineTo(x2, y2)
+    g.stroke()
+    for (const [x, y, c] of [
+      [x1, y1, k.cool],
+      [x2, y2, k.warm],
+    ] as const) {
+      g.fillStyle = css(c)
+      g.beginPath()
+      g.arc(x, y, 3, 0, TAU)
+      g.fill()
+    }
+  },
+  surfaces(g, t, r, k) {
+    g.lineWidth = 1
+    for (let j = -3; j <= 3; j++) {
+      g.strokeStyle = css(k.cool, 0.25 + (j + 3) * 0.08)
+      path(g, 30, (u) => {
+        const x = u * 2 - 1
+        const y = j / 3
+        const z = Math.cos(Math.hypot(x, y) * 5 - t * 2) * 0.18
+        return [(x - y * 0.5) * r * 0.7, (y * 0.35 - z) * r * 0.9]
+      })
+      g.stroke()
+    }
+  },
+  hyperspace(g, t, r, k) {
+    const vs: number[][] = []
+    for (let i = 0; i < 16; i++) vs.push([0, 1, 2, 3].map((b) => ((i >> b) & 1 ? 1 : -1)))
+    const a = t * 0.6
+    const p = vs.map(([x, y, z, w]) => {
+      const x2 = x * Math.cos(a) - w * Math.sin(a)
+      const w2 = x * Math.sin(a) + w * Math.cos(a)
+      const y2 = y * Math.cos(a * 0.6) - z * Math.sin(a * 0.6)
+      const z2 = y * Math.sin(a * 0.6) + z * Math.cos(a * 0.6)
+      const s = 1 / (2.6 - w2) / (3 - z2 * 0.3)
+      return [x2 * s * r * 2.2, y2 * s * r * 2.2, w2]
+    })
+    g.lineWidth = 1
+    for (let i = 0; i < 16; i++)
+      for (let b = 0; b < 4; b++) {
+        const j = i ^ (1 << b)
+        if (j < i) continue
+        g.strokeStyle = css(mix(k.cool, k.warm, (p[i][2] + p[j][2] + 2) / 4), 0.8)
+        g.beginPath()
+        g.moveTo(p[i][0], p[i][1])
+        g.lineTo(p[j][0], p[j][1])
+        g.stroke()
+      }
+  },
+  matrices(g, t, r, k) {
+    const s = Math.sin(t * 0.7)
+    const m = [1, s * 0.6, s * -0.3, 1 - s * 0.2]
+    g.lineWidth = 1
+    for (let i = -2; i <= 2; i++) {
+      g.strokeStyle = css(k.mid, 0.3)
+      g.beginPath()
+      g.moveTo((m[0] * i - m[1] * 2) * r * 0.22, -(m[2] * i - m[3] * 2) * r * 0.22)
+      g.lineTo((m[0] * i + m[1] * 2) * r * 0.22, -(m[2] * i + m[3] * 2) * r * 0.22)
+      g.moveTo((m[0] * -2 + m[1] * i) * r * 0.22, -(m[2] * -2 + m[3] * i) * r * 0.22)
+      g.lineTo((m[0] * 2 + m[1] * i) * r * 0.22, -(m[2] * 2 + m[3] * i) * r * 0.22)
+      g.stroke()
+    }
+    g.lineWidth = 2
+    g.strokeStyle = css(k.cool)
+    g.beginPath()
+    g.moveTo(0, 0)
+    g.lineTo(m[0] * r * 0.5, -m[2] * r * 0.5)
+    g.stroke()
+    g.strokeStyle = css(k.warm)
+    g.beginPath()
+    g.moveTo(0, 0)
+    g.lineTo(m[1] * r * 0.5, -m[3] * r * 0.5)
+    g.stroke()
+  },
+  numbers(g, t, r, k) {
+    const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97]
+    const lit = Math.floor(t * 6) % 100
+    for (const p of primes) {
+      const a = Math.sqrt(p) * TAU * 0.5
+      const rr = Math.sqrt(p) * r * 0.085
+      g.fillStyle = css(p <= lit ? k.warm : k.mid, p <= lit ? 0.95 : 0.35)
+      g.beginPath()
+      g.arc(Math.cos(a) * rr, Math.sin(a) * rr, 1.6, 0, TAU)
+      g.fill()
+    }
+  },
+  chance(g, t, r, k) {
+    const bins = 9
+    for (let i = 0; i < bins; i++) {
+      const c = Math.exp(-((i - 4) ** 2) / 4.5) * (0.6 + 0.4 * Math.abs(Math.sin(t * 0.7 + i)))
+      g.fillStyle = css(k.cool, 0.75)
+      const w = (r * 1.4) / bins
+      g.fillRect(-r * 0.7 + i * w + 1, r * 0.5 - c * r, w - 2, c * r)
+    }
+    const y = ((t * 1.3) % 1) * r * 0.9 - r * 0.6
+    g.fillStyle = css(k.warm)
+    g.beginPath()
+    g.arc(Math.sin(t * 9) * r * 0.2, y, 2.2, 0, TAU)
+    g.fill()
+  },
+}

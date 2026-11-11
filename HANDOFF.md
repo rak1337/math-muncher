@@ -52,6 +52,42 @@ The work was done autonomously and is to be explained afterwards.
 - Removed the legacy changelog entries (they live at `legacy-v1`), an unused `interpolate` helper in Dimensions, an empty untracked `src/` tree and three untracked Finder duplicates (`* 2.*`).
 - `npm run check` and `npm run build` pass. GitHub CI passed on the merged tree.
 
+## Dimensions atlas on 2026-11-11 (branch `dimensions-atlas`)
+
+The user missed the many views of the old app and asked for them back, with motion and depth that pull people in.
+
+- **Atlas.** The home screen is a drifting constellation of 16 worlds, each node a live glyph. Hovering lights its links; Wander jumps to a random unseen world. Each world has doors to related worlds.
+- **Worlds** (`apps/dimensions/src/worlds/`, listed in `registry.ts`): Curves (the old workspace), Circle, Series (Taylor, Fourier, Riemann), Workbench, Level sets, Complex plane, Fractals, Epicycles (draw any closed path), Flows, Attractors, Motion, Surfaces, Hyperspace, Matrices, Numbers, Chance. All maths comes from the engine ops added in f49687b; the app only draws.
+- **Journal.** 32 discoveries (`lib/journal.ts`, stored in localStorage) are found by playing, announced with a toast and collected in a bottom sheet.
+- **Shared pieces** in `lib/`: the canvas plane (pan, zoom, drag), colour from the palettes, frame and size hooks, hash routing for shareable state, and the common controls.
+- **Engine:** `env` now reports an invalid variable name as such, instead of "must be a finite number".
+- **Bugs fixed during review:** the Attractors scale was divided by the radius twice; Flows trails now fade by time, not by frame; Motion used an env key the engine rejects; the Fractals precision discovery fired at zoom 1; long readout labels overlapped; chip labels wrapped on phones.
+- **Checked:** `npm run check` and `npm run build` pass. All 16 worlds were opened at desktop width in the in-app browser with no console errors; the atlas, Circle, Workbench and the Journal at 375 px; Muncher still loads.
+- **Not checked:** every world at phone width; Safari and Firefox; real frame rates (the in-app browser throttles animation to a few fps); keyboard-only use of every world.
+
+## Dimensions finishing pass on 2026-11-11 (branch `dimensions-atlas`)
+
+The user approved the atlas and asked to verify that everything works, fix the header and surrounding layout, and smooth the motion. The landing page keeps its character.
+
+- **Layout.** One borderless header holds the brand, world name, the world's controls and appearance. Controls portal into it through `Tools` in `lib/ui.tsx`, including in Curves and Workbench. Doors to related worlds moved to a right-hand rail. Phone chrome went from about 150 px to 92 px, and the toolbar scrolls sideways.
+- **Motion.** Every world change is one View Transition. Entering portals from the clicked node for 560 ms, the one deliberately long moment; other UI motion is under 300 ms. An interrupted crossing can no longer clear the `leaving` class early. Worlds are prefetched after the atlas settles, so no spinner shows.
+- **Fixed from the audit.** Series Riemann no longer errors when the bounds meet; Epicycles keeps its path when paused; Orbit stays on screen; the Galton histogram clears the phone readout; toasts no longer cover controls; Level sets Ripples no longer moires; Esc with the appearance menu open closes only the menu; Complex plane band edges no longer stair-step; Flows fits tall screens.
+- **Accessibility and phones.** Safe-area insets, 16 px inputs on touch to stop focus zoom, no tap highlight, `main` landmark, and readouts no longer announce every frame.
+- **Checked** in headless Chrome at 1280x800 and 390x844: all 16 worlds, every button and slider at desktop width, no console errors, no page overflow, 60 fps with a worst frame of 17 ms at rest. Portal entry, Back, Forward, Esc, doors, drag, wheel and tap in each world, typed valid and invalid expressions, URL restore, reduced motion, an interrupted crossing, and a double click on a node. Fourier and Riemann values match hand results. Muncher still loads. `npm run check` and `npm run build` pass.
+- **Not checked:** real phones and real touch (mouse events and an emulated viewport only), Safari and Firefox (View Transitions fall back to an instant change where unsupported), screen readers.
+- **Judgement call left in place:** the parser splits unknown words into variables, so `foo(x)` means `f*o^2*x` rather than an error (`parse.rs`).
+
+## Dimensions surface and readings on 2026-11-11 (branch `dimensions-atlas`)
+
+The user reported that the theme was misapplied (header and body looked like different surfaces), that the layout was too boxy, that Follow should become measurement on pointing, and that type was too small.
+
+- **One surface.** Stages painted opaque `--dp-base`, so clouds and Starfield only showed in the header. `.app` now has the base colour and one `.omd-veil` layer draws clouds and stars above everything, without intercepting pointers. Palette values are unchanged. Complex and Fractals (`.bright`) get a longer fade under the header so their images do not meet it as a hard band.
+- **No boxes.** Controls, readouts, Workbench cards, toasts and the atlas counter lost their borders and fills. Pressed state is text colour plus a 2 px underline.
+- **Type.** Controls, readouts and canvas labels went up to 14 to 22 px. Nothing in the app renders below 14 px.
+- **Pointing measures.** Follow is gone. `Reading` in `lib/ui.tsx` puts the measurement beside the pointer and stays inside the stage. Curves reads x, f, f′ and snaps to roots and turning points within 18 px. Complex, Flows, Fractals, Level sets and the prime spirals read their own values. Evidence labels stay on every reading except plain coordinates in Fractals. On touch a tap pins a reading and a second tap on it dismisses it.
+- **Checked** in headless Chrome: Curves in all 4 palettes and both atmospheres; Complex, Fractals, the atlas and Area in other palettes; all 16 worlds at 1285x800 (audit at 1280x800) and 390x844 with no console errors, no page overflow and 60 fps; emulated touch pin and dismiss in the six pointer worlds; snapping to a root; readings stay in the stage at all four corners. `npm run check` and `npm run build` pass.
+- **Not checked:** real phones, Safari, Firefox, screen readers. Readings need a mouse or touch; there is no keyboard way to move the measuring point.
+
 ## Known rough edges
 
 - The printer orders factors as written by the engine, which gives forms like `−2c e^(−x²) x` and `1 + x^4` next to `x^4 + 3`. A canonical ordering pass in `print.rs` would fix both.
