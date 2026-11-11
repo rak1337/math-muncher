@@ -88,6 +88,19 @@ The user reported that the theme was misapplied (header and body looked like dif
 - **Checked** in headless Chrome: Curves in all 4 palettes and both atmospheres; Complex, Fractals, the atlas and Area in other palettes; all 16 worlds at 1285x800 (audit at 1280x800) and 390x844 with no console errors, no page overflow and 60 fps; emulated touch pin and dismiss in the six pointer worlds; snapping to a root; readings stay in the stage at all four corners. `npm run check` and `npm run build` pass.
 - **Not checked:** real phones, Safari, Firefox, screen readers. Readings need a mouse or touch; there is no keyboard way to move the measuring point.
 
+## Dimensions Chance on 2026-11-11 (branch `dimensions-chance`)
+
+The user asked to fix all of Chance: Galton, Walks, Bell, and the dice, coin, uniform and exponential sources.
+
+- **Engine.** `chance` now bins means with `histogram`: the window is the mean plus or minus 4.2 sd, clipped to the distribution's axis, and values past it are counted as `outside`, never clamped into the end bars. Dice and coin means get one bar per reachable value, grouped at large n. The response gained `rms`, `n`, `trials`, `outside`, `normal`, `axis`, `discrete`, `parent` and `draws` (see PROTOCOL.md).
+- **Galton.** Balls fall at an accelerating rate and continue down the channels to their stack. Each bin shows its expected height. Pointing at a bin shows its count, its expected count and up to 60 routes.
+- **Walks.** Fixed scale, so the picture does not rescale mid-run. Bright heads, a measured rms ring and a dashed sqrt(n) ring. Steps are capped by walkers so the request stays in budget.
+- **Bell.** The source is drawn at the top: die faces, coins, or the density. The first 40 trials show their draws collapsing into a mean that falls through a funnel, then the histogram fades in. Play on n runs up to 100.
+- **Rule.** Sliders jump to the finished picture. A new experiment, source or seed plays from the start.
+- **Checked** in headless Chrome: every source at n = 1, 2, 4, 30, 100; Galton rows 2, 12 and 30, 5000 balls, p = 0.15; walks with 1, 8 and 16 walkers; 1285x800 and 390x844, plus Bell and Galton at 844x390; no console errors and no page overflow. Sample means and variances match theory. Over 200 seeds, mean squared displacement divided by n is 0.97 to 1.01 with the expected spread. All 4 palettes and both atmospheres in each mode. Readings stay inside the stage. Emulated touch pin and dismiss, Play, Again, the steps cap. 60 fps with a worst frame of 17 ms in the heaviest cases. `npm run check` and `npm run build` pass.
+- **Not checked:** real phones, Safari, Firefox, screen readers. There is no keyboard way to move the measuring point. Committed on the branch; not merged.
+- **Next step:** review on a real phone, then merge and add the Cloudflare secrets.
+
 ## Known rough edges
 
 - The printer orders factors as written by the engine, which gives forms like `−2c e^(−x²) x` and `1 + x^4` next to `x^4 + 3`. A canonical ordering pass in `print.rs` would fix both.

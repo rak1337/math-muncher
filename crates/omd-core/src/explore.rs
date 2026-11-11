@@ -1165,12 +1165,14 @@ pub fn chance(req: &Json) -> Result<Json> {
                 return Err(Error::budget("Too many steps for this many walkers"));
             }
             let w = chance::walk(dims, steps, walkers, s);
-            Json::obj().set(
-                "walks",
-                w.into_iter()
-                    .map(|p| Json::Arr(p.into_iter().map(|v| Json::Num(v as f64)).collect()))
-                    .collect::<Vec<_>>(),
-            )
+            Json::obj()
+                .set("rms", rounded(chance::rms(&w, dims), 6))
+                .set(
+                    "walks",
+                    w.into_iter()
+                        .map(|p| Json::Arr(p.into_iter().map(|v| Json::Num(v as f64)).collect()))
+                        .collect::<Vec<_>>(),
+                )
         }
         "clt" => {
             let d = Dist::from_name(req.get("dist").and_then(Json::as_str).unwrap_or("dice"))
@@ -1184,29 +1186,39 @@ pub fn chance(req: &Json) -> Result<Json> {
             }
             let bins = count(req, "bins", 40, 2, 120)?;
             let (mu, var) = d.moments();
-            let sd = (var / n as f64).sqrt();
-            let (lo, hi) = match d {
-                Dist::Uniform | Dist::Coin => (0.0, 1.0),
-                Dist::Dice => (1.0, 6.0),
-                Dist::Exponential => (0.0, mu + 6.0 * sd),
-            };
-            let means = chance::sample_means(d, n, trials, s);
-            let mut hist = vec![0u32; bins];
-            for &m in &means {
-                let k = (((m - lo) / (hi - lo)) * bins as f64)
-                    .floor()
-                    .clamp(0.0, bins as f64 - 1.0);
-                hist[k as usize] += 1;
-            }
+            let sampled = chance::sample_means(d, n, trials, s, 40);
+            let means = sampled.means;
+            let hist = chance::histogram(d, n, &means, bins);
             let mean = means.iter().sum::<f64>() / trials as f64;
             let variance =
                 means.iter().map(|m| (m - mean).powi(2)).sum::<f64>() / (trials.max(2) - 1) as f64;
+            let (axis_lo, axis_hi) = d.axis();
+            let (xs, ps): (Vec<f64>, Vec<f64>) = d.parent().into_iter().unzip();
             Json::obj()
+                .set("n", n as f64)
+                .set("trials", trials as f64)
                 .set(
                     "histogram",
-                    Json::Arr(hist.into_iter().map(|v| Json::Num(v as f64)).collect()),
+                    Json::Arr(
+                        hist.counts
+                            .into_iter()
+                            .map(|v| Json::Num(v as f64))
+                            .collect(),
+                    ),
                 )
-                .set("range", Json::Arr(vec![lo.into(), hi.into()]))
+                .set("range", Json::Arr(vec![hist.lo.into(), hist.hi.into()]))
+                .set("outside", hist.outside as f64)
+                .set("normal", rounded(hist.normal, 7))
+                .set("axis", Json::Arr(vec![axis_lo.into(), axis_hi.into()]))
+                .set("discrete", d.least().is_some())
+                .set(
+                    "parent",
+                    Json::obj()
+                        .set("x", rounded(xs, 7))
+                        .set("p", rounded(ps, 7))
+                        .build(),
+                )
+                .set("draws", rounded(sampled.draws, 6))
                 .set("means", rounded(means.into_iter().take(500), 7))
                 .set("mean", mean)
                 .set("variance", variance)

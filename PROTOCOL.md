@@ -74,7 +74,7 @@ These feed the Dimensions views. Every list of numbers is flat and rounded to th
 | `polytope` | `family?` (`cube`, `simplex` or `cross`), `dim?` (2–8), `rotation?` (≤ 64 `[i, j, angle]`), `slice?` (an offset along the last axis) | `vertices`, `edges`, `fVector`, `euler`, and `slice` segments | exact counts; numerical coordinates |
 | `matrix` | `entries`: 2×2 or 3×3, as numbers or strings such as `"3/4"` | `det`, `trace`, `rank`, `inverse`, `charpoly` (each `{value, text}`), and `eigen[{re, im, vectors}]` | exact; eigen numerical |
 | `number` | `task`: `gcd`, `modinv`, `modpow`, `crt`, `factor` or `primes`, with its fields; integers may be decimal strings | the answer and its steps; integers above 2⁵³ come back as strings | exact |
-| `chance` | `experiment`: `galton`, `walk` or `clt`, plus `seed?` and the experiment's sizes | the samples together with the exact expectation they approach | sampled |
+| `chance` | `experiment`: `galton`, `walk` or `clt`, plus `seed?` and the experiment's sizes | the samples together with the exact expectation they approach. `clt` bins discrete means on their lattice and also returns the law of one draw, the first 40 trials' draws and the normal limit per bin; `walk` returns root-mean-square distance per step | sampled |
 
 A rewrite that divides by zero, such as `0/0`, is an `undefined` error rather than a number.
 

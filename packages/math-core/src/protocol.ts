@@ -251,8 +251,25 @@ export interface ChanceResult {
   bins?: number[]
   expected?: number[]
   walks?: number[][]
+  /** Root-mean-square distance from the start after each step. */
+  rms?: number[]
+  /** Draws per trial and number of trials in a `clt` run. */
+  n?: number
+  trials?: number
   histogram?: number[]
+  /** Exact extent of `histogram`; discrete bars are centred on values the mean can take. */
   range?: [number, number]
+  /** Means that fell outside `range`. */
+  outside?: number
+  /** The normal limit's probability per bin. */
+  normal?: number[]
+  /** The stretch of the number line one draw is shown on. */
+  axis?: [number, number]
+  discrete?: boolean
+  /** The law of one draw: probabilities when `discrete`, density samples otherwise. */
+  parent?: { x: number[]; p: number[] }
+  /** Draws of the first 40 trials, `n` per trial. */
+  draws?: number[]
   means?: number[]
   mean?: number
   variance?: number
