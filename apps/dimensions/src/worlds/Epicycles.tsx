@@ -21,6 +21,7 @@ const CURVES: { id: string; name: string; x: string; y: string }[] = [
 ]
 
 const DRAWN = 256
+const OUTLINE = 720
 
 /** Resamples a closed polyline to n points evenly spaced along its length. */
 function resample(pts: number[], n: number): number[] {
@@ -58,7 +59,6 @@ export default function Epicycles({ query }: { query: URLSearchParams }) {
   const [drawn, setDrawn] = useState<number[] | null>(null)
   const ink = useRef<number[] | null>(null)
   const phase = useRef(0)
-  const trail = useRef<number[]>([])
 
   useShare('epicycles', { c: drawn ? null : curve, n: circles })
 
@@ -70,7 +70,6 @@ export default function Epicycles({ query }: { query: URLSearchParams }) {
         if (!out.ok) return setError(out.error)
         setError(null)
         setResult(out.result as Result)
-        trail.current = []
         phase.current = 0
         if ('points' in args && args.points) discover('epicycles.draw')
       }),
@@ -85,9 +84,26 @@ export default function Epicycles({ query }: { query: URLSearchParams }) {
     }
   }, [curve, drawn, fourier])
 
-  useEffect(() => {
-    trail.current = []
-  }, [circles])
+  // The whole outline these circles trace, so changing the count reshapes it at once.
+  const path = useMemo(() => {
+    if (!result) return null
+    const E = result.epicycles
+    const N = Math.min(circles, E.length / 3)
+    const out = new Float64Array((OUTLINE + 1) * 2)
+    for (let i = 0; i <= OUTLINE; i++) {
+      const s = i / OUTLINE
+      let x = 0, y = 0
+      for (let j = 0; j < N; j++) {
+        const a = 2 * Math.PI * E[j * 3] * s
+        const c = Math.cos(a), sn = Math.sin(a)
+        x += E[j * 3 + 1] * c - E[j * 3 + 2] * sn
+        y += E[j * 3 + 1] * sn + E[j * 3 + 2] * c
+      }
+      out[i * 2] = x
+      out[i * 2 + 1] = y
+    }
+    return out
+  }, [result, circles])
 
   usePlane(canvas, {
     view,
@@ -166,21 +182,31 @@ export default function Epicycles({ query }: { query: URLSearchParams }) {
       x = nx
       y = ny
     }
-    const T = trail.current
-    T.push(x, y)
-    // One full period of trail.
-    const keep = Math.max(200, Math.ceil(1 / Math.max(1e-4, speed * (dt || 1 / 60))) * 2)
-    if (T.length > Math.min(keep, 12000)) T.splice(0, T.length - Math.min(keep, 12000))
-    const m = T.length / 2
-    for (let i = 1; i < m; i++) {
-      const [ax, ay] = px(T[(i - 1) * 2], T[(i - 1) * 2 + 1])
-      const [bx, by] = px(T[i * 2], T[i * 2 + 1])
-      g.strokeStyle = css(inks.cool, 0.15 + 0.85 * (i / m))
-      g.lineWidth = 2.4
+    if (path) {
+      g.strokeStyle = css(inks.cool, 0.2)
+      g.lineWidth = 1.4
       g.beginPath()
-      g.moveTo(ax, ay)
-      g.lineTo(bx, by)
+      for (let i = 0; i <= OUTLINE; i++) {
+        const [ax, ay] = px(path[i * 2], path[i * 2 + 1])
+        if (i) g.lineTo(ax, ay)
+        else g.moveTo(ax, ay)
+      }
       g.stroke()
+      // A bright comet, half the outline long, chases the pen.
+      const head = Math.floor((((s % 1) + 1) % 1) * OUTLINE)
+      const tail = OUTLINE >> 1
+      g.lineWidth = 2.4
+      for (let i = 1; i <= tail; i++) {
+        const q = (head - tail + i + OUTLINE) % OUTLINE
+        const p = (q + OUTLINE - 1) % OUTLINE
+        const [ax, ay] = px(path[p * 2], path[p * 2 + 1])
+        const [bx, by] = px(path[q * 2], path[q * 2 + 1])
+        g.strokeStyle = css(inks.cool, (i / tail) ** 1.4)
+        g.beginPath()
+        g.moveTo(ax, ay)
+        g.lineTo(bx, by)
+        g.stroke()
+      }
     }
     const [tx, ty] = px(x, y)
     g.fillStyle = css(inks.warm)

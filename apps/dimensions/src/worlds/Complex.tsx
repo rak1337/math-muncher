@@ -68,7 +68,9 @@ export default function Complex({ query }: { query: URLSearchParams }) {
       const arg = Math.atan2(b, a) / (2 * Math.PI) + 0.5
       const m = Math.hypot(a, b)
       const lm = Math.log2(m || 1e-300)
-      const band = lm - Math.floor(lm)
+      // A short fall in place of the sawtooth's jump: a jump stair-steps on this coarse grid.
+      const wrap = lm - Math.floor(lm)
+      const band = wrap < 0.9 ? wrap / 0.9 : (1 - wrap) / 0.1
       const spokes = Math.abs(((arg * 12) % 1) - 0.5) * 2
       let l = 0.58 + 0.42 * band
       l *= 0.78 + 0.22 * Math.min(1, spokes * 4)

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { EngineErrorShape, Integral, Study } from '@omd/math-core'
 import { channel } from '../engine-client.ts'
 import { discover } from '../lib/journal.ts'
-import { Chip, Evidence, Line, Problem, Sep, useInks } from '../lib/ui.tsx'
+import { Chip, Evidence, Line, Problem, Sep, Tools, useInks } from '../lib/ui.tsx'
 import { MathView } from '../Math.tsx'
 import { Plot, type Probe } from '../Plot.tsx'
 import { type Param, range, readHash, writeHash } from '../state.ts'
@@ -216,7 +216,7 @@ export default function Curves({ query }: { query: URLSearchParams }) {
 
   return (
     <div className="world">
-      <div className="tools" role="toolbar" aria-label="Plot controls">
+      <Tools>
         <label className="field">
           <span className="fx">f(x) =</span>
           <input
@@ -276,9 +276,9 @@ export default function Curves({ query }: { query: URLSearchParams }) {
             </div>
           )
         })}
-      </div>
+      </Tools>
 
-      <main className="stage" ref={stage}>
+      <div className="stage" ref={stage}>
         <Plot
           view={view}
           onView={setView}
@@ -331,7 +331,7 @@ export default function Curves({ query }: { query: URLSearchParams }) {
             )
           )}
         </div>
-      </main>
+      </div>
     </div>
   )
 }

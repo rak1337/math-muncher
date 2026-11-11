@@ -64,7 +64,18 @@ The user missed the many views of the old app and asked for them back, with moti
 - **Bugs fixed during review:** the Attractors scale was divided by the radius twice; Flows trails now fade by time, not by frame; Motion used an env key the engine rejects; the Fractals precision discovery fired at zoom 1; long readout labels overlapped; chip labels wrapped on phones.
 - **Checked:** `npm run check` and `npm run build` pass. All 16 worlds were opened at desktop width in the in-app browser with no console errors; the atlas, Circle, Workbench and the Journal at 375 px; Muncher still loads.
 - **Not checked:** every world at phone width; Safari and Firefox; real frame rates (the in-app browser throttles animation to a few fps); keyboard-only use of every world.
-- **Rough edges:** the Chance histogram sits partly under the readout; the Surfaces ripple is tall.
+
+## Dimensions finishing pass on 2026-11-11 (branch `dimensions-atlas`)
+
+The user approved the atlas and asked to verify that everything works, fix the header and surrounding layout, and smooth the motion. The landing page keeps its character.
+
+- **Layout.** One borderless header holds the brand, world name, the world's controls and appearance. Controls portal into it through `Tools` in `lib/ui.tsx`, including in Curves and Workbench. Doors to related worlds moved to a right-hand rail. Phone chrome went from about 150 px to 92 px, and the toolbar scrolls sideways.
+- **Motion.** Every world change is one View Transition. Entering portals from the clicked node for 560 ms, the one deliberately long moment; other UI motion is under 300 ms. An interrupted crossing can no longer clear the `leaving` class early. Worlds are prefetched after the atlas settles, so no spinner shows.
+- **Fixed from the audit.** Series Riemann no longer errors when the bounds meet; Epicycles keeps its path when paused; Orbit stays on screen; the Galton histogram clears the phone readout; toasts no longer cover controls; Level sets Ripples no longer moires; Esc with the appearance menu open closes only the menu; Complex plane band edges no longer stair-step; Flows fits tall screens.
+- **Accessibility and phones.** Safe-area insets, 16 px inputs on touch to stop focus zoom, no tap highlight, `main` landmark, and readouts no longer announce every frame.
+- **Checked** in headless Chrome at 1280x800 and 390x844: all 16 worlds, every button and slider at desktop width, no console errors, no page overflow, 60 fps with a worst frame of 17 ms at rest. Portal entry, Back, Forward, Esc, doors, drag, wheel and tap in each world, typed valid and invalid expressions, URL restore, reduced motion, an interrupted crossing, and a double click on a node. Fourier and Riemann values match hand results. Muncher still loads. `npm run check` and `npm run build` pass.
+- **Not checked:** real phones and real touch (mouse events and an emulated viewport only), Safari and Firefox (View Transitions fall back to an instant change where unsupported), screen readers.
+- **Judgement call left in place:** the parser splits unknown words into variables, so `foo(x)` means `f*o^2*x` rather than an error (`parse.rs`).
 
 ## Known rough edges
 

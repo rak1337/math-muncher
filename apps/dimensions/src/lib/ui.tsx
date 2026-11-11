@@ -1,11 +1,15 @@
 // Small shared pieces of every world: chips, sliders, readout lines and the stage layout.
 import { createContext, type ReactNode, type RefObject, useContext, useId } from 'react'
+import { createPortal } from 'react-dom'
 import type { EngineErrorShape } from '@omd/math-core'
 import type { Inks } from './color.ts'
 import { fmt } from '../view.ts'
 
 export const InksContext = createContext<Inks | null>(null)
 export const useInks = () => useContext(InksContext)!
+
+/** Where a world's controls appear: the header, beside its name. */
+export const ToolSlot = createContext<HTMLElement | null>(null)
 
 export function Chip({ on, onClick, dot, children, disabled, label }: { on?: boolean; onClick: () => void; dot?: 'cool' | 'mid' | 'warm'; children: ReactNode; disabled?: boolean; label?: string }) {
   return (
@@ -89,19 +93,27 @@ export function Problem({ source, error }: { source?: string; error: EngineError
   )
 }
 
-/** Controls along the top, the stage filling the rest, readout card at the bottom. */
+/** Puts a world's controls in the header. */
+export function Tools({ children }: { children: ReactNode }) {
+  const slot = useContext(ToolSlot)
+  if (!slot) return null
+  return createPortal(
+    <div className="tools" role="toolbar" aria-label="Controls">
+      {children}
+    </div>,
+    slot,
+  )
+}
+
+/** Controls in the header, the stage filling the rest, readout card at the bottom. */
 export function World({ tools, stage, readout, stageRef, className }: { tools?: ReactNode; stage: ReactNode; readout?: ReactNode; stageRef: RefObject<HTMLDivElement | null>; className?: string }) {
   return (
     <div className={`world ${className ?? ''}`}>
-      {tools && (
-        <div className="tools" role="toolbar">
-          {tools}
-        </div>
-      )}
+      {tools && <Tools>{tools}</Tools>}
       <div className="stage" ref={stageRef}>
         {stage}
         {readout && (
-          <div className="readout" aria-live="polite">
+          <div className="readout">
             {readout}
           </div>
         )}
@@ -114,7 +126,7 @@ export function Field({ label, value, onChange, invalid, name, wide }: { label: 
   return (
     <label className={`field${wide ? ' wide' : ''}`}>
       <span className="fx">{label}</span>
-      <input value={value} onChange={(e) => onChange(e.target.value)} spellCheck={false} autoCapitalize="off" autoComplete="off" aria-label={name} aria-invalid={invalid} maxLength={2000} />
+      <input value={value} onChange={(e) => onChange(e.target.value)} spellCheck={false} autoCapitalize="off" autoComplete="off" name={name} aria-label={name} aria-invalid={invalid} maxLength={2000} />
     </label>
   )
 }

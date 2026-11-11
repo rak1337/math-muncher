@@ -131,7 +131,7 @@ export default function Physics({ query }: { query: URLSearchParams }) {
   }, [kind, m])
 
   // World view: metres, origin at the pivot.
-  const scale = kind === 'orbit' ? 2.6 / Math.min(size.w, size.h) : kind === 'double' ? 5 / Math.min(size.w, size.h) : 3.2 / Math.min(size.w, size.h)
+  const scale = kind === 'orbit' ? 4.8 / Math.min(size.w, size.h) : kind === 'double' ? 5 / Math.min(size.w, size.h) : 3.2 / Math.min(size.w, size.h)
   const view: View = { cx: 0, cy: kind === 'spring' ? 0 : kind === 'orbit' ? 0 : -0.3, scale: scale || 1 }
 
   const state = (): number[] => {

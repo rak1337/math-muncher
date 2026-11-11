@@ -12,7 +12,7 @@ import { Chip, Evidence, Field, Line, Problem, Sep, Slider, useInks, World } fro
 import { bounds, fmt, toPx, type View } from '../view.ts'
 
 const PRESETS: { name: string; expr: string; lo: number; hi: number }[] = [
-  { name: 'Ripples', expr: 'sin(x^2 + y^2)', lo: -1, hi: 1 },
+  { name: 'Ripples', expr: 'sin(3 sqrt(x^2 + y^2)) / (1 + (x^2 + y^2) / 8)', lo: -0.7, hi: 0.7 },
   { name: 'Two wells', expr: 'x^4 - 2x^2 + y^2', lo: -1, hi: 3 },
   { name: 'Egg crate', expr: 'sin(x) * sin(y)', lo: -1, hi: 1 },
   { name: 'Saddle', expr: 'x^2 - y^2', lo: -4, hi: 4 },
@@ -119,8 +119,8 @@ export default function Implicit({ query }: { query: URLSearchParams }) {
         const k = Math.max(0, Math.min(1, age * 2 - u))
         if (!k) return
         const near = moving ? Math.exp(-(((L.level - c) / ((hi - lo || 1) / 8)) ** 2)) : 0
-        g.strokeStyle = css(along(inks, u), (equation ? 1 : 0.55 + 0.3 * near) * k)
-        g.lineWidth = equation ? 2.6 : 1.4 + near
+        g.strokeStyle = css(along(inks, u), (equation ? 1 : 0.42 + 0.4 * near) * k)
+        g.lineWidth = equation ? 2.6 : 1.1 + near
         const s = L.segments
         g.beginPath()
         for (let j = 0; j + 3 < s.length; j += 4) {

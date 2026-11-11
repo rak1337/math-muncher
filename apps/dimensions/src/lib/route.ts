@@ -1,5 +1,6 @@
 // Hash routing: #/world?key=value. The old explorer link (#f=…) opens Curves.
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 export interface Route {
   world: string | null
@@ -22,10 +23,24 @@ export function go(world: string | null, query?: Record<string, string>) {
   dispatchEvent(new Event(EVENT))
 }
 
+type Swap = (apply: () => void, world: string | null) => void
+let swap: Swap = (apply) => apply()
+
+/** Lets the shell wrap every change of world, however it was asked for, in a transition. */
+export const onSwap = (s: Swap) => {
+  swap = s
+}
+
 export function useRoute(): Route {
   const [r, setR] = useState(parseHash)
   useEffect(() => {
-    const on = () => setR(parseHash())
+    let world = parseHash().world
+    const on = () => {
+      const next = parseHash()
+      if (next.world === world) return setR(next)
+      world = next.world
+      swap(() => flushSync(() => setR(next)), next.world)
+    }
     addEventListener('hashchange', on)
     addEventListener('popstate', on)
     addEventListener(EVENT, on)

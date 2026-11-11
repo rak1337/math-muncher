@@ -9,7 +9,7 @@ import { fit, useDebounced, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { drawGrid, fitView, strokeWorld, usePlane } from '../lib/plane.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
-import { Chip, Evidence, Field, Problem, Sep, Slider, useInks } from '../lib/ui.tsx'
+import { Chip, Evidence, Field, Problem, Sep, Slider, Tools, useInks } from '../lib/ui.tsx'
 import { MathView } from '../Math.tsx'
 import { bounds, fmt, type View } from '../view.ts'
 
@@ -146,14 +146,14 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
 
   return (
     <div className="world workbench">
-      <div className="tools" role="toolbar" aria-label="Expressions">
+      <Tools>
         <Field label="A" name="a" value={a} onChange={setA} invalid={cards.error?.source === 'a'} wide />
         <Field label="B" name="b" value={b} onChange={setB} invalid={cards.error?.source === 'b'} wide />
         <Sep />
         {PAIRS.map(([p, q], i) => (
           <Chip key={i} on={a === p && b === q} onClick={() => { setA(p); setB(q) }}>{p}</Chip>
         ))}
-      </div>
+      </Tools>
       <div className="stage bench" ref={stageRef}>
         <canvas ref={canvas} className="bench-plot" tabIndex={0} aria-label="A and B plotted; drag to pan" style={{ height: half.h }} />
         <div className="cards">

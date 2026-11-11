@@ -143,7 +143,7 @@ export default function Chance({ query }: { query: URLSearchParams }) {
     }
     // Bins.
     const maxBin = Math.max(1, ...result!.bins!, ...(result!.expected ?? []))
-    const binH = size.h - binTop - 16
+    const binH = size.h - binTop - (size.w < 720 ? 96 : 16)
     const bw = dx * 0.86
     for (let b = 0; b <= R; b++) {
       const x = cx + (b - R / 2) * dx

@@ -21,6 +21,15 @@ const SYSTEMS: { id: string; name: string; dx: string; dy: string; win: [number,
   { id: 'dipole', name: 'Dipole', dx: '2x y', dy: 'y^2 - x^2', win: [-3, 3, -3, 3] },
 ]
 
+// In a tall frame a wide window would fit by width alone and show mostly the far field;
+// meet the two fits halfway so that the structure near the middle fills the screen.
+function fit2(size: { w: number; h: number }, win: [number, number, number, number]) {
+  const v = fitView(size, ...win)
+  if (size.h <= size.w) return v
+  const byHeight = (win[3] - win[2]) / (size.h * 0.84)
+  return { ...v, scale: Math.sqrt(v.scale * byHeight) }
+}
+
 interface Path {
   pts: number[]
   born: number
@@ -62,7 +71,7 @@ export default function Flows({ query }: { query: URLSearchParams }) {
   useShare('flows', { dx, dy })
 
   useEffect(() => {
-    if (size.w && view.scale === 0) setView(fitView(size, ...win.current))
+    if (size.w && view.scale === 0) setView(fit2(size, win.current))
   }, [size, view.scale])
 
   const choose = (s: (typeof SYSTEMS)[number]) => {
@@ -70,7 +79,7 @@ export default function Flows({ query }: { query: URLSearchParams }) {
     setDy(s.dy)
     setPaths([])
     win.current = s.win
-    setView(fitView(size, ...s.win))
+    setView(fit2(size, s.win))
   }
 
   const fieldChannel = useMemo(

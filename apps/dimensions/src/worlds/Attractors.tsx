@@ -214,7 +214,7 @@ export default function Attractors({ query }: { query: URLSearchParams }) {
     if (separation) {
       const W = Math.min(220, size.w * 0.4)
       const H = 44
-      const x0 = size.w - W - 16
+      const x0 = 16
       const y0 = 16
       g.fillStyle = css(inks.base, 0.7)
       g.fillRect(x0 - 8, y0 - 8, W + 16, H + 26)

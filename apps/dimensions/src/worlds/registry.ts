@@ -1,5 +1,5 @@
 // The map of worlds: where each sits on the atlas and which worlds lead into which.
-import { lazy } from 'react'
+import { type ComponentType, lazy } from 'react'
 
 export interface WorldInfo {
   id: string
@@ -42,21 +42,40 @@ export const byId = (id: string) => WORLDS.find((w) => w.id === id)
 export const neighbours = (id: string) =>
   EDGES.filter((e) => e.includes(id)).map((e) => byId(e[0] === id ? e[1] : e[0])!)
 
-export const VIEWS: Record<string, ReturnType<typeof lazy>> = {
-  curves: lazy(() => import('./Curves.tsx')),
-  circle: lazy(() => import('./Circle.tsx')),
-  series: lazy(() => import('./Series.tsx')),
-  workbench: lazy(() => import('./Workbench.tsx')),
-  implicit: lazy(() => import('./Implicit.tsx')),
-  complex: lazy(() => import('./Complex.tsx')),
-  fractals: lazy(() => import('./Fractals.tsx')),
-  epicycles: lazy(() => import('./Epicycles.tsx')),
-  flows: lazy(() => import('./Flows.tsx')),
-  attractors: lazy(() => import('./Attractors.tsx')),
-  physics: lazy(() => import('./Physics.tsx')),
-  surfaces: lazy(() => import('./Surfaces.tsx')),
-  hyperspace: lazy(() => import('./Hyperspace.tsx')),
-  matrices: lazy(() => import('./Matrices.tsx')),
-  numbers: lazy(() => import('./Numbers.tsx')),
-  chance: lazy(() => import('./Chance.tsx')),
+type View = ComponentType<{ query: URLSearchParams }>
+type Importer = () => Promise<{ default: View }>
+
+const IMPORTERS: Record<string, Importer> = {
+  curves: () => import('./Curves.tsx'),
+  circle: () => import('./Circle.tsx'),
+  series: () => import('./Series.tsx'),
+  workbench: () => import('./Workbench.tsx'),
+  implicit: () => import('./Implicit.tsx'),
+  complex: () => import('./Complex.tsx'),
+  fractals: () => import('./Fractals.tsx'),
+  epicycles: () => import('./Epicycles.tsx'),
+  flows: () => import('./Flows.tsx'),
+  attractors: () => import('./Attractors.tsx'),
+  physics: () => import('./Physics.tsx'),
+  surfaces: () => import('./Surfaces.tsx'),
+  hyperspace: () => import('./Hyperspace.tsx'),
+  matrices: () => import('./Matrices.tsx'),
+  numbers: () => import('./Numbers.tsx'),
+  chance: () => import('./Chance.tsx'),
+}
+
+export const isWorld = (id: string | null): id is string => !!id && id in IMPORTERS
+
+const ready: Record<string, View> = {}
+const lazies: Record<string, View> = {}
+
+/** Fetches a world's code so it can open without a loading state. */
+export const load = (id: string) =>
+  IMPORTERS[id]().then((m) => {
+    ready[id] = m.default
+  })
+
+/** The world's component: the loaded one if it is ready, a suspending one if not. */
+export function viewOf(id: string): View {
+  return ready[id] ?? (lazies[id] ??= lazy(IMPORTERS[id]) as unknown as View)
 }

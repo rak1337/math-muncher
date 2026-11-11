@@ -54,6 +54,9 @@ function line(ys: number[], x0: number, x1: number): number[][] {
   return out
 }
 
+/** Keeps the two ends of an interval distinct; an empty interval has nothing to approximate. */
+const apart = (v: number, other: number) => (Math.abs(v - other) < 0.05 ? (v >= 9.95 ? v - 0.1 : v + 0.1) : v)
+
 export default function Series({ query }: { query: URLSearchParams }) {
   const inks = useInks()
   const [stageRef, size] = useSize<HTMLDivElement>()
@@ -368,8 +371,8 @@ export default function Series({ query }: { query: URLSearchParams }) {
               <Field label="f(x)" name="g" value={rexpr} onChange={setRexpr} invalid={fieldErr('g')} />
               <Slider name="n" value={n} min={1} max={400} step={1} onChange={(v) => { setPlay(false); setN(Math.round(v)) }} playing={play} onPlay={() => setPlay(!play)} format={(v) => String(Math.round(v))} />
               <Segmented value={rule} options={RULES} onChange={setRule} label="Rule" />
-              <Slider name="a" value={a} min={-10} max={10} step={0.1} onChange={setA} />
-              <Slider name="b" value={b} min={-10} max={10} step={0.1} onChange={setB} />
+              <Slider name="a" value={a} min={-10} max={10} step={0.1} onChange={(v) => setA(apart(v, b))} />
+              <Slider name="b" value={b} min={-10} max={10} step={0.1} onChange={(v) => setB(apart(v, a))} />
             </>
           )}
         </>
