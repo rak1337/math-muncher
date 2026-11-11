@@ -5,7 +5,7 @@ Updated 2026-11-11. This file holds the current state, the lasting decisions, wh
 ## Where things stand
 
 - `main` holds the engine, Dimensions (19 worlds, 32 journal discoveries) and Muncher. The latest Dimensions work (Chance rebuilt, the smoothness pass, Waves, Topology and Spin) was merged in 91dd684 and **is not deployed**.
-- Branch `tidy-for-newcomers`, pushed but not merged, contains:
+- Branch `tidy-for-newcomers`, merged into `main` in acb3ce2 and not deployed, contains:
   - the README rewritten so others can clone, run, extend and deploy the project;
   - CONTRIBUTING, the CHANGELOG `Unreleased` entry and this file, rewritten;
   - `npm run dev`;
@@ -57,8 +57,7 @@ Updated 2026-11-11. This file holds the current state, the lasting decisions, wh
 ## Next steps
 
 1. Decide on a licence and on making the repository public, so the README's quick start works for others.
-2. Merge `tidy-for-newcomers` into `main`.
-3. Review on a real phone, then add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets and attach the two domains to deploy.
-4. Make printing canonical (the rough edges above).
-5. Grow the engine, in order: symbolic integrals for polynomials and elementary forms; limits; Taylor series; implicit curves.
-6. Muncher: a daily seed shared by everyone, which needs no backend because rounds are deterministic.
+2. Review on a real phone, then add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets and attach the two domains to deploy.
+3. Make printing canonical (the rough edges above).
+4. Grow the engine, in order: symbolic integrals for polynomials and elementary forms; limits; Taylor series; implicit curves.
+5. Muncher: a daily seed shared by everyone, which needs no backend because rounds are deterministic.
