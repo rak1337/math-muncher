@@ -101,7 +101,7 @@ The user asked to fix all of Chance: Galton, Walks, Bell, and the dice, coin, un
 - **Not checked:** real phones, Safari, Firefox, screen readers. There is no keyboard way to move the measuring point. Committed on the branch; not merged.
 - **Next step:** review on a real phone, then merge and add the Cloudflare secrets.
 
-## Smoothness pass (2026-11-11, committed on `dimensions-chance`, not merged)
+## Smoothness pass (2026-11-11, merged to `main` in 91dd684, not deployed)
 
 Changed: latest-wins channel now shows stale answers instead of starving under a steady stream; Complex and Fractals precompute per-pixel colouring so recolouring is a table lookup; Complex keeps its previous picture under a pan and Fractals keeps the sharp previous frame over the coarse pass; Level sets no longer replays its fade on pan and computes past the edges; Surfaces stopped allocating per quad and sorts packed keys without a comparator; Workbench examples each carry a frame that centres the curve, and curves are sampled past the edges.
 
@@ -111,9 +111,9 @@ Not checked: real phones, Safari, Firefox, screen readers, production build in a
 
 Slider readouts now have a fixed width taken from their whole range, including near-zero values like −0.000123, and never shrink while the range holds. Before, the Level sets sweep changed the `c` readout's width every frame and the preset chips after it (Ripples, Two wells…) jittered about 10 px. A layout tracker over 200 frames in all sixteen worlds, desktop and phone, now finds no toolbar movement.
 
-Next: merge when the user approves.
+Next: review on a real phone, then add the Cloudflare secrets to deploy.
 
-## Three new worlds: Waves, Topology, Spin (2026-11-11, committed on `dimensions-chance`, not merged)
+## Three new worlds: Waves, Topology, Spin (2026-11-11, merged to `main` in 91dd684, not deployed)
 
 The user asked for the wave equation u_tt = c²∇²u with its leapfrog step, the Morse-theory sweep from a matharium post, and the spinning T-handle (Dzhanibekov effect) from a TheMathFlow post. The atlas now has nineteen worlds.
 
@@ -123,7 +123,7 @@ The user asked for the wave equation u_tt = c²∇²u with its leapfrog step, th
 - **Fixed during checking:** the ode parser reads `w1` as w times 1, so the variables are `w_1`, `q_a` and the constants `I_1`. On phones the Topology cells stack Σ over χ, the readout has its own room, and the grid stays clear of the crossing rail.
 - **Checked** in the in-app browser (dev server, pane hidden so frames were throttled): all three worlds at desktop width and at 375x812 with no console errors and no page overflow; Moonlight, Aurora (Quiet), Ultraviolet and Solar dust; Topology hover and focus with the detail-2 mesh (Boy: 513 − 1536 + 1024 = 1); the first Spin flip at t ≈ 3.1 s. `npm run check` and `npm run build` pass.
 - **Not checked:** real phones, Safari, Firefox, frame rate in a visible window, the production build in a browser.
-- **Next step:** merge when the user approves.
+- **Next step:** review on a real phone, then add the Cloudflare secrets to deploy.
 
 ## Known rough edges
 
