@@ -7,6 +7,7 @@ import { css, mix } from '../lib/color.ts'
 import { fit, reducedMotion, useDebounced, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { drawGrid, fitView, strokeWorld, usePlane } from '../lib/plane.ts'
+import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Line, Problem, Segmented, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import { bounds, fmt, toPx, type View } from '../lib/view.ts'
@@ -88,6 +89,7 @@ export default function Series({ query }: { query: URLSearchParams }) {
   const prevPieces = useRef<number[] | null>(null)
   const pieceT = useRef(1)
 
+  useGuide('series', mode, mode === 'taylor' ? { order, at } : mode === 'fourier' ? { wave, terms } : { n, rule, sum: riemann?.sum ?? null, integral: riemann?.integral ?? null })
   useShare('series', {
     m: mode,
     f: mode === 'taylor' ? texpr : null,

@@ -7,9 +7,11 @@ import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useDebounced, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { drawGrid, fitView, usePlane } from '../lib/plane.ts'
+import { useGuide, useLast } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Line, Problem, Reading, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import { bounds, fmt, type View } from '../lib/view.ts'
+import { clock } from '../lib/clock.ts'
 
 const PRESETS: { name: string; expr: string; lo: number; hi: number }[] = [
   { name: 'Ripples', expr: 'sin(3 sqrt(x^2 + y^2)) / (1 + (x^2 + y^2) / 8)', lo: -0.7, hi: 0.7 },
@@ -46,6 +48,8 @@ export default function Implicit({ query }: { query: URLSearchParams }) {
 
   const equation = expr.includes('=')
   useShare('implicit', { f: expr, lo, hi, n: count })
+  const touched = useLast(value && { kind: 'value', v: { ...value } }, expr)
+  useGuide('implicit', PRESETS.find((p) => p.expr === expr)?.name ?? '_', { expr }, touched)
 
   useEffect(() => {
     if (size.w && !view.scale) setView(fitView(size, -3.2, 3.2, -3.2, 3.2))
@@ -74,7 +78,7 @@ export default function Implicit({ query }: { query: URLSearchParams }) {
         // Levels arrive once per expression; a pan or a zoom must not replay it.
         if (args.expr !== bornFor.current) {
           bornFor.current = args.expr
-          born.current = performance.now()
+          born.current = clock()
         }
       }),
     [],
@@ -147,7 +151,7 @@ export default function Implicit({ query }: { query: URLSearchParams }) {
     g.fillRect(0, 0, size.w, size.h)
     drawGrid(g, view, size, inks, true, 0.6)
     g.lineCap = 'round'
-    const age = (performance.now() - born.current) / 600
+    const age = (clock() - born.current) / 600
     const ox = size.w / 2
     const oy = size.h / 2
     const ik = 1 / view.scale

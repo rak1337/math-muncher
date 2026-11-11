@@ -5,6 +5,9 @@ import { GLYPHS } from './atlas/glyphs.ts'
 import { type Inks, readInks } from './lib/color.ts'
 import { fit, reducedMotion, useFrame } from './lib/hooks.ts'
 import { DISCOVERIES, onDiscovery, visit } from './lib/journal.ts'
+import { PauseToggle } from './lib/Pause.tsx'
+import { setPaused } from './lib/clock.ts'
+import { Guide } from './lib/Guide.tsx'
 import { go, onSwap, parseHash, useRoute } from './lib/route.ts'
 import { InksContext, ToolSlot } from './lib/ui.tsx'
 import { byId, isWorld, load, neighbours, viewOf, WORLDS } from './worlds/registry.ts'
@@ -22,6 +25,8 @@ export function App() {
 
   // Inks follow the palette; useAppearance applies its classes in an effect that runs first.
   useEffect(() => setInks(readInks()), [appearance.palette])
+  // A pause belongs to the world it was made in; leaving lets everything run again.
+  useEffect(() => setPaused(false), [world])
 
   useEffect(() => {
     if (world) visit(world)
@@ -39,7 +44,7 @@ export function App() {
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || !parseHash().world) return
       if ((e.target as HTMLElement).closest?.('input,textarea,[contenteditable]')) return
-      if (document.querySelector('.omd-appearance [role=dialog]')) return
+      if (document.querySelector('.omd-appearance [role=dialog], .guide')) return
       go(null)
     }
     // Capture, so an open appearance menu is still there to be seen before it closes itself.
@@ -73,7 +78,11 @@ export function App() {
               <h1>{world ? byId(world)!.name : 'Dimensions'}</h1>
             </div>
             <div className="tool-slot" ref={setSlot} />
-            <AppearanceMenu value={appearance} onChange={setAppearance} />
+            <div className="bar-end">
+              {world && <PauseToggle />}
+              {world && <Guide world={world} />}
+              <AppearanceMenu value={appearance} onChange={setAppearance} />
+            </div>
           </header>
           <main className="portal" key={world ?? 'atlas'}>
             {world ? (

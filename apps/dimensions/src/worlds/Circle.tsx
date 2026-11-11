@@ -8,6 +8,7 @@ import { css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
+import { useGuide } from '../lib/guide.ts'
 import { qnum, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Slider, useInks, World } from '../lib/ui.tsx'
 import { MathView } from '../lib/Math.tsx'
@@ -42,6 +43,7 @@ export default function Circle({ query }: { query: URLSearchParams }) {
 
   const k = Math.round(theta / STEP)
   const snapped = Math.abs(theta - k * STEP) < 1e-9
+  useGuide('circle', '_', { theta: Math.round(theta * 100) / 100, exact: snapped && exact?.k === k ? [exact.e.sin && `sin θ = ${exact.e.sin.text}`, exact.e.cos && `cos θ = ${exact.e.cos.text}`].filter(Boolean).join(', ') || null : null })
 
   // Exact values at snapped angles: three evaluations, together.
   useEffect(() => {

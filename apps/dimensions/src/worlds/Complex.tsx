@@ -8,6 +8,7 @@ import { fit, reducedMotion, useFrame, useLatest, useSize } from '../lib/hooks.t
 import { discover } from '../lib/journal.ts'
 import { drawGrid, usePlane } from '../lib/plane.ts'
 import { centredRaster, drawRaster, type Raster } from '../lib/raster.ts'
+import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Line, Problem, Reading, Sep, useInks, World } from '../lib/ui.tsx'
 import { MathView } from '../lib/Math.tsx'
@@ -91,6 +92,7 @@ export default function Complex({ query }: { query: URLSearchParams }) {
   const preset = useRef(Math.max(0, PRESETS.indexOf(expr)))
 
   useShare('complex', { f: expr, x: view.cx, y: view.cy, s: view.scale, lx: loop?.x, ly: loop?.y, r: loop?.r })
+  useGuide('complex', expr, {}, loop && measure ? { kind: 'loop', v: { ...loop, winding: measure.winding, re: measure.residueSum.re, im: measure.residueSum.im } } : null)
 
   const lut = useMemo(() => ramp([inks.cool, inks.mid, inks.warm, inks.mid], 720, true), [inks])
 

@@ -7,6 +7,7 @@ import { along, css, mix } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
+import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Line, Problem, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import { fmt, type View } from '../lib/view.ts'
@@ -51,6 +52,7 @@ export default function Surfaces({ query }: { query: URLSearchParams }) {
   const tints = useMemo(() => ({ fill: new Array<string>(HEIGHTS * LIGHTS), wire: new Array<string>(HEIGHTS * LIGHTS) }), [inks]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useShare('surfaces', { f: expr, r: extent, t: play ? null : t })
+  useGuide('surfaces', PRESETS.find((p) => p[1] === expr)?.[0] ?? '_', { expr })
 
   const ch = useMemo(
     () =>

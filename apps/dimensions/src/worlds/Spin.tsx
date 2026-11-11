@@ -9,6 +9,7 @@ import { css, mix, type RGB } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
+import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import { fmt, type View } from '../lib/view.ts'
@@ -76,6 +77,7 @@ export default function Spin({ query }: { query: URLSearchParams }) {
   const frames = useRef(0)
 
   useShare('spin', { a: axis, n: eps, i: I2 === 2 ? null : I2 })
+  useGuide('spin', axis, { eps, I2, flips: stats.flips })
 
   const env = useMemo(() => ({ I_1: I1, I_2: I2, I_3: I3 }), [I2])
   const k = axis === 'e1' ? 0 : axis === 'e2' ? 1 : 2
@@ -186,7 +188,7 @@ export default function Spin({ query }: { query: URLSearchParams }) {
     }
     if (sg) fl.sign = sg
 
-    if (play) {
+    if (play && dt > 0) {
       polhode.current.push(unit(Lb))
       if (polhode.current.length > 1400) polhode.current.shift()
     }
@@ -225,7 +227,7 @@ export default function Spin({ query }: { query: URLSearchParams }) {
     ]
     // Trail of the stem's tip.
     const tip = along(hub, e2, 1.05)
-    if (play) {
+    if (play && dt > 0) {
       trail.current.push(tip)
       if (trail.current.length > 160) trail.current.shift()
     }

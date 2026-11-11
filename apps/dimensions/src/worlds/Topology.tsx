@@ -9,6 +9,7 @@ import { along, css, mix, type RGB } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize, useSweep } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
+import { useGuide } from '../lib/guide.ts'
 import { useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Reading, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import { fmt, type View } from '../lib/view.ts'
@@ -371,6 +372,7 @@ export default function Topology({ query }: { query: URLSearchParams }) {
   const hovered = pointer ? cellAt(pointer[0], pointer[1]) : undefined
   const hf = hovered && (fine.current[hovered.id] ?? shapes[hovered.id])?.facts
   const ff = focus && (fine.current[focus] ?? shapes[focus])?.facts
+  useGuide('topology', focus ?? '_', { focus, name: focus ? SURFACES.find((x) => x[0] === focus)![1] : null, chi: ff ? ff.euler : null, orientable: ff ? ff.orientable : null })
 
   return (
     <World

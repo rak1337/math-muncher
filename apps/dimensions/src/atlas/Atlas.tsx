@@ -6,6 +6,7 @@ import { DISCOVERIES, useJournal } from '../lib/journal.ts'
 import { useInks } from '../lib/ui.tsx'
 import { EDGES, WORLDS } from '../worlds/registry.ts'
 import { GLYPHS } from './glyphs.ts'
+import { clock } from '../lib/clock.ts'
 
 const TAU = Math.PI * 2
 
@@ -36,7 +37,7 @@ export function Atlas({ onEnter }: { onEnter: (id: string, x: number, y: number)
   const [hover, setHover] = useState<number | null>(null)
   const [sheet, setSheet] = useState(false)
   const pointer = useRef<[number, number]>([0, 0])
-  const born = useRef(performance.now())
+  const born = useRef(clock())
   const still = useMemo(reducedMotion, [])
   const nodes = useMemo(() => place(size.w, size.h), [size])
   const index = useMemo(() => new Map(WORLDS.map((w, i) => [w.id, i])), [])
@@ -65,7 +66,7 @@ export function Atlas({ onEnter }: { onEnter: (id: string, x: number, y: number)
     if (!c || size.w === 0) return
     const g = fit(c, size.w, size.h)
     g.clearRect(0, 0, size.w, size.h)
-    const age = still ? 99 : (performance.now() - born.current) / 1000
+    const age = still ? 99 : (clock() - born.current) / 1000
     const pos = nodes.map((_, i) => live(i, t))
     pos.forEach(([x, y], i) => {
       const el = domRefs.current[i]
@@ -189,7 +190,7 @@ export function Atlas({ onEnter }: { onEnter: (id: string, x: number, y: number)
   const wander = () => {
     const pool = WORLDS.map((w, i) => [w, i] as const).filter(([w]) => !visited.has(w.id))
     const pick = (pool.length ? pool : WORLDS.map((w, i) => [w, i] as const))[Math.floor(Math.random() * (pool.length || WORLDS.length))]
-    const [x, y] = live(pick[1], performance.now() / 1000)
+    const [x, y] = live(pick[1], clock() / 1000)
     const r = ref.current!.getBoundingClientRect()
     onEnter(pick[0].id, r.left + x, r.top + y)
   }

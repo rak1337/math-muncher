@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Size } from './view.ts'
+import { clock } from './clock.ts'
 
 /** Tracks an element's content size. */
 export function useSize<T extends HTMLElement>(): [RefObject<T | null>, Size] {
@@ -32,15 +33,19 @@ export function fit(c: HTMLCanvasElement, w: number, h: number, cap = 2): Canvas
 
 export const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** requestAnimationFrame loop; `cb` gets seconds since start and seconds since last frame. */
+/**
+ * requestAnimationFrame loop; `cb` gets seconds since start and seconds since last frame, both on
+ * the shared clock, so while paused it still draws but `t` holds and `dt` is 0.
+ */
 export function useFrame(cb: (t: number, dt: number) => void, on = true) {
   const fn = useLatest(cb)
   useEffect(() => {
     if (!on) return
     let id = 0
-    const start = performance.now()
+    const start = clock()
     let last = start
-    const tick = (now: number) => {
+    const tick = () => {
+      const now = clock()
       const dt = Math.min(0.1, (now - last) / 1000)
       last = now
       if (!document.hidden) fn.current((now - start) / 1000, dt)

@@ -7,9 +7,11 @@ import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { usePlane } from '../lib/plane.ts'
+import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import { fmt, type View } from '../lib/view.ts'
+import { clock } from '../lib/clock.ts'
 
 interface System {
   id: string
@@ -66,6 +68,7 @@ export default function Attractors({ query }: { query: URLSearchParams }) {
   const zoom = useRef(1)
 
   useShare('attractors', { sys: sys.id, p: knob, twin: twin ? null : 0 })
+  useGuide('attractors', sys.id, { knob, twin })
 
   const runChannel = useMemo(
     () =>
@@ -89,7 +92,7 @@ export default function Attractors({ query }: { query: URLSearchParams }) {
         cz /= n
         let r = 0
         for (let i = 0; i < n; i++) r = Math.max(r, Math.hypot(a[i * 3] - cx, a[i * 3 + 1] - cy, a[i * 3 + 2] - cz))
-        setRun({ a, b: rb ? rb.states : null, times: ra.times, centre: [cx, cy, cz], radius: r || 1, born: performance.now() / 1000, stop: ra.stop })
+        setRun({ a, b: rb ? rb.states : null, times: ra.times, centre: [cx, cy, cz], radius: r || 1, born: clock() / 1000, stop: ra.stop })
         void args
       }),
     [],
@@ -174,7 +177,7 @@ export default function Attractors({ query }: { query: URLSearchParams }) {
       return [size.w / 2 + rx * S * k, size.h / 2 - tz * S * k, ty]
     }
     const n = run.a.length / 3
-    const age = performance.now() / 1000 - run.born
+    const age = clock() / 1000 - run.born
     const shown = Math.min(n, Math.floor(age * (n / 7)) + 2)
     const CH = 60
     const drawPath = (pts: number[], tint: (u: number) => [number, number, number], alpha: number, width: number) => {

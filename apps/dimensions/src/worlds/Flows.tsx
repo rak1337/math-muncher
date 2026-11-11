@@ -7,9 +7,11 @@ import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { drawGrid, fitView, usePlane } from '../lib/plane.ts'
+import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Line, Problem, Reading, Sep, useInks, World } from '../lib/ui.tsx'
 import { bounds, toPx, type View } from '../lib/view.ts'
+import { clock } from '../lib/clock.ts'
 
 const SYSTEMS: { id: string; name: string; dx: string; dy: string; win: [number, number, number, number] }[] = [
   { id: 'pendulum', name: 'Pendulum', dx: 'y', dy: '-sin(x) - 0.15y', win: [-7, 7, -3.5, 3.5] },
@@ -63,12 +65,16 @@ export default function Flows({ query }: { query: URLSearchParams }) {
   const [paths, setPaths] = useState<Path[]>([])
   const [clines, setClines] = useState<{ x: number[][]; y: number[][] } | null>(null)
   const [hover, setHover] = useState<[number, number, number, number] | null>(null)
+  const [tapped, setTapped] = useState<{ x: number; y: number; u: number | null; v: number | null } | null>(null)
   const field = useRef<VecField | null>(null)
   const trail = useRef<HTMLCanvasElement | null>(null)
   const motes = useRef<Float32Array>(new Float32Array(MOTES * 3))
   const win = useRef(start.win)
 
   useShare('flows', { dx, dy })
+  const system = SYSTEMS.find((s) => s.dx === dx && s.dy === dy)?.id ?? 'custom'
+  useGuide('flows', system, { dx, dy }, tapped && { kind: 'tap', v: tapped })
+  useEffect(() => setTapped(null), [dx, dy])
 
   useEffect(() => {
     if (size.w && view.scale === 0) setView(fit2(size, win.current))
@@ -159,7 +165,7 @@ export default function Flows({ query }: { query: URLSearchParams }) {
     const rev: number[] = []
     for (let i = b.length - 2; i >= 2; i -= 2) rev.push(b[i], b[i + 1])
     const f = fwd.result.runs[0].states
-    setPaths((p) => [...p.slice(-9), { pts: [...rev, ...f], born: performance.now() / 1000, hue }])
+    setPaths((p) => [...p.slice(-9), { pts: [...rev, ...f], born: clock() / 1000, hue }])
     discover('flows.trajectory')
   }
 
@@ -167,13 +173,17 @@ export default function Flows({ query }: { query: URLSearchParams }) {
     view,
     size,
     setView,
-    tap: (wx, wy) => void release(wx, wy),
+    tap: (wx, wy) => {
+      const s = sample(wx, wy)
+      setTapped({ x: wx, y: wy, u: s?.[0] ?? null, v: s?.[1] ?? null })
+      void release(wx, wy)
+    },
     hover: (p) => setHover(p ? [p.wx, p.wy, p.px, p.py] : null),
   })
 
   useFrame((t, dt) => {
     const cv = canvas.current
-    if (!cv || !size.w || !view.scale) return
+    if (!cv || !size.w || !size.h || !view.scale) return
     const g = fit(cv, size.w, size.h)
     // Motes on their own fading layer.
     let tr = trail.current
@@ -261,7 +271,7 @@ export default function Flows({ query }: { query: URLSearchParams }) {
       strokeSegments(g, clines.y)
       g.setLineDash([])
     }
-    const now = performance.now() / 1000
+    const now = clock() / 1000
     for (const p of paths) {
       const n = p.pts.length / 2
       const shown = Math.min(n, Math.floor((now - p.born) * 900) + 2)

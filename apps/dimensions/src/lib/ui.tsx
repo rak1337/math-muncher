@@ -4,6 +4,8 @@ import { createPortal } from 'react-dom'
 import type { EngineErrorShape } from '@omd/math-core'
 import type { Inks } from './color.ts'
 import { fmt, type Size } from './view.ts'
+import { usePaused } from './clock.ts'
+import { onReadoutClick } from './Pause.tsx'
 
 export const InksContext = createContext<Inks | null>(null)
 export const useInks = () => useContext(InksContext)!
@@ -136,6 +138,22 @@ export function Reading({ at, size, children }: { at: readonly [number, number];
   return <div className="reading" ref={el}>{children}</div>
 }
 
+/** The standing values. A click holds them still, a second lets them run again. */
+function Readout({ children }: { children: ReactNode }) {
+  const paused = usePaused()
+  return (
+    <div className="readout" onClick={onReadoutClick} title={paused ? 'Click to play' : 'Click to hold still'} data-paused={paused || undefined}>
+      {children}
+      {paused && (
+        <span className="held" aria-hidden>
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M3 1.5v7M7 1.5v7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          paused
+        </span>
+      )}
+    </div>
+  )
+}
+
 /** Controls in the header, the stage filling the rest, the standing results along its foot. */
 export function World({ tools, stage, reading, readout, stageRef, className }: { tools?: ReactNode; stage: ReactNode; reading?: ReactNode; readout?: ReactNode; stageRef: RefObject<HTMLDivElement | null>; className?: string }) {
   return (
@@ -144,11 +162,7 @@ export function World({ tools, stage, reading, readout, stageRef, className }: {
       <div className="stage" ref={stageRef}>
         {stage}
         {reading}
-        {readout && (
-          <div className="readout">
-            {readout}
-          </div>
-        )}
+        {readout && <Readout>{readout}</Readout>}
       </div>
     </div>
   )

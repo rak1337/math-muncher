@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 2026-11-11. This file holds the current state, the lasting decisions, what is unverified and what comes next. The step-by-step history is in Git (`git log`), and the old app is at tag `legacy-v1`.
+Updated 2026-11-12. This file holds the current state, the lasting decisions, what is unverified and what comes next. The step-by-step history is in Git (`git log`), and the old app is at tag `legacy-v1`.
 
 ## Where things stand
 
@@ -20,6 +20,14 @@ Updated 2026-11-11. This file holds the current state, the lasting decisions, wh
   - The engine's `wave` op keeps up to 8 recent states of the same tank (`play` in `wave.rs`) and resumes from one when the scene before it is unchanged, which is bit-identical to a run from rest (tested). A 2 s stretch at 64k cells now costs about 65 ms in wasm. Limits rose to 640 a side and 100,000 cells (PROTOCOL.md).
   - Frames stay packed until played, so a stretch never lands as one long task.
   - Clicks and drags are smooth. A drop's strength follows the water already showing, between 0.12 and 0.5 of the scene's range, so it is never clipped. Drag drops are thinned to one every 90 ms. While a stretch is being computed, new drops wait and are folded into the next request instead of cancelling it. The gain works like a compressor: it ducks within about 0.2 s under a new drop and brightens again over about 1.5 s.
+- **The guide (uncommitted, in `main`'s working tree).** Every world has a book button beside the appearance menu (and `?`) that opens a non-modal panel explaining what is on screen:
+  - `lib/guide.ts` is a tiny store: each world calls `useGuide(world, topic, state, moment)` with its scene, its settings and the last thing touched (a tap, a hover, a release). `useLast` keeps a hover reading alive while the pointer travels to the panel.
+  - Content lives in `src/guide/` (`motion.ts`, `functions.ts`, `space.ts`), loaded lazily on first open. An entry has a world-level summary, per-scene topics (equations, how it works, cases, things to try, real-world uses) and an optional `read(now)` that turns the current moment into a short, labelled "Now" paragraph.
+  - Flows' predator–prey read names the region of a tapped point from its nullclines (x = 4, y = 2.75) as recovery, feast, overshoot or crash, and gives the conserved quantity of the orbit through it. Motion, Fractals, Complex, Curves, Level sets and Numbers explain the point tapped; the rest explain their current settings.
+  - The panel sits under the bar on wide screens and becomes a bottom sheet at 720px and below. Escape closes it before the world hears the key. Its open state is kept in `localStorage` (`omd.dimensions.guide`).
+  - The few numbers the reads compute (an LV constant, a determinant, a cardioid test) are small arithmetic in the guide, not engine ops, and are labelled `exact` or `numerical`. Moving them into the engine is a later choice.
+  - Flows' frame loop now also skips a zero-height stage, which threw a `drawImage` error during layout changes.
+- **Pause (uncommitted).** One clock for every animation (`lib/clock.ts`). `useFrame` reads it, so while paused frames still draw but `t` holds and `dt` is 0; ages that used `performance.now()` (Flows paths, Attractors, Chance, Numbers, Matrices, Level sets, the atlas, the Curves sweep) use `clock()` instead. Real-time measures stay on `performance.now()`: Waves' request latency and drag thinning, Motion's throw speed. The bar's play/pause button (worlds only, not the atlas), Space, or a click on the readout toggles it; a paused readout says so. Leaving a world clears the pause. The pause, guide and close icons share one outline style tinted with the palette's `--dp-mid`. Trails that grew every frame (Spin, Motion) now grow only when time passes, or a pause would have eaten them.
 - `npm run check` runs rustfmt, clippy `-D warnings`, the Rust tests, the wasm build, the engine's Node tests and the typecheck. `npm run build` builds both apps.
 
 ## Decisions and why
@@ -47,6 +55,10 @@ Updated 2026-11-11. This file holds the current state, the lasting decisions, wh
 - There is no keyboard way to move the measuring point in pointer worlds.
 - Waves' latest look was checked at desktop width in Ripple tank, Double slit, Single slit and Drum, and at 375x812 in Ripple tank, Double slit and Single slit, with no new console errors. Click and drag smoothing was checked in Double slit at desktop width and in Ripple tank at 375x812, but not with real touch. Lens and Two sources were not re-checked after λ moved to 14, nor were the light palettes. The frame rate in a visible window, on a real phone GPU and in Safari's WebGL 2 is unchecked.
 - Changing the URL hash within Waves (for example `?s=double`) does not switch the scene; worlds read the URL only when they open.
+
+- The guide was checked in the in-app browser at 800x600 (Flows predator–prey in all four regions, Escape, Matrices, Topology, Series) and at 375x812 (the Flows bottom sheet). The other worlds' reads were type-checked but not opened one by one, and no screen reader has read the panel.
+
+- Pause was checked by comparing canvas frames before and after a held second in every animated world at 800x600 and on Motion at 375x812. The bar icons were checked in all four palettes, and the atlas was checked to have no button and no leftover pause. Clicks made while paused (a Flows tap, a Waves drop, a Motion release) are queued but stay invisible until play; that is deliberate and untested with real users.
 
 ## Known rough edges
 

@@ -7,9 +7,11 @@ import { ask } from '../lib/engine.ts'
 import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
+import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Reading, Segmented, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import { fmt } from '../lib/view.ts'
+import { clock } from '../lib/clock.ts'
 
 type Mode = 'galton' | 'walk' | 'clt'
 const MODES = [
@@ -168,6 +170,7 @@ export default function Chance({ query }: { query: URLSearchParams }) {
   const maxSteps = walkLimit(walkers)
   const steps = Math.min(wantSteps, maxSteps)
 
+  useGuide('chance', mode, mode === 'galton' ? { rows, p, balls } : mode === 'walk' ? { walkers } : { dist, n })
   useShare('chance', {
     m: mode,
     rows: mode === 'galton' ? rows : null,
@@ -196,7 +199,7 @@ export default function Chance({ query }: { query: URLSearchParams }) {
         if (!out.ok) return setError(out.error)
         setError(null)
         setResult(out.result)
-        born.current = played.current === scene ? -1e5 : performance.now() / 1000
+        born.current = played.current === scene ? -1e5 : clock() / 1000
         played.current = scene
       })
     }, 120)
@@ -258,7 +261,7 @@ export default function Chance({ query }: { query: URLSearchParams }) {
     g.fillStyle = css(inks.base)
     g.fillRect(0, 0, size.w, size.h)
     g.font = FONT
-    const age = fast.current ? 1e5 : performance.now() / 1000 - born.current
+    const age = fast.current ? 1e5 : clock() / 1000 - born.current
     let shown = 0
     if (mode === 'galton' && result.paths && result.bins && plan) shown = drawGalton(g, age)
     else if (mode === 'walk' && result.walks) shown = drawWalks(g, age)

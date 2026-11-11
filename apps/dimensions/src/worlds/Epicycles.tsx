@@ -7,6 +7,7 @@ import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { fitView, usePlane } from '../lib/plane.ts'
+import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Sep, Slider, useInks, World } from '../lib/ui.tsx'
 import { fmt, toPx, type View } from '../lib/view.ts'
@@ -61,6 +62,7 @@ export default function Epicycles({ query }: { query: URLSearchParams }) {
   const phase = useRef(0)
 
   useShare('epicycles', { c: drawn ? null : curve, n: circles })
+  useGuide('epicycles', drawn ? 'drawn' : curve, { n: circles })
 
   const view: View = useMemo(() => (size.w ? fitView(size, -2.6, 2.6, -2.4, 2.4) : { cx: 0, cy: 0, scale: 1 }), [size])
 
