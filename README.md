@@ -6,7 +6,7 @@ A small mathematics engine written in Rust, and two web apps built on it. Everyt
 | Piece | Folder | What it is |
 | --- | --- | --- |
 | **Engine** | [`crates/omd-core`](crates/omd-core) | Parses everyday notation, simplifies exactly, differentiates symbolically and computes bounded numerical results. It has no dependencies and compiles to WebAssembly. |
-| **Dimensions** | [`apps/dimensions`](apps/dimensions) | An atlas of nineteen interactive worlds: curves, the unit circle, series, a workbench, level sets, the complex plane, fractals, epicycles, flows, attractors, motion, surfaces, hyperspace, matrices, numbers, chance, waves, topology and spin. Live at [dimensions.rakshak.dev](https://dimensions.rakshak.dev). |
+| **Dimensions** | [`apps/dimensions`](apps/dimensions) | An atlas of twenty interactive worlds: curves, the unit circle, series, a workbench, level sets, the complex plane, fractals, epicycles, flows, attractors, motion, surfaces, hyperspace, matrices, numbers, chance, waves, topology, spin and ladders. Live at [dimensions.rakshak.dev](https://dimensions.rakshak.dev). |
 | **Muncher** | [`apps/muncher`](apps/muncher) | A timed tile game: eat every tile equal to the target before the clock runs out. Live at [muncher.rakshak.dev](https://muncher.rakshak.dev). |
 
 ## Quick start

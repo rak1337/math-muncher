@@ -368,6 +368,22 @@ export interface ChanceResult {
 type Window2 = { x: [number, number]; y: [number, number]; vars?: [string, string]; env?: Env }
 
 /** Request → result map, so `engine.request` is fully typed per operation. */
+export interface LadderRung {
+  /** Samples: uniform over the range, or a row-major n×n grid for partials. NaN (null) where undefined. */
+  values: number[]
+  min: number | null
+  max: number | null
+}
+
+export type LadderRequest =
+  | { kind?: 'derivatives' | 'integrals'; expr: string; var?: string; env?: Env; range: [number, number]; order?: number; samples?: number }
+  | { kind: 'partials'; expr: string; vars?: [string, string]; env?: Env; x: [number, number]; y: [number, number]; order?: number; n?: number }
+
+export type LadderResult =
+  | { rungs: (LadderRung & { order: number; expr: Formatted })[]; stopped: boolean; evidence: 'exact'; valuesEvidence: 'sampled' }
+  | { rungs: (LadderRung & { order: number; expr?: Formatted })[]; errorEstimate: number; evidence: 'numerical' }
+  | { rungs: (LadderRung & { dx: number; dy: number; expr: Formatted })[]; n: number; mixed: Verdict | null; evidence: 'exact'; valuesEvidence: 'sampled' }
+
 export interface Ops {
   capabilities: [{}, Capabilities]
   parse: [{ expr: string }, { expr: Formatted; variables: string[] }]
@@ -463,6 +479,7 @@ export interface Ops {
   chance: [ChanceRequest, ChanceResult]
   wave: [WaveScene & { from?: number; frames?: number; every?: number; range?: number }, WaveTake]
   morse: [{ surface?: MorseSurface; detail?: 1 | 2 | 3 }, MorseMesh]
+  ladder: [LadderRequest, LadderResult]
 }
 
 

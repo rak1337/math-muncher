@@ -258,4 +258,43 @@ export const FUNCTIONS: Record<string, Entry> = {
       return Number.isFinite(n) ? { title: `${n} circle${n === 1 ? '' : 's'}`, lines: [n <= 3 ? 'Just the broad shape so far. Each circle added sharpens the next level of detail.' : n >= 60 ? 'Enough circles to follow fine detail; any remaining wobble sits at the corners.' : 'The outline is there; the small circles at the end of the chain add the detail.'] } : null
     },
   },
+  ladders: {
+    about: 'A function stacked with the functions it is built from and builds: its slopes, its areas, or in two variables its partial derivatives.',
+    act: 'Type a function or pick one. Drag along any card to move the cursor through all of them.',
+    topics: {
+      _: {
+        name: 'Derivatives',
+        see: 'Each card is the slope of the card above it. For a position x(t) the cards are velocity, acceleration, jerk, snap, crackle and pop. The short line on each curve is its tangent at the cursor; its slope is the value on the next card.',
+        eq: ['v = dx/dt,  a = dv/dt = d²x/dt²,  j = d³x/dt³', 'x⁽ⁿ⁾ = dⁿx/dtⁿ'],
+        how: ['The expressions are exact: the engine differentiates symbolically and simplifies. The curves are sampled from those expressions.', 'Where a curve peaks or dips, the card below crosses zero. Where a curve bends most, the card two below crosses zero.', 'A polynomial of degree n runs out after n + 1 cards: everything below is 0. sin and cos come back to themselves after four.'],
+        try: ['Pick t³ and watch the ladder end in a constant, then zero.', 'Pick sin t: card 4 is card 0 again.', 'Pick the step: every card below it is a smaller, faster wiggle, which is why smooth starts still jolt.'],
+        real: ['Jerk is what a passenger feels when a lift starts. Roller coasters, lifts and camera motors are tuned to keep jerk and snap small.', 'Snap, crackle and pop are mostly jokes, but snap matters for satellite pointing and robot arms.'],
+      },
+      integrals: {
+        name: 'Integrals',
+        see: 'Each card is the area under the card above it, from the left edge up to the cursor. The shaded part of a curve is exactly the value on the next card.',
+        eq: ['x⁽⁻¹⁾(t) = ∫ x(τ) dτ from t₀ to t', 'x⁽⁻ⁿ⁾(t) = 1/(n−1)! ∫ (t − τ)ⁿ⁻¹ x(τ) dτ'],
+        how: ['Integrating n times is one integral with the weight (t − τ)ⁿ⁻¹/(n − 1)!. This is Cauchy’s formula for repeated integration.', 'The values are numerical: two trapezoid chains, one on a grid twice as fine, combined by Richardson’s rule. Their disagreement is the error estimate.', 'Integrating smooths: a square wave becomes a triangle wave, then a run of parabolas, then something that looks almost like a sine.', 'The integral of position over time is called absement, then absity, abseleration, abserk and absounce.'],
+        try: ['Pick the square wave and watch its corners disappear one card at a time.', 'Pick 1: the cards are t, t²/2, t³/6, the start of eᵗ.'],
+        real: ['Absement measures how long a valve has been open and by how much. It appears in hydraulic musical instruments and in control loops as the I of a PID controller.'],
+      },
+      partials: {
+        name: 'Partials',
+        see: 'f(x, y) as a map, warm where positive and cool where negative, with its partial derivatives below it. Going down-left adds a ∂/∂x, going down-right a ∂/∂y. The arrow on f is the gradient: the way uphill.',
+        eq: ['∂f/∂x: the slope walking in x with y held still', '∇f = (∂f/∂x, ∂f/∂y)', '∂²f/∂y∂x = ∂²f/∂x∂y when both are continuous'],
+        how: ['A partial derivative treats every other variable as a constant.', 'The mixed partials meet in the middle of the second row. Clairaut’s theorem says the order does not matter for smooth functions, and the engine checks it exactly.', 'f_xx + f_yy = 0 everywhere for the saddle and the monkey saddle: they are harmonic, so the two second partials are mirror images.'],
+        try: ['Pick the saddle: ∂²f/∂x² is +2 everywhere, ∂²f/∂y² is −2.', 'Raise the order to 3 to see the third partials.'],
+        real: ['The heat equation, the wave equation and Schrödinger’s equation are all written in partial derivatives.', 'The second partials together form the Hessian, which tells a minimum from a saddle in optimisation.'],
+      },
+    },
+    read: ({ state }) => {
+      const f = typeof state.expr === 'string' ? state.expr : ''
+      if (!f) return null
+      if (state.scene === 'partials') {
+        const m = state.mixed
+        return { title: `f(x, y) = ${f}`, lines: [m === 'identical' ? 'The mixed partials are identical: the order of differentiation does not matter here.' : m === 'different' ? 'The mixed partials differ at some point: f is not smooth enough there for Clairaut’s theorem.' : `Partials up to order ${n2(state.order, 0)}.`], kind: m === 'identical' ? 'exact' : 'sampled' }
+      }
+      return { title: `x(t) = ${f}`, lines: [state.scene === 'integrals' ? `Integrated ${n2(state.order, 0)} times from t = ${n2(state.from)}.` : `Differentiated ${n2(state.order, 0)} times.`], kind: state.scene === 'integrals' ? 'numerical' : 'exact' }
+    },
+  },
 }

@@ -39,6 +39,9 @@ export const DISCOVERIES: Record<string, { world: string; label: string }> = {
   'topology.sweep': { world: 'topology', label: 'Counted a surface by sweeping it' },
   'topology.kuiper': { world: 'topology', label: 'Met the saddle Boy cannot lose' },
   'spin.flip': { world: 'spin', label: 'Watched a spinning handle flip' },
+  'ladders.end': { world: 'ladders', label: 'Climbed a ladder down to zero' },
+  'ladders.cycle': { world: 'ladders', label: 'Came back to the start after four slopes' },
+  'ladders.clairaut': { world: 'ladders', label: 'Swapped the order of two partials' },
 }
 
 interface Journal {

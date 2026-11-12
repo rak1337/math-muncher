@@ -4,7 +4,7 @@ Updated 2026-11-12. This file holds the current state, the lasting decisions, wh
 
 ## Where things stand
 
-- `main` holds the engine, Dimensions (19 worlds, 32 journal discoveries) and Muncher. The latest Dimensions work (Chance rebuilt, the smoothness pass, Waves, Topology and Spin) was merged in 91dd684 and **is not deployed**.
+- `main` holds the engine, Dimensions (20 worlds, 35 journal discoveries) and Muncher. The latest Dimensions work (Chance rebuilt, the smoothness pass, Waves, Topology and Spin) was merged in 91dd684 and **is not deployed**.
 - Branch `tidy-for-newcomers`, merged into `main` in acb3ce2 and not deployed, contains:
   - the README rewritten so others can clone, run, extend and deploy the project;
   - CONTRIBUTING, the CHANGELOG `Unreleased` entry and this file, rewritten;
@@ -28,6 +28,12 @@ Updated 2026-11-12. This file holds the current state, the lasting decisions, wh
   - The few numbers the reads compute (an LV constant, a determinant, a cardioid test) are small arithmetic in the guide, not engine ops, and are labelled `exact` or `numerical`. Moving them into the engine is a later choice.
   - Flows' frame loop now also skips a zero-height stage, which threw a `drawImage` error during layout changes.
 - **Pause (merged to `main` at 6ce90fd, not deployed).** One clock for every animation (`lib/clock.ts`). `useFrame` reads it, so while paused frames still draw but `t` holds and `dt` is 0; ages that used `performance.now()` (Flows paths, Attractors, Chance, Numbers, Matrices, Level sets, the atlas, the Curves sweep) use `clock()` instead. Real-time measures stay on `performance.now()`: Waves' request latency and drag thinning, Motion's throw speed. The bar's play/pause button (worlds only, not the atlas), Space, or a click on the readout toggles it; a paused readout says so. Leaving a world clears the pause. The pause, guide and close icons share one outline style tinted with the palette's `--dp-mid`. Trails that grew every frame (Spin, Motion) now grow only when time passes, or a pause would have eaten them.
+- **Ladders (branch `ladders`, uncommitted at the time of writing, not deployed).** A twentieth world, made from a "derivatives of position" infographic, with three scenes:
+  - Derivatives: x, v, a, j, s, c, p (then lock and drop, up to order 8) as a column of cards. Each card shows its Leibniz chain, the engine's exact expression and a plot. One cursor sweeps every card. The short tangent on each curve has the next card's value as its slope.
+  - Integrals: x, absement, absity, abseleration, abserk (up to 5). Each card shows its chain with Cauchy's repeated-integral form. The area shaded up to the cursor is the next card's value.
+  - Partials: a triangle of heat maps for f(x, y) and its partials up to order 3, with a shared crosshair, the gradient arrow on f, and the engine's exact verdict on ∂²f/∂y∂x against ∂²f/∂x∂y.
+  - Engine: one `ladder` op (`explore.rs`, documented in PROTOCOL.md) bounds all three scenes. Integrals use `calculus::repeated_integrals`: two cumulative-trapezoid chains on grids h and 2h, combined by Richardson. A run where the two disagree beyond 1e-4 of the scale is an `undefined` error, which is what rejects `1/t` across 0 and real jumps. For that reason the "square" preset is `tanh(6 sin t)`, not `sign(sin t)`.
+  - Discoveries: `ladders.end`, `ladders.cycle` and `ladders.clairaut`. There is also a glyph and a guide entry in `guide/functions.ts`.
 - `npm run check` runs rustfmt, clippy `-D warnings`, the Rust tests, the wasm build, the engine's Node tests and the typecheck. `npm run build` builds both apps.
 
 ## Decisions and why
@@ -59,6 +65,8 @@ Updated 2026-11-12. This file holds the current state, the lasting decisions, wh
 - The guide was checked in the in-app browser at 800x600 (Flows predator–prey in all four regions, Escape, Matrices, Topology, Series) and at 375x812 (the Flows bottom sheet). The other worlds' reads were type-checked but not opened one by one, and no screen reader has read the panel.
 
 - Pause was checked by comparing canvas frames before and after a held second in every animated world at 800x600 and on Motion at 375x812. The bar icons were checked in all four palettes, and the atlas was checked to have no button and no leftover pause. Clicks made while paused (a Flows tap, a Waves drop, a Motion release) are queued but stay invisible until play; that is deliberate and untested with real users.
+
+- Ladders was checked at 1024x768 in all three scenes and at 375x812 in Derivatives and Partials, in Moonlight and Ultraviolet, with no console errors. Not checked: Aurora, Solar dust, order 3 partials on a phone, typing a bad expression on a phone, and the guide panel's Ladders text in the browser.
 
 ## Known rough edges
 

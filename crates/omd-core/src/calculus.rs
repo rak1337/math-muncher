@@ -264,6 +264,46 @@ pub fn integrate(
     })
 }
 
+/// Repeated integrals from the left end of a uniform grid. `f` holds samples at
+/// `x_0 … x_n` (n even) with spacing `h`. The k-th returned array is f integrated
+/// k + 1 times from `x_0`, at the even points `x_0, x_2, …, x_n`.
+///
+/// Two chains of cumulative trapezoids run side by side, one on every point and one on
+/// every other point. Both have errors that expand in h², so Richardson's rule combines
+/// them level by level. The returned bound is the largest correction it made: a
+/// numerical estimate of the error, not a guarantee.
+pub fn repeated_integrals(f: &[f64], h: f64, levels: usize) -> (Vec<Vec<f64>>, f64) {
+    fn cumulative(y: &[f64], h: f64) -> Vec<f64> {
+        let mut out = Vec::with_capacity(y.len());
+        let mut s = 0.0;
+        out.push(0.0);
+        for w in y.windows(2) {
+            s += 0.5 * h * (w[0] + w[1]);
+            out.push(s);
+        }
+        out
+    }
+    let mut fine = f.to_vec();
+    let mut coarse: Vec<f64> = f.iter().step_by(2).copied().collect();
+    let mut out = Vec::with_capacity(levels);
+    let mut bound = 0.0f64;
+    for _ in 0..levels {
+        fine = cumulative(&fine, h);
+        coarse = cumulative(&coarse, 2.0 * h);
+        let level = coarse
+            .iter()
+            .enumerate()
+            .map(|(i, &c)| {
+                let t = fine[2 * i];
+                bound = bound.max((t - c).abs() / 3.0);
+                t + (t - c) / 3.0
+            })
+            .collect();
+        out.push(level);
+    }
+    (out, bound)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
