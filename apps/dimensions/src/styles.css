@@ -236,3 +236,44 @@ button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent
 }
 .legend{display:inline-flex;flex-wrap:wrap;gap:4px 16px}.legend>span{display:inline-flex;align-items:center;gap:6px}
 .dot-text{background:var(--text)}
+/* Ladders */
+.ladder-stage{overflow-y:auto;overscroll-behavior:contain}
+.ladder-problem{padding:18px 24px 0}
+.rungs{display:grid;gap:0;max-width:1080px;margin:0 auto;padding:18px 84px 72px 24px}
+.rung-wrap{animation:rise 260ms var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
+.rung-step{display:flex;align-items:center;gap:6px;height:30px;padding-left:calc(1.5ch + 2px);font-size:14px;color:var(--muted);letter-spacing:.02em}
+.rung-step svg{color:var(--ink)}
+.rung{display:grid;grid-template-columns:2.5ch minmax(0,1fr) minmax(200px,36%);grid-template-areas:"idx name plot" "idx chain plot" "idx expr plot" "idx . value";column-gap:18px;row-gap:4px;align-items:start;padding:14px 16px;border:1px solid var(--line);border-left:2px solid var(--ink);border-radius:10px;background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.rung-idx{grid-area:idx;font-family:var(--mono);font-size:14px;color:var(--ink);padding-top:3px}
+.rung-name{grid-area:name;margin:0;font-size:18px;font-weight:600;color:var(--text)}
+.rung-chain{grid-area:chain;font-size:19px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-block:2px}
+.rung-expr{grid-area:expr;display:flex;align-items:center;gap:10px;min-width:0;font-size:21px;color:var(--text)}
+.rung-expr .math{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;min-width:0}
+.rung-expr .evidence{margin-left:auto;flex:none}
+.rung-plot{grid-area:plot;display:block;width:100%;height:96px;touch-action:pan-y;cursor:ew-resize}
+.rung-value{grid-area:value;justify-self:end;font-family:var(--mono);font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.rung-note{margin:14px 0 0 calc(2.5ch + 18px)}
+.ladder-clock{position:sticky;bottom:12px;justify-self:end;display:flex;align-items:center;gap:10px;margin-top:16px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums}
+.tri{display:grid;gap:18px;justify-items:center;padding:18px 84px 40px 24px;max-width:1080px;margin:0 auto}
+.tri-row{display:flex;justify-content:center;gap:18px;width:100%}
+.cell{display:grid;gap:6px;width:min(200px,calc((100% - 54px)/4),calc((100dvh - 330px)/var(--rows,3)));min-width:0;animation:rise 260ms var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
+.cell-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:18px}
+.cell-head output{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cell-map{display:block;width:100%;aspect-ratio:1;border-radius:8px;border:1px solid var(--line);touch-action:none;cursor:crosshair}
+.cell-expr{font-size:15px;color:var(--muted);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap}
+.tri-verdict{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;padding:8px 16px;border:1px solid var(--line);border-radius:999px;font-size:18px}
+.tri-verdict span{color:var(--muted);font-size:15px}
+.tri-verdict.identical{border-color:color-mix(in srgb,var(--dp-mid) 60%,var(--line))}
+@media (max-width:720px){
+  .rungs{padding:10px 12px 64px}
+  .rung{grid-template-columns:2.5ch minmax(0,1fr);grid-template-areas:"idx name" "idx chain" "idx expr" "plot plot" "value value";padding:12px}
+  .rung-plot{height:88px;margin-top:6px}
+  .rung-chain{font-size:17px}
+  .tri{padding:12px 12px 32px;gap:14px}
+  .tri-row{gap:8px}
+  .cell{width:calc((100% - 16px)/3)}
+  .tri-row:first-child .cell{width:min(56%,240px)}
+  .cell-head{font-size:14px}
+  .cell-head output{font-size:11px}
+  .cell-expr{font-size:13px}
+}

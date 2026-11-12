@@ -361,4 +361,30 @@ export const GLYPHS: Record<string, Glyph> = {
     g.stroke()
     g.lineCap = 'butt'
   },
+  ladders(g, t, r, k) {
+    // Three rungs: a step, its slope, the slope of that, with one cursor sweeping through.
+    const f = [(x: number) => Math.tanh(x * 2), (x: number) => 2 / Math.cosh(x * 2) ** 2 / 2, (x: number) => -Math.tanh(x * 2) / Math.cosh(x * 2) ** 2 * 1.3]
+    const inks = [k.cool, k.mid, k.warm]
+    const u = Math.sin(t * 0.8) * 0.9
+    g.lineWidth = 1.8
+    g.lineCap = 'round'
+    f.forEach((fn, i) => {
+      const y0 = (i - 1) * r * 0.62
+      g.strokeStyle = css(inks[i])
+      g.beginPath()
+      for (let j = 0; j <= 24; j++) {
+        const x = -1 + j / 12
+        const px = x * r * 0.9
+        const py = y0 - fn(x) * r * 0.22
+        if (j) g.lineTo(px, py)
+        else g.moveTo(px, py)
+      }
+      g.stroke()
+      g.fillStyle = css(inks[i])
+      g.beginPath()
+      g.arc(u * r * 0.9, y0 - fn(u) * r * 0.22, 2.4, 0, Math.PI * 2)
+      g.fill()
+    })
+    g.lineCap = 'butt'
+  },
 }

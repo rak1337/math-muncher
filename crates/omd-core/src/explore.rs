@@ -2,9 +2,10 @@
 //! parametric curves, differential equations, series, fractals, polytopes, matrices,
 //! number theory and chance. Each validates and bounds its input, then calls a pure module.
 
-use crate::calculus::round_sig;
+use crate::calculus::{derivative, round_sig};
 use crate::chance::{self, Dist};
 use crate::complex::{self, C, CProgram};
+use crate::equiv::equivalent;
 use crate::error::{Error, Result};
 use crate::eval::Program;
 use crate::expr::Expr;
@@ -17,7 +18,9 @@ use crate::ode::{self, Stop};
 use crate::parse::parse;
 use crate::polytope::{self, Family};
 use crate::print::to_text;
-use crate::protocol::{bind, env, expr, formatted, integral_of, num, num_or, valid_var, var};
+use crate::protocol::{
+    bind, env, expr, formatted, integral_of, num, num_or, valid_var, var, verdict_json,
+};
 use crate::rational::Q;
 use crate::series::{self, Coeff, Rule};
 use crate::simplify::simplify;
@@ -1465,8 +1468,231 @@ pub fn morse(req: &Json) -> Result<Json> {
         .build())
 }
 
+// ---------- ladders ----------
+
+/// Longest printed rung before a ladder stops climbing: derivatives can swell.
+const MAX_RUNG_CHARS: usize = 1600;
+
+/// Compiles `e` over `vars` (slots first) with `env` after them, naming any variable
+/// that has no value.
+fn compiled(e: &Expr, vars: &[String], env: &[(String, f64)]) -> Result<(Program, Vec<f64>)> {
+    let mut slots = vars.to_vec();
+    let mut values = vec![0.0; vars.len()];
+    for (k, v) in env {
+        if !slots.contains(k) {
+            slots.push(k.clone());
+            values.push(*v);
+        }
+    }
+    let missing: Vec<String> = e
+        .variables()
+        .into_iter()
+        .filter(|v| !slots.contains(v))
+        .collect();
+    if !missing.is_empty() {
+        return Err(Error::invalid(format!(
+            "Give a value for {}",
+            missing.join(", ")
+        )));
+    }
+    Ok((Program::compile(e, &slots)?, values))
+}
+
+fn extent(xs: &[f64]) -> (Option<f64>, Option<f64>) {
+    let (lo, hi) = xs
+        .iter()
+        .filter(|v| v.is_finite())
+        .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &v| {
+            (a.min(v), b.max(v))
+        });
+    (lo.is_finite().then_some(lo), hi.is_finite().then_some(hi))
+}
+
+fn rung(values: Vec<f64>) -> crate::json::ObjBuilder {
+    let (lo, hi) = extent(&values);
+    Json::obj()
+        .set("values", rounded(values, 6))
+        .set("min", lo)
+        .set("max", hi)
+}
+
+/// `ladder`: a function with its successive derivatives, its successive integrals, or
+/// its partial derivatives in two variables, each as an expression and samples.
+pub fn ladder(req: &Json) -> Result<Json> {
+    match req
+        .get("kind")
+        .and_then(Json::as_str)
+        .unwrap_or("derivatives")
+    {
+        "derivatives" => derivative_ladder(req),
+        "integrals" => integral_ladder(req),
+        "partials" => partial_ladder(req),
+        _ => Err(Error::invalid(
+            "\"kind\" must be derivatives, integrals or partials",
+        )),
+    }
+}
+
+fn derivative_ladder(req: &Json) -> Result<Json> {
+    let e = simplify(&expr(req, "expr")?);
+    let v = var(req)?;
+    let (from, to) = interval(req, "range")?;
+    let order = count(req, "order", 6, 1, 8)?;
+    let n = count(req, "samples", 240, 8, 1000)?;
+    let env = env(req)?;
+    let mut rungs = Vec::new();
+    let mut current = e;
+    let mut stopped = false;
+    for k in 0..=order {
+        if k > 0 {
+            let next = derivative(&current, &v);
+            if to_text(&next).chars().count() > MAX_RUNG_CHARS {
+                stopped = true;
+                break;
+            }
+            current = next;
+        }
+        let (p, mut vals) = compiled(&current, std::slice::from_ref(&v), &env)?;
+        let samples = (0..n)
+            .map(|i| p.eval_at(&mut vals, 0, from + (to - from) * i as f64 / (n - 1) as f64))
+            .collect();
+        rungs.push(
+            rung(samples)
+                .set("order", k)
+                .set("expr", formatted(&current))
+                .build(),
+        );
+    }
+    Ok(Json::obj()
+        .set("rungs", rungs)
+        .set("stopped", stopped)
+        .set("evidence", "exact")
+        .set("valuesEvidence", "sampled")
+        .build())
+}
+
+fn integral_ladder(req: &Json) -> Result<Json> {
+    let e = simplify(&expr(req, "expr")?);
+    let v = var(req)?;
+    let (from, to) = interval(req, "range")?;
+    let order = count(req, "order", 4, 1, 8)?;
+    let n = count(req, "samples", 240, 8, 1000)?;
+    let (p, mut vals) = compiled(&e, std::slice::from_ref(&v), &env(req)?)?;
+    // A fine grid of an even multiple of the output spacing, about 4000 intervals.
+    let per = (4000 / (n - 1)).max(2) & !1;
+    let fine = per * (n - 1);
+    let h = (to - from) / fine as f64;
+    let mut f = Vec::with_capacity(fine + 1);
+    for i in 0..=fine {
+        let t = from + h * i as f64;
+        let y = p.eval_at(&mut vals, 0, t);
+        if !y.is_finite() {
+            return Err(Error::undefined(format!(
+                "Undefined at {v} = {}: improper integrals are out of scope",
+                round_sig(t, 4)
+            )));
+        }
+        f.push(y);
+    }
+    let (levels, bound) = crate::calculus::repeated_integrals(&f, h, order);
+    // A pole between samples leaves finite but huge values; the two grids then disagree.
+    let scale = levels
+        .iter()
+        .flatten()
+        .chain(&f)
+        .fold(0.0f64, |m, v| m.max(v.abs()));
+    if bound.is_nan() || bound > 1e-4 * (1.0 + scale) || !scale.is_finite() {
+        return Err(Error::undefined(
+            "Too steep or singular here to integrate reliably: improper integrals are out of scope",
+        ));
+    }
+    let pick = |xs: &[f64], step: usize| (0..n).map(|i| xs[i * step]).collect::<Vec<_>>();
+    let mut rungs = vec![
+        rung(pick(&f, per))
+            .set("order", 0usize)
+            .set("expr", formatted(&e))
+            .build(),
+    ];
+    for (k, level) in levels.iter().enumerate() {
+        rungs.push(rung(pick(level, per / 2)).set("order", k + 1).build());
+    }
+    Ok(Json::obj()
+        .set("rungs", rungs)
+        .set("errorEstimate", bound)
+        .set("evidence", "numerical")
+        .build())
+}
+
+fn partial_ladder(req: &Json) -> Result<Json> {
+    let e = simplify(&expr(req, "expr")?);
+    let vars = names(req, "vars", &["x", "y"], 2)?;
+    if vars.len() != 2 {
+        return Err(Error::invalid("\"vars\" must name two variables"));
+    }
+    let (x, y) = (interval(req, "x")?, interval(req, "y")?);
+    let order = count(req, "order", 2, 1, 3)?;
+    let n = count(req, "n", 64, 4, 160)?;
+    let rungs_count = (order + 1) * (order + 2) / 2;
+    if n * n * rungs_count > 120_000 {
+        return Err(Error::budget(
+            "A ladder of partials holds at most 120000 values",
+        ));
+    }
+    let env = env(req)?;
+    // ∂x^i ∂y^j f for i + j ≤ order, by total order, x-heavy first.
+    let mut by_x = vec![e.clone()];
+    for _ in 0..order {
+        by_x.push(derivative(by_x.last().expect("non-empty"), &vars[0]));
+    }
+    let mut rungs = Vec::new();
+    for total in 0..=order {
+        for i in (0..=total).rev() {
+            let j = total - i;
+            let mut d = by_x[i].clone();
+            for _ in 0..j {
+                d = derivative(&d, &vars[1]);
+            }
+            if to_text(&d).chars().count() > MAX_RUNG_CHARS {
+                return Err(Error::budget("A partial derivative grew too long to show"));
+            }
+            let (p, mut vals) = compiled(&d, &vars, &env)?;
+            let mut out = Vec::with_capacity(n * n);
+            for r in 0..n {
+                vals[1] = y.0 + (y.1 - y.0) * r as f64 / (n - 1) as f64;
+                for c in 0..n {
+                    vals[0] = x.0 + (x.1 - x.0) * c as f64 / (n - 1) as f64;
+                    out.push(p.eval(&vals));
+                }
+            }
+            rungs.push(
+                rung(out)
+                    .set("dx", i)
+                    .set("dy", j)
+                    .set("expr", formatted(&d))
+                    .build(),
+            );
+        }
+    }
+    // Clairaut: ∂y∂x f against ∂x∂y f, the order of differentiation swapped.
+    let mixed = (order >= 2)
+        .then(|| {
+            let yx = derivative(&by_x[1], &vars[1]);
+            let xy = derivative(&derivative(&e, &vars[1]), &vars[0]);
+            equivalent(&yx, &xy).map(|v| verdict_json(&v))
+        })
+        .transpose()?;
+    Ok(Json::obj()
+        .set("rungs", rungs)
+        .set("n", n)
+        .set("mixed", mixed)
+        .set("evidence", "exact")
+        .set("valuesEvidence", "sampled")
+        .build())
+}
+
 #[cfg(test)]
 mod tests {
+    use crate::json::Json;
     use crate::protocol::handle;
 
     fn ok(req: &str) -> String {
@@ -1528,6 +1754,39 @@ mod tests {
             r#"{"op":"wave","from":9000000,"frames":10}"#,
             r#"{"op":"morse","surface":"pretzel"}"#,
             r#"{"op":"contour","expr":"x + = y","x":[0,1],"y":[0,1]}"#,
+        ] {
+            assert!(handle(bad).starts_with("{\"ok\":false"), "{bad}");
+        }
+    }
+    #[test]
+    fn ladders_climb_derivatives_integrals_and_partials() {
+        // sin climbs back to itself after four derivatives.
+        let r =
+            ok(r#"{"op":"ladder","expr":"sin t","var":"t","range":[0,1],"order":4,"samples":8}"#);
+        assert!(
+            r.contains("\"text\":\"-cos(t)\"") && r.matches("\"text\":\"sin(t)\"").count() == 2
+        );
+        // ∫ cos, taken twice from 0, is 1 − cos t; at π that is 2.
+        let r = ok(
+            r#"{"op":"ladder","kind":"integrals","expr":"cos t","var":"t","range":[0,3.141592653589793],"order":2,"samples":9}"#,
+        );
+        let v = crate::json::parse(&r).unwrap();
+        let rungs = v.get("result").and_then(|r| r.get("rungs")).unwrap();
+        let Json::Arr(rungs) = rungs else { panic!() };
+        let Some(Json::Arr(last)) = rungs[2].get("values") else {
+            panic!()
+        };
+        assert!((last[8].as_f64().unwrap() - 2.0).abs() < 1e-5);
+        // Mixed partials agree, exactly.
+        let r = ok(
+            r#"{"op":"ladder","kind":"partials","expr":"x^3 y^2 + e^(x y)","x":[-1,1],"y":[-1,1],"n":8}"#,
+        );
+        assert!(r.contains("\"verdict\":\"identical\""));
+        for bad in [
+            r#"{"op":"ladder","expr":"t","var":"t","range":[0,1],"order":9}"#,
+            r#"{"op":"ladder","kind":"partials","expr":"x y","x":[-1,1],"y":[-1,1],"n":160,"order":3}"#,
+            r#"{"op":"ladder","kind":"integrals","expr":"1/t","var":"t","range":[-1,1]}"#,
+            r#"{"op":"ladder","kind":"limits","expr":"t"}"#,
         ] {
             assert!(handle(bad).starts_with("{\"ok\":false"), "{bad}");
         }

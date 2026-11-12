@@ -29,6 +29,7 @@ export const WORLDS: WorldInfo[] = [
   { id: 'waves', name: 'Waves', x: 0.42, y: -0.02 },
   { id: 'topology', name: 'Topology', x: 0.9, y: 0.74 },
   { id: 'spin', name: 'Spin', x: 0.64, y: 0.3 },
+  { id: 'ladders', name: 'Ladders', x: -0.2, y: 0.3 },
 ]
 
 const EDGE_LIST = `curves-circle curves-series curves-workbench curves-implicit curves-complex
@@ -37,7 +38,8 @@ complex-fractals complex-epicycles complex-flows fractals-attractors flows-attra
 flows-physics flows-implicit flows-matrices attractors-physics implicit-surfaces
 implicit-workbench surfaces-hyperspace hyperspace-matrices workbench-matrices
 numbers-chance chance-physics waves-flows waves-implicit waves-complex
-topology-surfaces topology-hyperspace spin-physics spin-flows spin-matrices`
+topology-surfaces topology-hyperspace spin-physics spin-flows spin-matrices
+ladders-curves ladders-workbench ladders-series`
 
 export const EDGES: [string, string][] = EDGE_LIST.split(/\s+/).map((e) => e.split('-') as [string, string])
 
@@ -68,6 +70,7 @@ const IMPORTERS: Record<string, Importer> = {
   chance: () => import('./Chance.tsx'),
   waves: () => import('./Waves.tsx'),
   topology: () => import('./Topology.tsx'),
+  ladders: () => import('./Ladders.tsx'),
   spin: () => import('./Spin.tsx'),
 }
 
