@@ -21,6 +21,7 @@ use crate::print::to_text;
 use crate::protocol::{
     bind, env, expr, formatted, integral_of, num, num_or, valid_var, var, verdict_json,
 };
+use crate::ramanujan;
 use crate::rational::Q;
 use crate::series::{self, Coeff, Rule};
 use crate::simplify::simplify;
@@ -1109,6 +1110,79 @@ pub fn number(req: &Json) -> Result<Json> {
                 )
                 .set("prime", f.len() == 1 && f[0].1 == 1)
         }
+        "partitions" => {
+            let n = int(req, "n")?;
+            if !(0..=ramanujan::MAX_PARTITION_N as i128).contains(&n) {
+                return Err(Error::invalid(format!(
+                    "\"n\" must be from 0 to {}",
+                    ramanujan::MAX_PARTITION_N
+                )));
+            }
+            let n = n as usize;
+            let p = ramanujan::partitions(n)?;
+            let mut o = Json::obj()
+                .set("counts", Json::Arr(p.iter().map(|&v| big(v)).collect()))
+                .set(
+                    "estimates",
+                    rounded((0..=n).map(ramanujan::hardy_ramanujan), 8),
+                )
+                .set("estimateEvidence", "numerical");
+            if n <= ramanujan::MAX_PARTITION_LIST {
+                o = o.set(
+                    "list",
+                    ramanujan::partition_list(n)?
+                        .into_iter()
+                        .map(|l| Json::Arr(l.into_iter().map(|k| Json::Num(k as f64)).collect()))
+                        .collect::<Vec<_>>(),
+                );
+            }
+            o
+        }
+        "taxicab" => {
+            let limit = int(req, "limit")?;
+            if !(2..=ramanujan::MAX_TAXICAB as i128).contains(&limit) {
+                return Err(Error::invalid(format!(
+                    "\"limit\" must be from 2 to {}",
+                    ramanujan::MAX_TAXICAB
+                )));
+            }
+            let t = ramanujan::taxicab(limit as u64)?;
+            Json::obj().set("total", t.len()).set(
+                "numbers",
+                t.into_iter()
+                    .take(ramanujan::MAX_TAXICAB_LIST)
+                    .map(|(n, ways)| {
+                        Json::obj()
+                            .set("n", n as f64)
+                            .set(
+                                "ways",
+                                ways.into_iter()
+                                    .map(|(a, b)| {
+                                        Json::Arr(vec![Json::Num(a as f64), Json::Num(b as f64)])
+                                    })
+                                    .collect::<Vec<_>>(),
+                            )
+                            .build()
+                    })
+                    .collect::<Vec<_>>(),
+            )
+        }
+        "ramanujan-pi" => {
+            let terms = count(req, "terms", 6, 1, ramanujan::MAX_PI_TERMS)?;
+            let places = count(req, "places", 100, 8, 120)?;
+            let r = ramanujan::ramanujan_pi(terms, places)?;
+            Json::obj().set(
+                "partials",
+                r.into_iter()
+                    .map(|(digits, correct)| {
+                        Json::obj()
+                            .set("digits", digits)
+                            .set("correct", correct)
+                            .build()
+                    })
+                    .collect::<Vec<_>>(),
+            )
+        }
         "primes" => {
             let n = int(req, "limit")?;
             if !(2..=number::MAX_SIEVE as i128).contains(&n) {
@@ -1125,11 +1199,128 @@ pub fn number(req: &Json) -> Result<Json> {
         }
         _ => {
             return Err(Error::invalid(
-                "\"task\" must be gcd, modinv, modpow, crt, factor or primes",
+                "\"task\" must be gcd, modinv, modpow, crt, factor, primes, partitions, taxicab or ramanujan-pi",
             ));
         }
     };
     Ok(out.set("evidence", "exact").build())
+}
+
+// ---------- maps ----------
+
+/// `iterate`: x ← f(x), from up to 16 starts; and, with `sweep`, the long-run values and the
+/// Lyapunov exponent of f across a range of one parameter (a bifurcation diagram).
+pub fn iterate(req: &Json) -> Result<Json> {
+    let x = var(req)?;
+    let src = req
+        .get("expr")
+        .and_then(Json::as_str)
+        .ok_or_else(|| Error::invalid("Missing \"expr\" (a string)"))?;
+    let f = simplify(&parse(src)?);
+    let df = simplify(&derivative(&f, &x));
+    let base_env = env(req)?;
+    let steps = count(req, "steps", 100, 1, 2000)?;
+    let starts = match req.get("starts") {
+        None | Some(Json::Null) => Vec::new(),
+        _ => numbers(req, "starts", 16)?,
+    };
+    let run = |prog: &Program, vals: &mut Vec<f64>, x0: f64, n: usize, out: &mut Vec<f64>| {
+        let mut v = x0;
+        out.push(v);
+        for _ in 0..n {
+            vals[0] = v;
+            v = prog.eval(vals);
+            if !v.is_finite() || v.abs() > 1e12 {
+                out.push(f64::NAN);
+                return;
+            }
+            out.push(v);
+        }
+    };
+    let mut orbits = Vec::new();
+    if !starts.is_empty() {
+        let (prog, mut vals) = compiled(&f, std::slice::from_ref(&x), &base_env)?;
+        for &x0 in &starts {
+            let mut o = Vec::with_capacity(steps + 1);
+            run(&prog, &mut vals, x0, steps, &mut o);
+            orbits.push(rounded(o, 12));
+        }
+    }
+    let mut out = Json::obj()
+        .set("orbits", orbits)
+        .set("map", formatted(&f))
+        .set("slope", formatted(&df));
+    if let Some(sw) = req.get("sweep").filter(|v| !matches!(v, Json::Null)) {
+        let param = match sw.get("param").and_then(Json::as_str) {
+            Some(p) if valid_var(p) && p != x => p.to_string(),
+            _ => return Err(Error::invalid("\"sweep.param\" must be a parameter name")),
+        };
+        let (from, to) = (num(sw, "from")?, num(sw, "to")?);
+        let n = count(sw, "count", 400, 2, 1200)?;
+        let skip = count(sw, "skip", 300, 0, 2000)?;
+        let keep = count(sw, "keep", 64, 1, 200)?;
+        if n * (skip + keep) > 1_200_000 {
+            return Err(Error::budget("The sweep needs too many evaluations"));
+        }
+        let x0 = num_or(sw, "start", 0.3)?;
+        let mut env2: Vec<(String, f64)> = base_env
+            .iter()
+            .filter(|(k, _)| *k != param)
+            .cloned()
+            .collect();
+        env2.push((param.clone(), from));
+        let (p, mut pv) = compiled(&f, std::slice::from_ref(&x), &env2)?;
+        let (dp, mut dv) = compiled(&df, std::slice::from_ref(&x), &env2)?;
+        let slot = 1 + env2
+            .iter()
+            .filter(|(k, _)| *k != x)
+            .position(|(k, _)| *k == param)
+            .unwrap_or(0);
+        let mut params = Vec::with_capacity(n);
+        let mut points = Vec::with_capacity(n * keep);
+        let mut lyap = Vec::with_capacity(n);
+        for i in 0..n {
+            let a = from + (to - from) * i as f64 / (n - 1) as f64;
+            pv[slot] = a;
+            dv[slot] = a;
+            let mut v = x0;
+            let mut ok = true;
+            for _ in 0..skip {
+                pv[0] = v;
+                v = p.eval(&pv);
+                if !v.is_finite() || v.abs() > 1e12 {
+                    ok = false;
+                    break;
+                }
+            }
+            let mut sum = 0.0;
+            for _ in 0..keep {
+                if ok {
+                    dv[0] = v;
+                    sum += dp.eval(&dv).abs().max(1e-300).ln();
+                    pv[0] = v;
+                    v = p.eval(&pv);
+                    if !v.is_finite() || v.abs() > 1e12 {
+                        ok = false;
+                    }
+                }
+                points.push(if ok { v } else { f64::NAN });
+            }
+            params.push(a);
+            lyap.push(if ok { sum / keep as f64 } else { f64::NAN });
+        }
+        out = out.set(
+            "sweep",
+            Json::obj()
+                .set("param", param)
+                .set("params", rounded(params, 8))
+                .set("keep", keep)
+                .set("points", rounded(points, 6))
+                .set("lyapunov", rounded(lyap, 5))
+                .build(),
+        );
+    }
+    Ok(out.set("evidence", "numerical").build())
 }
 
 // ---------- chance ----------

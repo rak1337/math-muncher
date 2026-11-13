@@ -32,6 +32,7 @@ pub mod plot;
 pub mod polytope;
 pub mod print;
 pub mod protocol;
+pub mod ramanujan;
 pub mod random;
 pub mod rational;
 pub mod series;

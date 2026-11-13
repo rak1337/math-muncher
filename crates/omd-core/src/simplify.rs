@@ -352,7 +352,13 @@ fn func(f: Func, a: Expr) -> Expr {
             Func::Sign => Some(Q::int(q.numer().signum())),
             Func::Floor => Some(Q::int(q.numer().div_euclid(q.denom()))),
             Func::Ceil => Some(Q::int(-(-q.numer()).div_euclid(q.denom()))),
-            Func::Sin | Func::Tan | Func::Asin | Func::Atan | Func::Sinh | Func::Tanh
+            Func::Sin
+            | Func::Tan
+            | Func::Asin
+            | Func::Atan
+            | Func::Sinh
+            | Func::Tanh
+            | Func::Erf
                 if q.is_zero() =>
             {
                 Some(Q::ZERO)

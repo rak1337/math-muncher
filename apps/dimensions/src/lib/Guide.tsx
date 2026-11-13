@@ -12,9 +12,11 @@ let content: Content | null = null
 const fetchContent = () => import('../guide/index.ts').then((m) => (content = m))
 
 const KEY = 'omd.dimensions.guide'
+// A first visit on a wide screen opens the guide, so a newcomer sees what the world is for.
 const remembered = () => {
   try {
-    return localStorage.getItem(KEY) === 'open'
+    const v = localStorage.getItem(KEY)
+    return v ? v === 'open' : innerWidth > 960
   } catch {
     return false
   }
@@ -44,8 +46,13 @@ export function Guide({ world }: { world: string }) {
         setOpen(false)
       }
     }
+    const ask = () => setOpen(true)
     addEventListener('keydown', key, true)
-    return () => removeEventListener('keydown', key, true)
+    addEventListener('omd:guide', ask)
+    return () => {
+      removeEventListener('keydown', key, true)
+      removeEventListener('omd:guide', ask)
+    }
   }, [])
 
   return (

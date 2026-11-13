@@ -2,11 +2,11 @@
 // card is the slope of the one above; down another each is the area under the one above;
 // in two variables the partial derivatives fan out in a triangle. One cursor runs through
 // every card, so the tangent drawn on one card is the value read on the next.
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { EngineErrorShape, Formatted, LadderRung, Verdict } from '@omd/math-core'
 import { channel } from '../lib/engine.ts'
 import { along, css, type Inks, mix } from '../lib/color.ts'
-import { fit, useDebounced, useFrame } from '../lib/hooks.ts'
+import { fit, reducedMotion, useDebounced, useFrame } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
@@ -104,13 +104,14 @@ function Notation({ mathml, label }: { mathml: string; label: string }) {
 
 // ---------- samples ----------
 
-const valueAt = (vs: (number | null)[], u: number) => {
+/** Samples as a typed array, NaN where the function is undefined. */
+const dense = (vs: (number | null)[]) => Float64Array.from(vs, (v) => (v == null ? NaN : v))
+
+/** Linear reading between samples at u in [0, 1]; NaN next to a gap. */
+const sampleAt = (vs: ArrayLike<number>, u: number) => {
   const p = Math.max(0, Math.min(1, u)) * (vs.length - 1)
   const i = Math.min(vs.length - 2, Math.floor(p))
-  const a = vs[i]
-  const b = vs[i + 1]
-  if (a == null || b == null) return NaN
-  return a + (b - a) * (p - i)
+  return vs[i] + (vs[i + 1] - vs[i]) * (p - i)
 }
 
 /** The vertical window of one card: from zero to the curve's reach, both sides when it crosses. */
@@ -121,6 +122,91 @@ function span(r: LadderRung): [number, number] {
   const pad = (hi - lo) * 0.08
   return [lo - (lo < 0 ? pad : 0), hi + (hi > 0 ? pad : 0)]
 }
+
+/**
+ * Where a sampled curve crosses zero and where it turns, as fractional sample indices.
+ * A turn on one card sits over a zero on the next, which is the whole point of the ladder.
+ */
+function landmarks(vs: Float64Array, lo: number, hi: number): { zeros: number[]; turns: number[] } {
+  const zeros: number[] = []
+  const turns: number[] = []
+  const reach = Math.max(Math.abs(lo), Math.abs(hi))
+  if (!(reach > 1e-12)) return { zeros, turns }
+  const flat = 1e-9 * (hi - lo || reach)
+  for (let i = 0; i + 1 < vs.length; i++) {
+    const a = vs[i]
+    const b = vs[i + 1]
+    if (!Number.isFinite(a) || !Number.isFinite(b)) continue
+    if (a * b < 0) zeros.push(i + a / (a - b))
+    else if (a === 0 && i > 0 && vs[i - 1] * b < 0) zeros.push(i)
+    if (i === 0) continue
+    const p = vs[i - 1]
+    const d1 = a - p
+    const d2 = b - a
+    if (d1 * d2 < 0 && Math.abs(d1) > flat && Math.abs(d2) > flat) {
+      const k = p - 2 * a + b
+      turns.push(i + (k ? Math.max(-0.5, Math.min(0.5, (p - b) / (2 * k))) : 0))
+    }
+  }
+  // A curve that wiggles faster than the samples would only scatter marks.
+  return { zeros: zeros.length > 40 ? [] : zeros, turns: turns.length > 40 ? [] : turns }
+}
+
+// ---------- reading numbers ----------
+
+const FIG = ' ' // a space as wide as a digit
+
+/**
+ * One fixed layout for every value a card can show: the same decimals, a slot for the sign and
+ * the same width, so the digits change in place instead of jostling.
+ */
+function reader(lo: number, hi: number): { width: number; text: (v: number) => string } {
+  const m = Math.max(Math.abs(lo), Math.abs(hi))
+  let body: (a: number) => string
+  if (!(m > 0) || !Number.isFinite(m)) body = (a) => a.toFixed(3)
+  else if (m >= 1e5 || m < 1e-3) {
+    const e = Math.floor(Math.log10(m))
+    const tail = `e${e < 0 ? '−' : ''}${Math.abs(e)}`
+    body = (a) => (a / 10 ** e).toFixed(3) + tail
+  } else {
+    const d = Math.max(0, Math.min(4, 3 - Math.floor(Math.log10(m))))
+    body = (a) => a.toFixed(d)
+  }
+  const width = 1 + body(m || 0).length
+  return {
+    width,
+    text: (v) => {
+      if (!Number.isFinite(v)) return '—'.padStart(width, FIG)
+      const s = body(Math.abs(v))
+      return ((v < 0 && /[1-9]/.test(s) ? '−' : FIG) + s).padStart(width, FIG)
+    },
+  }
+}
+
+// ---------- motion ----------
+
+interface Spring {
+  x: number
+  v: number
+}
+
+/** Moves a spring towards a target, critically damped so it glides in and never overshoots. */
+function chase(s: Spring, to: number, dt: number, w: number) {
+  if (dt <= 0) return
+  const k = w * dt
+  const e = 1 / (1 + k + 0.48 * k * k + 0.235 * k * k * k)
+  const d = s.x - to
+  const tmp = (s.v + w * d) * dt
+  s.v = (s.v - w * tmp) * e
+  s.x = to + (d + tmp) * e
+}
+
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
+const easeOut = (a: number) => 1 - (1 - clamp01(a)) ** 3
+const SWEEP = 0.06 // of the range per second
+const FADE = 0.02 // of the range spent fading out at the end, and again fading in at the start
+const MORPH = 420 // ms for one result to turn into the next
+const PAD = 4
 
 type Line = LadderRung & { order: number; expr?: Formatted }
 type Cell = LadderRung & { dx: number; dy: number; expr: Formatted }
@@ -220,30 +306,150 @@ export default function Ladders({ query }: { query: URLSearchParams }) {
 
 // ---------- one variable: a column of cards ----------
 
+interface Drawn {
+  values: Float64Array
+  lo: number
+  hi: number
+}
+
 function Rungs({ out, inks, scene }: { out: Extract<Out, { rungs: Line[] }>; inks: Inks; scene: 'derivatives' | 'integrals' }) {
+  const root = useRef<HTMLDivElement>(null)
+  const thread = useRef<HTMLDivElement>(null)
+  const track = useRef<HTMLCanvasElement>(null)
   const canvases = useRef<(HTMLCanvasElement | null)[]>([])
   const values = useRef<(HTMLOutputElement | null)[]>([])
+  const meters = useRef<(HTMLElement | null)[]>([])
   const clockOut = useRef<HTMLOutputElement>(null)
-  const cursor = useRef({ u: 0.18, held: 0 })
+  const motion = useRef({ pos: { x: 0.18, v: 0 } as Spring, auto: 0.18, aim: 0.18, held: 0, alpha: 1, last: 0, wrote: 0 })
+  const geo = useRef({ left: 0, width: 0 })
   const integrals = scene === 'integrals'
   const [t0, t1] = out.range
   const rungs = out.rungs
   const names = integrals ? INTEGRATED : DERIVED
   const tint = (k: number) => along(inks, rungs.length > 1 ? k / (rungs.length - 1) : 0)
+  const still = reducedMotion()
 
+  // Once per result: dense samples, each card's window, its fixed reader and its landmarks.
+  const cards = useMemo(
+    () =>
+      rungs.map((r) => {
+        const vs = dense(r.values)
+        const [lo, hi] = span(r)
+        return { values: vs, lo, hi, read: reader(r.min ?? 0, r.max ?? 0), marks: landmarks(vs, r.min ?? 0, r.max ?? 0) }
+      }),
+    [rungs],
+  )
+  const clockRead = useMemo(() => reader(t0, t1), [t0, t1])
+
+  // What was on screen when a new result arrived, so each curve and window morphs into the new one.
+  const drawn = useRef<Drawn[]>([])
+  const blend = useRef<Float64Array[]>([])
+  const morph = useRef<{ from: Drawn[]; start: number }>({ from: [], start: -1e9 })
+  useLayoutEffect(() => {
+    morph.current = { from: drawn.current.map((d) => ({ values: d.values.slice(), lo: d.lo, hi: d.hi })), start: performance.now() }
+  }, [cards])
+
+  // The thread: one line through every plot, laid where the plot column is.
+  useLayoutEffect(() => {
+    const el = root.current
+    if (!el) return
+    const place = () => {
+      const th = thread.current
+      const a = canvases.current[0]
+      const b = canvases.current[rungs.length - 1]
+      if (!th || !a || !b) return
+      const o = el.getBoundingClientRect()
+      const ra = a.getBoundingClientRect()
+      const rb = b.getBoundingClientRect()
+      geo.current = { left: ra.left - o.left + PAD, width: ra.width - 2 * PAD }
+      th.style.left = `${geo.current.left}px`
+      th.style.top = `${ra.top - o.top}px`
+      th.style.height = `${Math.max(0, rb.bottom - ra.top)}px`
+    }
+    place()
+    const ro = new ResizeObserver(place)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [rungs.length])
+
+  const aim = (u: number, hold: number) => {
+    const m = motion.current
+    m.aim = clamp01(u)
+    m.held = performance.now() + hold
+  }
   const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
-    cursor.current.u = Math.max(0, Math.min(1, (e.clientX - r.left - 4) / (r.width - 8)))
-    cursor.current.held = performance.now() + (e.type === 'pointerleave' ? 1500 : 1e9)
+    aim((e.clientX - r.left - PAD) / (r.width - 2 * PAD), e.type === 'pointerleave' ? 1500 : 1e9)
+  }
+  const key = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (!step) return
+    e.preventDefault()
+    aim(motion.current.aim + step * (e.shiftKey ? 0.05 : 0.01), 4000)
   }
 
   useFrame((_, dt) => {
-    const c = cursor.current
-    if (performance.now() > c.held) c.u = (c.u + dt * 0.06) % 1
-    const u = c.u
-    const t = t0 + (t1 - t0) * u
-    if (clockOut.current) clockOut.current.textContent = `t = ${fmt(t, 3)}`
-    rungs.forEach((r, k) => {
+    const m = motion.current
+    const now = performance.now()
+    const real = m.last ? Math.min(0.1, (now - m.last) / 1000) : 0
+    m.last = now
+    // The sweep runs on the shared clock, so pause holds it; the pointer works in real time.
+    if (now < m.held) {
+      m.alpha = Math.min(1, m.alpha + real * 6)
+      m.auto = m.pos.x
+    } else if (!still) {
+      m.auto += dt * SWEEP
+      if (m.auto > 1 + FADE) {
+        // The end of the range: fade out, start again from the left, fade in.
+        m.auto = -FADE
+        m.pos = { x: 0, v: 0 }
+      }
+      m.aim = clamp01(m.auto)
+      m.alpha = m.auto > 1 ? 1 - (m.auto - 1) / FADE : m.auto < 0 ? 1 + m.auto / FADE : Math.min(1, m.alpha + real * 6)
+    }
+    if (still) m.pos = { x: m.aim, v: 0 }
+    else chase(m.pos, m.aim, real, now < m.held ? 18 : 40)
+    const u = m.pos.x
+    const alpha = Math.max(0, Math.min(1, m.alpha))
+    const e = still ? 1 : easeOut((now - morph.current.start) / MORPH)
+    const write = now - m.wrote > 50
+    if (write) m.wrote = now
+    if (write && clockOut.current) clockOut.current.textContent = `t = ${clockRead.text(t0 + (t1 - t0) * u)}`
+    if (thread.current) {
+      thread.current.style.transform = `translate3d(${(u * geo.current.width).toFixed(2)}px,0,0)`
+      thread.current.style.opacity = String(0.6 * alpha)
+    }
+    drawn.current.length = rungs.length
+
+    rungs.forEach((_r, k) => {
+      const card = cards[k]
+      let vs: Float64Array = card.values
+      let lo = card.lo
+      let hi = card.hi
+      const from = e < 1 ? morph.current.from[k] : undefined
+      if (from && from.values.length === vs.length) {
+        const buf = blend.current[k]?.length === vs.length ? blend.current[k] : (blend.current[k] = new Float64Array(vs.length))
+        for (let i = 0; i < vs.length; i++) {
+          const a = from.values[i]
+          const b = vs[i]
+          buf[i] = Number.isFinite(a) && Number.isFinite(b) ? a + (b - a) * e : b
+        }
+        vs = buf
+        lo = from.lo + (lo - from.lo) * e
+        hi = from.hi + (hi - from.hi) * e
+      }
+      drawn.current[k] = { values: vs, lo, hi }
+
+      const v = sampleAt(card.values, u)
+      const o = values.current[k]
+      if (write && o) o.textContent = card.read.text(v)
+      const meter = meters.current[k]
+      if (meter) {
+        const z = clamp01((0 - card.lo) / (card.hi - card.lo))
+        const p = Number.isFinite(v) ? clamp01((v - card.lo) / (card.hi - card.lo)) : z
+        meter.style.transform = `translate3d(${(Math.min(z, p) * 100).toFixed(2)}%,0,0) scaleX(${Math.abs(p - z).toFixed(4)})`
+      }
+
       const cv = canvases.current[k]
       if (!cv) return
       const w = cv.clientWidth
@@ -251,90 +457,163 @@ function Rungs({ out, inks, scene }: { out: Extract<Out, { rungs: Line[] }>; ink
       if (!w || !h) return
       const g = fit(cv, w, h)
       g.clearRect(0, 0, w, h)
-      const [ylo, yhi] = span(r)
-      const pad = 4
-      const X = (i: number) => pad + ((w - 2 * pad) * i) / (r.values.length - 1)
-      const Y = (v: number) => h - pad - ((h - 2 * pad) * (v - ylo)) / (yhi - ylo)
+      const N = vs.length
+      const X = (i: number) => PAD + ((w - 2 * PAD) * i) / (N - 1)
+      const Y = (y: number) => h - PAD - ((h - 2 * PAD) * (y - lo)) / (hi - lo)
       const zero = Y(0)
       const ink = tint(k)
+      const cx = PAD + (w - 2 * PAD) * u
+      const at = u * (N - 1)
+
       // Axes: time along zero, the value up the left edge.
-      g.strokeStyle = css(inks.text, 0.22)
+      g.strokeStyle = css(inks.text, 0.2)
       g.lineWidth = 1
       g.beginPath()
-      g.moveTo(pad, zero)
-      g.lineTo(w - pad, zero)
-      g.moveTo(pad + 0.5, pad)
-      g.lineTo(pad + 0.5, h - pad)
+      g.moveTo(PAD, zero)
+      g.lineTo(w - PAD, zero)
+      g.moveTo(PAD + 0.5, PAD)
+      g.lineTo(PAD + 0.5, h - PAD)
       g.stroke()
-      // The area between the curve and zero, brighter up to the cursor on the integral ladder:
-      // that shaded area is the next card's value.
-      const cut = integrals && k < rungs.length - 1 ? u * (r.values.length - 1) : -1
-      const fill = (from: number, to: number, alpha: number) => {
+
+      // The area between the curve and zero, deeper towards the curve. On the integral ladder the
+      // part up to the cursor is lit: that area is the next card's value.
+      const shade = (strong: number) => {
+        const top = Y(hi)
+        const bottom = Y(lo)
+        const grad = g.createLinearGradient(0, top, 0, bottom)
+        const z = clamp01((zero - top) / (bottom - top || 1))
+        grad.addColorStop(0, css(ink, strong))
+        grad.addColorStop(z, css(ink, strong * 0.12))
+        grad.addColorStop(1, css(ink, strong))
+        return grad
+      }
+      const area = (a: number, b: number, fill: CanvasGradient) => {
         g.beginPath()
         let open = false
-        for (let i = Math.floor(from); i <= Math.ceil(to); i++) {
-          const v = r.values[Math.max(0, Math.min(r.values.length - 1, i))]
-          const ii = Math.max(from, Math.min(to, i))
-          if (v == null) {
-            if (open) g.lineTo(X(ii), zero)
-            open = false
-            continue
-          }
-          const vv = i === Math.ceil(to) && to !== Math.ceil(to) ? valueAt(r.values, to / (r.values.length - 1)) : v
-          if (!open) g.moveTo(X(ii), zero)
-          g.lineTo(X(ii), Y(vv))
+        let last = 0
+        const put = (i: number, y: number) => {
+          if (!Number.isFinite(y)) return close()
+          if (!open) g.moveTo(X(i), zero)
+          g.lineTo(X(i), Y(y))
+          last = X(i)
           open = true
         }
-        if (open) g.lineTo(X(to), zero)
-        g.fillStyle = css(ink, alpha)
+        const close = () => {
+          if (open) g.lineTo(last, zero)
+          open = false
+        }
+        const i0 = Math.ceil(a)
+        const i1 = Math.floor(b)
+        if (a < i0) put(a, sampleAt(vs, a / (N - 1)))
+        for (let i = i0; i <= i1; i++) put(i, vs[i])
+        if (b > i1) put(b, sampleAt(vs, b / (N - 1)))
+        close()
+        g.fillStyle = fill
         g.fill()
       }
-      if (cut >= 0) {
-        fill(0, cut, 0.42)
-        fill(cut, r.values.length - 1, 0.08)
-      } else fill(0, r.values.length - 1, 0.2)
-      g.beginPath()
+      const cut = integrals && k < rungs.length - 1
+      if (cut) {
+        area(0, at, shade(0.55))
+        area(at, N - 1, shade(0.1))
+      } else area(0, N - 1, shade(0.26))
+
+      // The curve: a soft glow under a firm line, the stretch ahead of the cursor dimmer.
+      const path = new Path2D()
       let pen = false
-      r.values.forEach((v, i) => {
-        if (v == null) return void (pen = false)
-        if (pen) g.lineTo(X(i), Y(v))
-        else g.moveTo(X(i), Y(v))
+      for (let i = 0; i < N; i++) {
+        const y = vs[i]
+        if (!Number.isFinite(y)) {
+          pen = false
+          continue
+        }
+        if (pen) path.lineTo(X(i), Y(y))
+        else path.moveTo(X(i), Y(y))
         pen = true
-      })
+      }
+      g.lineJoin = 'round'
+      g.lineCap = 'round'
+      g.strokeStyle = css(ink, 0.16)
+      g.lineWidth = 6
+      g.stroke(path)
+      g.save()
+      g.beginPath()
+      g.rect(0, 0, cx, h)
+      g.clip()
       g.strokeStyle = css(ink)
       g.lineWidth = 2
-      g.lineJoin = 'round'
-      g.stroke()
+      g.stroke(path)
+      g.restore()
+      g.save()
+      g.beginPath()
+      g.rect(cx, 0, w - cx, h)
+      g.clip()
+      g.strokeStyle = css(ink, 0.55)
+      g.lineWidth = 2
+      g.stroke(path)
+      g.restore()
+
+      // Landmarks: ticks where the curve crosses zero, rings where it turns. They light as the
+      // cursor passes, together with the matching zero on the card below.
+      const fresh = e < 1 ? e : 1
+      const lit = (x: number) => alpha * Math.max(0, 1 - Math.abs(x - cx) / 14)
+      for (const p of card.marks.zeros) {
+        const x = X(p)
+        const l = lit(x)
+        g.strokeStyle = css(mix(inks.text, ink, l), (0.35 + 0.65 * l) * fresh)
+        g.lineWidth = 1.5
+        g.beginPath()
+        g.moveTo(x, zero - 4 - 2 * l)
+        g.lineTo(x, zero + 4 + 2 * l)
+        g.stroke()
+      }
+      for (const p of card.marks.turns) {
+        const x = X(p)
+        const y = sampleAt(vs, p / (N - 1))
+        if (!Number.isFinite(y)) continue
+        const l = lit(x)
+        g.fillStyle = css(inks.base, fresh)
+        g.strokeStyle = css(ink, (0.5 + 0.5 * l) * fresh)
+        g.lineWidth = 1.5
+        g.beginPath()
+        g.arc(x, Y(y), 3 + 2.5 * l, 0, Math.PI * 2)
+        g.fill()
+        g.stroke()
+      }
+
       // The cursor, and where it meets the curve.
-      const cx = pad + (w - 2 * pad) * u
-      g.strokeStyle = css(inks.text, 0.28)
+      g.globalAlpha = alpha
+      g.strokeStyle = css(inks.text, 0.3)
+      g.lineWidth = 1
       g.setLineDash([2, 4])
       g.beginPath()
-      g.moveTo(cx, pad)
-      g.lineTo(cx, h - pad)
+      g.moveTo(cx, PAD)
+      g.lineTo(cx, h - PAD)
       g.stroke()
       g.setLineDash([])
-      const v = valueAt(r.values, u)
-      if (Number.isFinite(v)) {
-        const cy = Y(v)
+      const y = sampleAt(vs, u)
+      if (Number.isFinite(y)) {
+        const cy = Y(y)
         // On the derivative ladder the tangent here has the next card's value as its slope.
-        const next = rungs[k + 1]
+        const next = drawn.current[k + 1] ?? (cards[k + 1] && { values: cards[k + 1].values })
         if (!integrals && next) {
-          const s = valueAt(next.values, u)
+          const s = sampleAt(next.values, u)
           if (Number.isFinite(s)) {
-            const sx = (w - 2 * pad) / (t1 - t0)
-            const sy = (h - 2 * pad) / (yhi - ylo)
-            const dx = 1
+            const sx = (w - 2 * PAD) / (t1 - t0)
+            const sy = (h - 2 * PAD) / (hi - lo)
             const dy = -s * (sy / sx)
-            const len = Math.min(w * 0.16, 44) / Math.hypot(dx, dy)
+            const len = Math.min(w * 0.16, 44) / Math.hypot(1, dy)
             g.strokeStyle = css(mix(ink, inks.text, 0.5))
             g.lineWidth = 1.5
             g.beginPath()
-            g.moveTo(cx - dx * len, cy - dy * len)
-            g.lineTo(cx + dx * len, cy + dy * len)
+            g.moveTo(cx - len, cy - dy * len)
+            g.lineTo(cx + len, cy + dy * len)
             g.stroke()
           }
         }
+        g.fillStyle = css(ink, 0.22)
+        g.beginPath()
+        g.arc(cx, cy, 8, 0, Math.PI * 2)
+        g.fill()
         g.fillStyle = css(inks.base)
         g.beginPath()
         g.arc(cx, cy, 4.5, 0, Math.PI * 2)
@@ -344,14 +623,122 @@ function Rungs({ out, inks, scene }: { out: Extract<Out, { rungs: Line[] }>; ink
         g.arc(cx, cy, 3, 0, Math.PI * 2)
         g.fill()
       }
-      const o = values.current[k]
-      if (o) o.textContent = Number.isFinite(v) ? fmt(v, 4) : '—'
+      g.globalAlpha = 1
     })
+
+    // The track: x(t) as a body moving along a line, with a stroboscope trail whose spacing is
+    // the speed. On the derivative ladder its velocity and acceleration ride along as arrows.
+    const tc = track.current
+    const d0 = drawn.current[0]
+    if (tc && d0) {
+      const w = tc.clientWidth
+      const h = tc.clientHeight
+      if (!w || !h) return
+      const g = fit(tc, w, h)
+      g.clearRect(0, 0, w, h)
+      const r0 = rungs[0]
+      let lo = r0.min ?? -1
+      let hi = r0.max ?? 1
+      if (hi - lo < 1e-9 * (1 + Math.abs(hi))) [lo, hi] = [lo - 1, hi + 1]
+      const side = Math.max(28, w * 0.06)
+      const P = (x: number) => side + ((w - 2 * side) * (x - lo)) / (hi - lo)
+      const mid = h / 2
+      g.strokeStyle = css(inks.text, 0.18)
+      g.lineWidth = 1
+      g.beginPath()
+      g.moveTo(side - 8, mid)
+      g.lineTo(w - side + 8, mid)
+      for (let j = 0; j <= 8; j++) {
+        const x = side + ((w - 2 * side) * j) / 8
+        g.moveTo(x, mid - 3)
+        g.lineTo(x, mid + 3)
+      }
+      g.stroke()
+      if (lo < 0 && hi > 0) {
+        g.strokeStyle = css(inks.text, 0.4)
+        g.beginPath()
+        g.moveTo(P(0), mid - 7)
+        g.lineTo(P(0), mid + 7)
+        g.stroke()
+      }
+      const ink = tint(0)
+      const bx = P(sampleAt(d0.values, u))
+      if (Number.isFinite(bx)) {
+        g.globalAlpha = alpha
+        // Absement is displacement piling up: the stretch from zero to the body.
+        if (integrals && rungs.length > 1) {
+          const zx = P(Math.max(lo, Math.min(hi, 0)))
+          g.fillStyle = css(tint(1), 0.3)
+          g.fillRect(Math.min(zx, bx), mid - 3, Math.abs(bx - zx), 6)
+        }
+        for (let j = 12; j >= 1; j--) {
+          const uj = u - j * 0.012
+          if (uj < 0) continue
+          const x = P(sampleAt(d0.values, uj))
+          if (!Number.isFinite(x)) continue
+          const f = 1 - j / 13
+          g.fillStyle = css(ink, 0.5 * f)
+          g.beginPath()
+          g.arc(x, mid, 2 + 3 * f, 0, Math.PI * 2)
+          g.fill()
+        }
+        const glow = g.createRadialGradient(bx, mid, 0, bx, mid, 20)
+        glow.addColorStop(0, css(ink, 0.45))
+        glow.addColorStop(1, css(ink, 0))
+        g.fillStyle = glow
+        g.fillRect(bx - 20, mid - 20, 40, 40)
+        g.fillStyle = css(ink)
+        g.strokeStyle = css(inks.base)
+        g.lineWidth = 2
+        g.beginPath()
+        g.arc(bx, mid, 7, 0, Math.PI * 2)
+        g.fill()
+        g.stroke()
+        if (!integrals) {
+          const arrow = (k: number, y: number, label: string) => {
+            const r = rungs[k]
+            const d = drawn.current[k]
+            if (!r || !d) return
+            const reach = Math.max(Math.abs(r.min ?? 0), Math.abs(r.max ?? 0))
+            const s = sampleAt(d.values, u)
+            if (!(reach > 0) || !Number.isFinite(s)) return
+            const len = (s / reach) * Math.min(w * 0.18, 160)
+            const c = tint(k)
+            const tip = bx + len
+            const dir = Math.sign(len)
+            g.strokeStyle = css(c)
+            g.fillStyle = css(c)
+            g.lineWidth = 2
+            g.beginPath()
+            g.moveTo(bx, y)
+            g.lineTo(tip, y)
+            g.stroke()
+            if (Math.abs(len) > 3) {
+              g.beginPath()
+              g.moveTo(tip + dir * 2, y)
+              g.lineTo(tip - dir * 5, y - 4)
+              g.lineTo(tip - dir * 5, y + 4)
+              g.closePath()
+              g.fill()
+            }
+            g.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace'
+            g.textBaseline = 'middle'
+            g.textAlign = dir < 0 ? 'right' : 'left'
+            g.fillText(label, tip + (dir < 0 ? -8 : 8), y)
+          }
+          arrow(1, mid - 16, 'v')
+          arrow(2, mid + 16, 'a')
+        }
+        g.globalAlpha = 1
+      }
+    }
   })
 
   const kind = integrals ? 'numerical' : 'exact'
   return (
-    <div className="rungs">
+    <div className="rungs" ref={root}>
+      <canvas ref={track} className="ladder-track" role="img" aria-label="x(t) as a body moving along a line" />
+      <div className="rung-thread" ref={thread} aria-hidden />
       {rungs.map((r, k) => (
         <div key={k} className="rung-wrap" style={{ '--i': k, '--ink': css(tint(k)) } as CSSProperties}>
           {k > 0 && (
@@ -373,18 +760,25 @@ function Rungs({ out, inks, scene }: { out: Extract<Out, { rungs: Line[] }>; ink
             <canvas
               ref={(el) => void (canvases.current[k] = el)}
               className="rung-plot"
+              tabIndex={0}
               onPointerMove={point}
               onPointerDown={point}
               onPointerLeave={point}
+              onKeyDown={key}
               aria-label={`${names[k] ?? `Order ${k}`} against t from ${fmt(t0, 3)} to ${fmt(t1, 3)}`}
             />
-            <output className="rung-value" ref={(el) => void (values.current[k] = el)} />
+            <div className="rung-value" style={{ '--z': `${(clamp01((0 - cards[k].lo) / (cards[k].hi - cards[k].lo)) * 100).toFixed(2)}%` } as CSSProperties}>
+              <span className="rung-meter" aria-hidden>
+                <i ref={(el) => void (meters.current[k] = el)} />
+              </span>
+              <output ref={(el) => void (values.current[k] = el)} style={{ minWidth: `${cards[k].read.width}ch` }} />
+            </div>
           </section>
         </div>
       ))}
       {out.stopped && <p className="rung-note muted">The next derivative grew too long to print.</p>}
       <div className="ladder-clock">
-        <output ref={clockOut} />
+        <output ref={clockOut} style={{ minWidth: `${clockRead.width + 4}ch` }} />
         <Evidence kind="sampled" title="the curves are sampled" />
       </div>
     </div>
@@ -393,77 +787,160 @@ function Rungs({ out, inks, scene }: { out: Extract<Out, { rungs: Line[] }>; ink
 
 // ---------- two variables: a triangle of maps ----------
 
+const UP = 3 // each sample becomes UP×UP pixels, filled in bilinearly
+const LIGHT = (() => {
+  const l = [-0.45, 0.55, 0.7]
+  const n = Math.hypot(l[0], l[1], l[2])
+  return l.map((v) => v / n)
+})()
+
+/**
+ * One map, painted once per result: negative towards cool, positive towards warm, lit from the
+ * upper left by its own slope so it reads as relief, with thin level lines and a firmer zero line.
+ */
+function paint(c: Cell, n: number, inks: Inks): HTMLCanvasElement {
+  const N = (n - 1) * UP + 1
+  const img = document.createElement('canvas')
+  img.width = img.height = N
+  const g = img.getContext('2d')!
+  const data = g.createImageData(N, N)
+  const px = data.data
+  const m = Math.max(Math.abs(c.min ?? 0), Math.abs(c.max ?? 0)) || 1
+  const s = Float64Array.from(c.values, (v) => (v == null ? NaN : v / m))
+  const levels = 5
+  const relief = n * 0.18
+  for (let Yp = 0; Yp < N; Yp++) {
+    const gy = Yp / UP
+    const j = Math.min(n - 2, Math.floor(gy))
+    const fy = gy - j
+    for (let Xp = 0; Xp < N; Xp++) {
+      const gx = Xp / UP
+      const i = Math.min(n - 2, Math.floor(gx))
+      const fx = gx - i
+      const a = s[j * n + i]
+      const b = s[j * n + i + 1]
+      const cc = s[(j + 1) * n + i]
+      const d = s[(j + 1) * n + i + 1]
+      const at = ((N - 1 - Yp) * N + Xp) * 4
+      if (!(Number.isFinite(a) && Number.isFinite(b) && Number.isFinite(cc) && Number.isFinite(d))) {
+        px[at + 3] = 0
+        continue
+      }
+      const v = (a * (1 - fx) + b * fx) * (1 - fy) + (cc * (1 - fx) + d * fx) * fy
+      const sx = (b - a) * (1 - fy) + (d - cc) * fy
+      const sy = (cc - a) * (1 - fx) + (d - b) * fx
+      const nx = -sx * relief
+      const ny = -sy * relief
+      const lit = (nx * LIGHT[0] + ny * LIGHT[1] + LIGHT[2]) / Math.hypot(nx, ny, 1)
+      const shine = Math.max(0.55, Math.min(1.35, 1 + 0.9 * (lit - LIGHT[2])))
+      let col = mix(inks.base, v < 0 ? inks.cool : inks.warm, Math.min(1, Math.abs(v) ** 0.75))
+      col = [Math.min(255, col[0] * shine), Math.min(255, col[1] * shine), Math.min(255, col[2] * shine)]
+      // Level lines about a pixel wide wherever they are, fading out where they would crowd.
+      const lv = v * levels
+      const near = Math.round(lv)
+      const step = (levels * Math.hypot(sx, sy)) / UP
+      if (step > 1e-9) {
+        const cover = Math.max(0, 1 - Math.abs(lv - near) / step)
+        const crowd = step < 0.35 ? 1 : Math.max(0, 1 - (step - 0.35) / 0.3)
+        const k = (near === 0 ? 0.6 : 0.2) * cover * crowd
+        if (k > 0) col = mix(col, inks.text, k)
+      }
+      px[at] = col[0]
+      px[at + 1] = col[1]
+      px[at + 2] = col[2]
+      px[at + 3] = 255
+    }
+  }
+  g.putImageData(data, 0, 0)
+  return img
+}
+
 function Partials({ out, inks }: { out: Extract<Out, { cells: Cell[] }>; inks: Inks }) {
   const canvases = useRef<(HTMLCanvasElement | null)[]>([])
   const values = useRef<(HTMLOutputElement | null)[]>([])
-  const cursor = useRef({ x: 0.62, y: 0.4, held: 0, phase: 0 })
+  const motion = useRef({ x: { x: 0.62, v: 0 } as Spring, y: { x: 0.4, v: 0 } as Spring, aim: [0.62, 0.4], held: 0, phase: 0, last: 0, wrote: 0 })
   const { cells, n } = out
   const [a, b] = out.range
+  const still = reducedMotion()
 
-  // Each map is painted once per result: negative towards cool, positive towards warm.
-  const maps = useMemo(
-    () =>
-      cells.map((c) => {
-        const img = document.createElement('canvas')
-        img.width = img.height = n
-        const g = img.getContext('2d')!
-        const data = g.createImageData(n, n)
-        const m = Math.max(Math.abs(c.min ?? 0), Math.abs(c.max ?? 0)) || 1
-        for (let r = 0; r < n; r++)
-          for (let q = 0; q < n; q++) {
-            const v = c.values[r * n + q]
-            const at = ((n - 1 - r) * n + q) * 4
-            if (v == null) {
-              data.data[at + 3] = 0
-              continue
-            }
-            const s = v / m
-            const band = 0.93 + 0.07 * Math.cos(Math.PI * 2 * 5 * s)
-            const col = mix(inks.base, s < 0 ? inks.cool : inks.warm, Math.min(1, Math.abs(s) ** 0.75) * band)
-            data.data[at] = col[0]
-            data.data[at + 1] = col[1]
-            data.data[at + 2] = col[2]
-            data.data[at + 3] = 255
-          }
-        g.putImageData(data, 0, 0)
-        return img
-      }),
-    [cells, n, inks],
-  )
+  const maps = useMemo(() => cells.map((c) => paint(c, n, inks)), [cells, n, inks])
+  const grids = useMemo(() => cells.map((c) => dense(c.values)), [cells])
+  const readers = useMemo(() => cells.map((c) => reader(c.min ?? 0, c.max ?? 0)), [cells])
 
-  const fx = cells.find((c) => c.dx === 1 && c.dy === 0)
-  const fy = cells.find((c) => c.dx === 0 && c.dy === 1)
+  // A new result, or a new palette, cross-fades from the maps that were showing.
+  const before = useRef<HTMLCanvasElement[]>([])
+  const fade = useRef<{ from: HTMLCanvasElement[]; start: number }>({ from: [], start: -1e9 })
+  useLayoutEffect(() => {
+    fade.current = { from: before.current, start: performance.now() }
+    before.current = maps
+  }, [maps])
+
+  const ix = cells.findIndex((c) => c.dx === 1 && c.dy === 0)
+  const iy = cells.findIndex((c) => c.dx === 0 && c.dy === 1)
   const gradMax = useMemo(() => {
-    if (!fx || !fy) return 1
+    if (ix < 0 || iy < 0) return 1
     let m = 0
-    fx.values.forEach((v, i) => {
-      const w = fy.values[i]
-      if (v != null && w != null) m = Math.max(m, Math.hypot(v, w))
+    grids[ix].forEach((v, i) => {
+      const w = grids[iy][i]
+      if (Number.isFinite(v) && Number.isFinite(w)) m = Math.max(m, Math.hypot(v, w))
     })
     return m || 1
-  }, [fx, fy])
+  }, [grids, ix, iy])
 
-  const at = (vs: (number | null)[], u: number, w: number) => {
-    const q = Math.round(u * (n - 1))
-    const r = Math.round(w * (n - 1))
-    return vs[r * n + q] ?? NaN
+  /** Bilinear reading at (u, w) in the unit square. */
+  const at = (vs: Float64Array, u: number, w: number) => {
+    const p = clamp01(u) * (n - 1)
+    const q = clamp01(w) * (n - 1)
+    const i = Math.min(n - 2, Math.floor(p))
+    const j = Math.min(n - 2, Math.floor(q))
+    const fx = p - i
+    const fy = q - j
+    return (vs[j * n + i] * (1 - fx) + vs[j * n + i + 1] * fx) * (1 - fy) + (vs[(j + 1) * n + i] * (1 - fx) + vs[(j + 1) * n + i + 1] * fx) * fy
   }
 
+  const aim = (x: number, y: number, hold: number) => {
+    const m = motion.current
+    m.aim = [clamp01(x), clamp01(y)]
+    m.held = performance.now() + hold
+  }
   const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
-    const c = cursor.current
-    c.x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))
-    c.y = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height))
-    c.held = performance.now() + (e.type === 'pointerleave' ? 1500 : 1e9)
+    aim((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height, e.type === 'pointerleave' ? 1500 : 1e9)
+  }
+  const key = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
+    const d = e.shiftKey ? 0.08 : 0.02
+    const [x, y] = motion.current.aim
+    const move: Record<string, [number, number]> = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, d], ArrowDown: [0, -d] }
+    const step = move[e.key]
+    if (!step) return
+    e.preventDefault()
+    aim(x + step[0], y + step[1], 4000)
   }
 
   useFrame((_, dt) => {
-    const c = cursor.current
-    if (performance.now() > c.held) {
-      c.phase += dt * 0.25
-      c.x = 0.5 + 0.38 * Math.sin(c.phase * 1.3)
-      c.y = 0.5 + 0.38 * Math.sin(c.phase * 0.9 + 1)
+    const m = motion.current
+    const now = performance.now()
+    const real = m.last ? Math.min(0.1, (now - m.last) / 1000) : 0
+    m.last = now
+    const holding = now < m.held
+    if (!holding && !still) {
+      m.phase += dt * 0.25
+      m.aim = [0.5 + 0.38 * Math.sin(m.phase * 1.3), 0.5 + 0.38 * Math.sin(m.phase * 0.9 + 1)]
     }
+    if (still) {
+      m.x = { x: m.aim[0], v: 0 }
+      m.y = { x: m.aim[1], v: 0 }
+    } else {
+      // Quick under the finger; a slow glide back onto the path after a release.
+      chase(m.x, m.aim[0], real, holding ? 18 : 5)
+      chase(m.y, m.aim[1], real, holding ? 18 : 5)
+    }
+    const cx = m.x.x
+    const cy = m.y.x
+    const e = still ? 1 : easeOut((now - fade.current.start) / MORPH)
+    const write = now - m.wrote > 50
+    if (write) m.wrote = now
+
     cells.forEach((cell, k) => {
       const cv = canvases.current[k]
       if (!cv) return
@@ -471,30 +948,41 @@ function Partials({ out, inks }: { out: Extract<Out, { cells: Cell[] }>; inks: I
       if (!s) return
       const g = fit(cv, s, s)
       g.imageSmoothingEnabled = true
+      g.imageSmoothingQuality = 'high'
+      g.clearRect(0, 0, s, s)
+      const old = e < 1 ? fade.current.from[k] : undefined
+      if (old) g.drawImage(old, 0, 0, s, s)
+      g.globalAlpha = old ? e : 1
       g.drawImage(maps[k], 0, 0, s, s)
-      const px = c.x * s
-      const py = (1 - c.y) * s
-      g.strokeStyle = css(inks.text, 0.35)
+      g.globalAlpha = 1
+      const px = cx * s
+      const py = (1 - cy) * s
+      g.strokeStyle = css(inks.text, 0.3)
       g.lineWidth = 1
-      g.setLineDash([2, 4])
       g.beginPath()
-      g.moveTo(px, 0)
-      g.lineTo(px, s)
-      g.moveTo(0, py)
-      g.lineTo(s, py)
+      g.moveTo(px + 0.5, 0)
+      g.lineTo(px + 0.5, s)
+      g.moveTo(0, py + 0.5)
+      g.lineTo(s, py + 0.5)
       g.stroke()
-      g.setLineDash([])
       // On f itself, the gradient (∂f/∂x, ∂f/∂y): the way uphill, as long as it is steep.
-      if (cell.dx === 0 && cell.dy === 0 && fx && fy) {
-        const gx = at(fx.values, c.x, c.y)
-        const gy = at(fy.values, c.x, c.y)
-        const m = Math.hypot(gx, gy)
-        if (m > 1e-9 && Number.isFinite(m)) {
-          const len = 6 + (s * 0.22 * m) / gradMax
-          const ux = gx / m
-          const uy = -gy / m
+      if (cell.dx === 0 && cell.dy === 0 && ix >= 0 && iy >= 0) {
+        const gx = at(grids[ix], cx, cy)
+        const gy = at(grids[iy], cx, cy)
+        const mg = Math.hypot(gx, gy)
+        if (mg > 1e-9 && Number.isFinite(mg)) {
+          const len = 6 + (s * 0.22 * mg) / gradMax
+          const ux = gx / mg
+          const uy = -gy / mg
           const ex = px + ux * len
           const ey = py + uy * len
+          g.strokeStyle = css(inks.base, 0.6)
+          g.lineWidth = 4
+          g.lineCap = 'round'
+          g.beginPath()
+          g.moveTo(px, py)
+          g.lineTo(ex, ey)
+          g.stroke()
           g.strokeStyle = css(inks.text)
           g.lineWidth = 2
           g.beginPath()
@@ -506,15 +994,16 @@ function Partials({ out, inks }: { out: Extract<Out, { cells: Cell[] }>; inks: I
           g.stroke()
         }
       }
+      g.fillStyle = css(inks.base)
+      g.beginPath()
+      g.arc(px, py, 4.5, 0, Math.PI * 2)
+      g.fill()
       g.fillStyle = css(inks.text)
       g.beginPath()
       g.arc(px, py, 3, 0, Math.PI * 2)
       g.fill()
       const o = values.current[k]
-      if (o) {
-        const v = at(cell.values, c.x, c.y)
-        o.textContent = Number.isFinite(v) ? fmt(v, 4) : '—'
-      }
+      if (write && o) o.textContent = readers[k].text(at(grids[k], cx, cy))
     })
   })
 
@@ -532,14 +1021,16 @@ function Partials({ out, inks }: { out: Extract<Out, { cells: Cell[] }>; inks: I
               <section className="cell" key={k} style={{ '--i': k } as CSSProperties} aria-label={c.dx + c.dy ? name : 'f'}>
                 <div className="cell-head">
                   <Notation mathml={partialName(c.dx, c.dy)} label={c.dx + c.dy ? name : 'f'} />
-                  <output ref={(el) => void (values.current[k] = el)} />
+                  <output ref={(el) => void (values.current[k] = el)} style={{ minWidth: `${readers[k].width}ch` }} />
                 </div>
                 <canvas
                   ref={(el) => void (canvases.current[k] = el)}
                   className="cell-map"
+                  tabIndex={0}
                   onPointerMove={point}
                   onPointerDown={point}
                   onPointerLeave={point}
+                  onKeyDown={key}
                   aria-label={`${c.dx + c.dy ? name : 'f'} over x and y from ${fmt(a, 3)} to ${fmt(b, 3)}`}
                 />
                 <div className="cell-expr">

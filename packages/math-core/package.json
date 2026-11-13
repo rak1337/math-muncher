@@ -2,7 +2,7 @@
   "name": "@omd/math-core",
   "version": "0.1.0",
   "private": true,
-  "description": "The One More Dimension mathematics engine (Rust, compiled to WebAssembly) with a typed JSON protocol.",
+  "description": "The Math Muncher mathematics engine (Rust, compiled to WebAssembly) with a typed JSON protocol.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

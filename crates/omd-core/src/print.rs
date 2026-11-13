@@ -394,6 +394,10 @@ fn latex(l: &L, out: &mut String) {
                     out.push_str(&f.name()[1..]);
                     ("\\left(", "\\right)")
                 }
+                Func::Erf => {
+                    out.push_str("\\operatorname{erf}");
+                    ("\\left(", "\\right)")
+                }
                 Func::Sign => {
                     out.push_str("\\operatorname{sign}");
                     ("\\left(", "\\right)")

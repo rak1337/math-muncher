@@ -1,9 +1,10 @@
-# Working on One More Dimension
+# Working on Math Muncher
 
 Read README.md, PROTOCOL.md and HANDOFF.md. Check Git and the source before trusting any recorded status. The user's current instructions define the task.
 
 ## Shape of the project
 
+- This repository is mathematics only. Gravity, spacetime, physical dimensions and time belong in the separate Time Dilation project. The existing worlds stay as they are.
 - The product is the Rust engine (`crates/omd-core`). Dimensions and Muncher are its consumers.
   - New mathematics goes into the engine behind the JSON protocol, never into an app.
   - Keep the engine free of dependencies, and keep renderers and React out of it.

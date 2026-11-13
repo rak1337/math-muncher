@@ -1,5 +1,5 @@
 <p align="center"><img src="apps/dimensions/public/mark.svg" width="64" alt=""></p>
-<h1 align="center">One More Dimension</h1>
+<h1 align="center">Math Muncher</h1>
 
 A small mathematics engine written in Rust, and two web apps built on it. Everything runs in the browser: no server, no account, and no network calls after the page loads.
 
@@ -14,8 +14,8 @@ A small mathematics engine written in Rust, and two web apps built on it. Everyt
 You need [Node.js 24+](https://nodejs.org) and [Rust via rustup](https://rustup.rs). The repository pins the Rust version and the WebAssembly target in `rust-toolchain.toml`, and rustup installs both on first use.
 
 ```sh
-git clone https://github.com/rak1337/one-more-dimension.git
-cd one-more-dimension
+git clone https://github.com/rak1337/math-muncher.git
+cd math-muncher
 npm ci
 npm run dev            # Dimensions at http://127.0.0.1:5180
 ```

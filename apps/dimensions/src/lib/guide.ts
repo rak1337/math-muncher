@@ -62,3 +62,6 @@ export function useLast<T>(value: T | null, reset: string): T | null {
   }, [k])
   return value ?? last
 }
+
+/** Ask the guide panel to open, from a button inside a world. */
+export const openGuide = () => dispatchEvent(new Event('omd:guide'))

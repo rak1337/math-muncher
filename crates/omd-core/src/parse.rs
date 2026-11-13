@@ -129,7 +129,7 @@ fn lex(chars: &[char]) -> Result<Vec<Token>> {
                     for name in [
                         "arcsin", "arccos", "arctan", "floor", "asin", "acos", "atan", "sinh",
                         "cosh", "tanh", "sqrt", "ceil", "sign", "sin", "cos", "tan", "sec", "csc",
-                        "cot", "exp", "log", "abs", "sgn", "ln",
+                        "cot", "exp", "log", "abs", "sgn", "erf", "ln",
                     ] {
                         if rest.starts_with(name)
                             && best.as_ref().is_none_or(|(l, _)| name.len() > *l)

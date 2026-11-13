@@ -239,8 +239,10 @@ button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent
 /* Ladders */
 .ladder-stage{overflow-y:auto;overscroll-behavior:contain}
 .ladder-problem{padding:18px 24px 0}
-.rungs{display:grid;gap:0;max-width:1080px;margin:0 auto;padding:18px 84px 72px 24px}
-.rung-wrap{animation:rise 260ms var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
+.rungs{position:relative;display:grid;gap:0;max-width:1080px;margin:0 auto;padding:0 84px 72px 24px}
+.ladder-track{position:sticky;top:0;z-index:3;display:block;width:100%;height:76px;margin-bottom:10px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.rung-thread{position:absolute;z-index:0;width:1px;pointer-events:none;background:linear-gradient(var(--dp-cool),var(--dp-mid),var(--dp-warm));will-change:transform,opacity}
+.rung-wrap{position:relative;z-index:1;animation:rise 260ms var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
 .rung-step{display:flex;align-items:center;gap:6px;height:30px;padding-left:calc(1.5ch + 2px);font-size:14px;color:var(--muted);letter-spacing:.02em}
 .rung-step svg{color:var(--ink)}
 .rung{display:grid;grid-template-columns:2.5ch minmax(0,1fr) minmax(200px,36%);grid-template-areas:"idx name plot" "idx chain plot" "idx expr plot" "idx . value";column-gap:18px;row-gap:4px;align-items:start;padding:14px 16px;border:1px solid var(--line);border-left:2px solid var(--ink);border-radius:10px;background:color-mix(in srgb,var(--surface) 70%,transparent)}
@@ -251,21 +253,30 @@ button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent
 .rung-expr .math{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;min-width:0}
 .rung-expr .evidence{margin-left:auto;flex:none}
 .rung-plot{grid-area:plot;display:block;width:100%;height:96px;touch-action:pan-y;cursor:ew-resize}
-.rung-value{grid-area:value;justify-self:end;font-family:var(--mono);font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.rung-value{grid-area:value;justify-self:end;display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.rung-value output{white-space:pre;text-align:right}
+.rung-meter{position:relative;width:84px;height:4px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--text) 10%,transparent)}
+.rung-meter::after{content:"";position:absolute;top:-2px;bottom:-2px;left:var(--z,0);width:1px;background:color-mix(in srgb,var(--text) 45%,transparent)}
+.rung-meter i{position:absolute;inset:0;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.rung-plot:focus-visible,.cell-map:focus-visible{outline:2px solid var(--dp-mid);outline-offset:3px}
 .rung-note{margin:14px 0 0 calc(2.5ch + 18px)}
-.ladder-clock{position:sticky;bottom:12px;justify-self:end;display:flex;align-items:center;gap:10px;margin-top:16px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums}
+.ladder-clock{position:sticky;bottom:12px;z-index:2;justify-self:end;display:flex;align-items:center;gap:10px;margin-top:16px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums}
+.ladder-clock output{white-space:pre}
 .tri{display:grid;gap:18px;justify-items:center;padding:18px 84px 40px 24px;max-width:1080px;margin:0 auto}
 .tri-row{display:flex;justify-content:center;gap:18px;width:100%}
 .cell{display:grid;gap:6px;width:min(200px,calc((100% - 54px)/4),calc((100dvh - 330px)/var(--rows,3)));min-width:0;animation:rise 260ms var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
 .cell-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:18px}
-.cell-head output{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cell-head output{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:pre;text-align:right}
 .cell-map{display:block;width:100%;aspect-ratio:1;border-radius:8px;border:1px solid var(--line);touch-action:none;cursor:crosshair}
 .cell-expr{font-size:15px;color:var(--muted);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap}
 .tri-verdict{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;padding:8px 16px;border:1px solid var(--line);border-radius:999px;font-size:18px}
 .tri-verdict span{color:var(--muted);font-size:15px}
 .tri-verdict.identical{border-color:color-mix(in srgb,var(--dp-mid) 60%,var(--line))}
 @media (max-width:720px){
-  .rungs{padding:10px 12px 64px}
+  .rungs{padding:0 12px 64px}
+  .ladder-track{height:60px}
+  .rung-thread{display:none}
+  .rung-meter{width:64px}
   .rung{grid-template-columns:2.5ch minmax(0,1fr);grid-template-areas:"idx name" "idx chain" "idx expr" "plot plot" "value value";padding:12px}
   .rung-plot{height:88px;margin-top:6px}
   .rung-chain{font-size:17px}
@@ -276,4 +287,64 @@ button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent
   .cell-head{font-size:14px}
   .cell-head output{font-size:11px}
   .cell-expr{font-size:13px}
+}
+
+.gallery .plot{position:absolute;inset:0;cursor:default}
+.gallery .plate{position:absolute;z-index:2;top:14px;left:50%;translate:-50% 0;width:max-content;max-width:min(820px,calc(100% - 32px));display:grid;justify-items:center;gap:6px;text-align:center;text-shadow:var(--halo);pointer-events:none}
+.gallery .plate>*{pointer-events:auto}
+.dial{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.hop{display:flex;align-items:center;gap:6px;width:10rem;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--surface) 55%,transparent);color:var(--muted);font:inherit;font-size:14px;cursor:pointer;text-shadow:none;transition:color 150ms ease,border-color 150ms ease,transform 140ms var(--ease)}
+.hop.prev{justify-content:flex-start}
+.hop.next{justify-content:flex-end;animation:nudge 1600ms var(--ease) 900ms 2 backwards}
+.hop span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.hop svg{flex:none}
+.hop:active{transform:scale(.97)}
+.hop:disabled{visibility:hidden}
+.gallery .ways{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:6px;text-shadow:none}
+.hop.explain{width:auto;padding:0 14px;color:var(--text)}
+.gallery .ways .seg{flex-wrap:wrap;justify-content:center}
+.hop:focus-visible{outline:2px solid var(--dp-mid);outline-offset:2px}
+@media (hover:hover){.hop:hover{color:var(--text);border-color:var(--line-strong)}}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 0 transparent}35%{box-shadow:0 0 0 3px color-mix(in srgb,var(--dp-mid) 45%,transparent);color:var(--text)}}
+.eras{position:relative;display:flex;align-items:center;gap:0;width:max-content}
+.eras::before{content:"";position:absolute;left:13px;right:13px;top:50%;height:1px;background:var(--line-strong)}
+.eras button{position:relative;display:grid;place-items:center;width:26px;height:32px;padding:0;border:0;background:transparent;cursor:pointer}
+.eras button::after{content:"";width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--text) 42%,var(--dp-base));transition:transform 160ms var(--ease),background-color 150ms ease;animation:dot-in 460ms var(--ease) calc(var(--i,0) * 30ms) backwards}
+@keyframes dot-in{from{opacity:0;scale:.2}}
+.eras button.away::after{background:var(--dp-base);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 50%,transparent)}
+.eras button[aria-checked=true]::after{background:var(--dp-mid);transform:scale(1.8)}
+.eras button.away[aria-checked=true]::after{background:var(--dp-base);box-shadow:inset 0 0 0 1.2px var(--dp-mid)}
+.eras button:active::after{transform:scale(1.3)}
+.eras button:focus-visible{outline:2px solid var(--dp-mid);outline-offset:-2px;border-radius:8px}
+.eras .tip{position:absolute;top:calc(100% + 4px);left:50%;z-index:4;translate:-50% 2px;padding:6px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--text);font-size:14px;white-space:nowrap;text-shadow:none;opacity:0;pointer-events:none;transition:opacity 120ms ease,translate 160ms var(--ease)}
+.eras .tip b{font:400 13px var(--mono);color:var(--muted);margin-right:4px}
+.eras .tip i{color:var(--muted);margin-left:6px}
+.eras button:focus-visible .tip{opacity:1;translate:-50% 0}
+@media (hover:hover){.eras button:hover::after{background:var(--text)}.eras button:hover .tip{opacity:1;translate:-50% 0}}
+.gallery h2{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:0;font-size:22px;font-weight:550;letter-spacing:.003em;line-height:1.2}
+.gallery .nth{color:var(--muted);font:400 15px/1 var(--mono);font-variant-numeric:tabular-nums}
+.gallery .nth small{font-size:12px;opacity:.7}
+.gallery .eq{font-size:27px;line-height:1.3;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.gallery .eq math{margin:0;math-style:normal}
+.gallery .who{margin:0;color:var(--muted);font-size:15px;font-style:italic}
+@media (max-width:960px){.hop:not(.explain){width:34px;padding:0;justify-content:center}.hop span{display:none}}
+@media (prefers-reduced-motion:reduce){.hop.next,.eras button::after{animation:none}}
+.elsewhere{position:absolute;z-index:2;left:max(28px,env(safe-area-inset-left));top:50%;translate:0 -30%;display:grid;gap:12px;max-width:min(520px,calc(100% - 56px));text-shadow:var(--halo)}
+.elsewhere p{margin:0;font-size:18px;line-height:1.45}
+.elsewhere code{font:400 16px/1 var(--mono);color:var(--dp-mid)}
+.elsewhere pre{margin:0;padding:12px 14px;border-left:2px solid var(--dp-mid);font:400 15px/1.6 var(--mono);color:var(--text);white-space:pre-wrap}
+@media (max-width:720px){
+  .gallery .plate{top:8px;max-width:calc(100% - 2 * max(48px,env(safe-area-inset-right)));gap:4px}
+  .dial{gap:4px;margin-bottom:2px}
+  .hop:not(.explain){width:30px}
+  .hop{height:30px}
+  .gallery .ways{gap:2px 6px;margin-top:2px}
+  .gallery .ways .seg button{height:32px;padding:0 6px;font-size:15px}
+  .eras button{width:12px;height:30px}
+  .eras::before{left:6px;right:6px}
+  .eras button::after{width:6px;height:6px}
+  .gallery h2{font-size:18px}
+  .gallery .eq{font-size:20px}
+  .gallery .who{font-size:14px}
+  .elsewhere{left:12px;max-width:calc(100% - 24px)}
 }
