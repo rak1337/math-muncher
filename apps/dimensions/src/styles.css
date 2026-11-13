@@ -290,31 +290,58 @@ button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent
 }
 
 .gallery .plot{position:absolute;inset:0;cursor:default}
-.gallery .plate{position:absolute;z-index:2;top:14px;left:max(28px,env(safe-area-inset-left));max-width:min(640px,calc(100% - 110px));display:grid;gap:6px;text-shadow:var(--halo);pointer-events:none}
+.gallery .plate{position:absolute;z-index:2;top:14px;left:50%;translate:-50% 0;width:max-content;max-width:min(820px,calc(100% - 32px));display:grid;justify-items:center;gap:6px;text-align:center;text-shadow:var(--halo);pointer-events:none}
 .gallery .plate>*{pointer-events:auto}
-.eras{position:relative;display:flex;align-items:center;gap:0;margin:0 0 4px -9px;width:max-content}
-.eras::before{content:"";position:absolute;left:18px;right:18px;top:50%;height:1px;background:var(--line-strong)}
-.eras button{position:relative;display:grid;place-items:center;width:24px;height:30px;padding:0;border:0;background:transparent;cursor:pointer}
-.eras button::after{content:"";width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--text) 42%,var(--dp-base));transition:transform 160ms var(--ease),background-color 150ms ease}
+.dial{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.hop{display:flex;align-items:center;gap:6px;width:10rem;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--surface) 55%,transparent);color:var(--muted);font:inherit;font-size:14px;cursor:pointer;text-shadow:none;transition:color 150ms ease,border-color 150ms ease,transform 140ms var(--ease)}
+.hop.prev{justify-content:flex-start}
+.hop.next{justify-content:flex-end;animation:nudge 1600ms var(--ease) 900ms 2 backwards}
+.hop span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.hop svg{flex:none}
+.hop:active{transform:scale(.97)}
+.hop:disabled{visibility:hidden}
+.gallery .ways{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:6px;text-shadow:none}
+.hop.explain{width:auto;padding:0 14px;color:var(--text)}
+.gallery .ways .seg{flex-wrap:wrap;justify-content:center}
+.hop:focus-visible{outline:2px solid var(--dp-mid);outline-offset:2px}
+@media (hover:hover){.hop:hover{color:var(--text);border-color:var(--line-strong)}}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 0 transparent}35%{box-shadow:0 0 0 3px color-mix(in srgb,var(--dp-mid) 45%,transparent);color:var(--text)}}
+.eras{position:relative;display:flex;align-items:center;gap:0;width:max-content}
+.eras::before{content:"";position:absolute;left:13px;right:13px;top:50%;height:1px;background:var(--line-strong)}
+.eras button{position:relative;display:grid;place-items:center;width:26px;height:32px;padding:0;border:0;background:transparent;cursor:pointer}
+.eras button::after{content:"";width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--text) 42%,var(--dp-base));transition:transform 160ms var(--ease),background-color 150ms ease;animation:dot-in 460ms var(--ease) calc(var(--i,0) * 30ms) backwards}
+@keyframes dot-in{from{opacity:0;scale:.2}}
 .eras button.away::after{background:var(--dp-base);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 50%,transparent)}
-.eras button[aria-checked=true]::after{background:var(--dp-mid);transform:scale(1.7)}
+.eras button[aria-checked=true]::after{background:var(--dp-mid);transform:scale(1.8)}
 .eras button.away[aria-checked=true]::after{background:var(--dp-base);box-shadow:inset 0 0 0 1.2px var(--dp-mid)}
 .eras button:active::after{transform:scale(1.3)}
 .eras button:focus-visible{outline:2px solid var(--dp-mid);outline-offset:-2px;border-radius:8px}
-@media (hover:hover){.eras button:hover::after{background:var(--text)}}
-.gallery h2{display:flex;align-items:baseline;gap:10px;margin:0;font-size:22px;font-weight:550;letter-spacing:.003em;line-height:1.2}
+.eras .tip{position:absolute;top:calc(100% + 4px);left:50%;z-index:4;translate:-50% 2px;padding:6px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--text);font-size:14px;white-space:nowrap;text-shadow:none;opacity:0;pointer-events:none;transition:opacity 120ms ease,translate 160ms var(--ease)}
+.eras .tip b{font:400 13px var(--mono);color:var(--muted);margin-right:4px}
+.eras .tip i{color:var(--muted);margin-left:6px}
+.eras button:focus-visible .tip{opacity:1;translate:-50% 0}
+@media (hover:hover){.eras button:hover::after{background:var(--text)}.eras button:hover .tip{opacity:1;translate:-50% 0}}
+.gallery h2{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:0;font-size:22px;font-weight:550;letter-spacing:.003em;line-height:1.2}
 .gallery .nth{color:var(--muted);font:400 15px/1 var(--mono);font-variant-numeric:tabular-nums}
+.gallery .nth small{font-size:12px;opacity:.7}
 .gallery .eq{font-size:27px;line-height:1.3;overflow-x:auto;scrollbar-width:none;max-width:100%}
 .gallery .eq math{margin:0;math-style:normal}
 .gallery .who{margin:0;color:var(--muted);font-size:15px;font-style:italic}
+@media (max-width:960px){.hop:not(.explain){width:34px;padding:0;justify-content:center}.hop span{display:none}}
+@media (prefers-reduced-motion:reduce){.hop.next,.eras button::after{animation:none}}
 .elsewhere{position:absolute;z-index:2;left:max(28px,env(safe-area-inset-left));top:50%;translate:0 -30%;display:grid;gap:12px;max-width:min(520px,calc(100% - 56px));text-shadow:var(--halo)}
 .elsewhere p{margin:0;font-size:18px;line-height:1.45}
 .elsewhere code{font:400 16px/1 var(--mono);color:var(--dp-mid)}
 .elsewhere pre{margin:0;padding:12px 14px;border-left:2px solid var(--dp-mid);font:400 15px/1.6 var(--mono);color:var(--text);white-space:pre-wrap}
 @media (max-width:720px){
-  .gallery .plate{top:8px;left:12px;max-width:calc(100% - 76px);gap:4px}
-  .eras{margin-left:-6px}
-  .eras button{width:17px;height:28px}
+  .gallery .plate{top:8px;max-width:calc(100% - 2 * max(48px,env(safe-area-inset-right)));gap:4px}
+  .dial{gap:4px;margin-bottom:2px}
+  .hop:not(.explain){width:30px}
+  .hop{height:30px}
+  .gallery .ways{gap:2px 6px;margin-top:2px}
+  .gallery .ways .seg button{height:32px;padding:0 6px;font-size:15px}
+  .eras button{width:12px;height:30px}
+  .eras::before{left:6px;right:6px}
   .eras button::after{width:6px;height:6px}
   .gallery h2{font-size:18px}
   .gallery .eq{font-size:20px}

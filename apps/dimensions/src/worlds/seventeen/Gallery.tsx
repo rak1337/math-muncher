@@ -1,9 +1,9 @@
 // A gallery of equations at work: one canvas, a plate with the equation, and the standing numbers
 // checked by the engine. Seventeen and Ramanujan are both galleries.
-import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { ask } from '../../lib/engine.ts'
 import { fit, reducedMotion, useDebounced, useFrame, useLatest, useSize } from '../../lib/hooks.ts'
-import { useGuide } from '../../lib/guide.ts'
+import { openGuide, useGuide } from '../../lib/guide.ts'
 import { qnum, qstr, useShare } from '../../lib/route.ts'
 import { Chip, Evidence, Line, Segmented, Sep, Slider, useInks, World } from '../../lib/ui.tsx'
 import { MathView } from '../../lib/Math.tsx'
@@ -29,6 +29,14 @@ async function settle(facts: Fact[], p: P): Promise<Shown[]> {
       const v = o.result.value * (fact.scale ?? 1)
       return { fact, text: `${sci(v, fact.digits ?? 4)}${fact.unit ? ` ${fact.unit}` : ''}`, kind: fact.kind ?? o.result.evidence }
     }),
+  )
+}
+
+function Chevron({ flip }: { flip?: boolean }) {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden style={flip ? { scale: '-1 1' } : undefined}>
+      <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }
 
@@ -222,6 +230,26 @@ export function Gallery({ world, query, scenes: SCENES, nav, notice }: Props) {
   }
 
   const index = SCENES.indexOf(scene)
+  const prev = SCENES[(index - 1 + SCENES.length) % SCENES.length]
+  const next = SCENES[(index + 1) % SCENES.length]
+  const go = (d: number) => SCENES[index + d] && open(SCENES[index + d].id)
+  const goRef = useLatest(go)
+
+  // Left and right arrows move through the equations from anywhere that is not a control.
+  useEffect(() => {
+    if (nav !== 'dial') return
+    const on = (e: globalThis.KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      const el = e.target as HTMLElement | null
+      if (el?.closest('input, textarea, select, [role=slider], [role=radio], [role=tab], [contenteditable=true]')) return
+      e.preventDefault()
+      const d = e.key === 'ArrowRight' ? 1 : -1
+      if (SCENES[index + d]) goRef.current(d)
+    }
+    window.addEventListener('keydown', on)
+    return () => window.removeEventListener('keydown', on)
+  }, [nav, goRef, index, SCENES])
   const eq = useMemo(() => ({ __html: `<math aria-hidden="true">${scene.eq}</math>` }), [scene])
 
   return (
@@ -233,16 +261,7 @@ export function Gallery({ world, query, scenes: SCENES, nav, notice }: Props) {
           {nav === 'tabs' && (
             <Segmented value={sceneId} options={SCENES.map((s) => [s.id, s.short ?? s.name] as const)} onChange={(id) => open(id)} label="Topic" />
           )}
-          {nav === 'tabs' && scene.media.length > 1 && <Sep />}
-          {scene.media.length > 1 && (
-            <Segmented
-              value={medium}
-              options={scene.media.map((x) => [x.id, x.label] as const)}
-              onChange={(m) => open(sceneId, m)}
-              label="Setting"
-            />
-          )}
-          {params.length > 0 && <Sep />}
+          {nav === 'tabs' && params.length > 0 && <Sep />}
           {params.map((q) => (
             <Slider key={`${sceneId}/${medium}/${q.key}`} name={q.label} value={p[q.key] ?? q.def} min={q.min} max={q.max} step={q.step} format={q.show} onChange={(v) => setP((o) => ({ ...o, [q.key]: v }))} />
           ))}
@@ -264,27 +283,46 @@ export function Gallery({ world, query, scenes: SCENES, nav, notice }: Props) {
           <canvas ref={canvas} className="plot" aria-hidden />
           <div className="plate" ref={plate}>
             {nav === 'dial' && (
-            <div className="eras" role="radiogroup" aria-label="Equation">
-              {SCENES.map((s, i) => (
-                <button
-                  key={s.id}
-                  ref={(el) => {
-                    dots.current[i] = el
-                  }}
-                  role="radio"
-                  aria-checked={s === scene}
-                  aria-label={`${s.name}, ${when(s.year)}`}
-                  title={`${s.name}, ${when(s.year)}`}
-                  tabIndex={s === scene ? 0 : -1}
-                  className={s.away ? 'away' : undefined}
-                  onClick={() => open(s.id)}
-                  onKeyDown={(e) => step(e, i)}
-                />
-              ))}
-            </div>
+              <nav className="dial" aria-label="Equations">
+                <button type="button" className="hop prev" disabled={index === 0} onClick={() => go(-1)} aria-label={`Previous: ${prev.name}`}>
+                  <Chevron flip />
+                  <span>{prev.name}</span>
+                </button>
+                <div className="eras" role="radiogroup" aria-label="Equation">
+                  {SCENES.map((s, i) => (
+                    <button
+                      key={s.id}
+                      ref={(el) => {
+                        dots.current[i] = el
+                      }}
+                      role="radio"
+                      aria-checked={s === scene}
+                      aria-label={`${s.name}, ${when(s.year)}`}
+                      tabIndex={s === scene ? 0 : -1}
+                      className={s.away ? 'away' : undefined}
+                      style={{ '--i': i } as CSSProperties}
+                      onClick={() => open(s.id)}
+                      onKeyDown={(e) => step(e, i)}
+                    >
+                      <span className="tip" aria-hidden>
+                        <b>{i + 1}</b> {s.name} <i>{when(s.year)}</i>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <button type="button" className="hop next" disabled={index === SCENES.length - 1} onClick={() => go(1)} aria-label={`Next: ${next.name}`}>
+                  <span>{next.name}</span>
+                  <Chevron />
+                </button>
+              </nav>
             )}
             <h2>
-              {nav === 'dial' && <span className="nth">{index + 1}</span>}
+              {nav === 'dial' && (
+                <span className="nth">
+                  {index + 1}
+                  <small>/{SCENES.length}</small>
+                </span>
+              )}
               {scene.name}
             </h2>
             <div className="eq" role="math" aria-label={scene.name} dangerouslySetInnerHTML={eq} />
@@ -293,6 +331,19 @@ export function Gallery({ world, query, scenes: SCENES, nav, notice }: Props) {
                 {scene.who}, {when(scene.year)}
               </p>
             )}
+            <div className="ways">
+              {scene.media.length > 1 && (
+                <Segmented
+                  value={medium}
+                  options={scene.media.map((x) => [x.id, x.label] as const)}
+                  onChange={(m) => open(sceneId, m)}
+                  label="Setting"
+                />
+              )}
+              <button type="button" className="hop explain" onClick={openGuide}>
+                How it works
+              </button>
+            </div>
           </div>
           {scene.away && (
             <div className="elsewhere">

@@ -46,6 +46,7 @@ Updated 2026-11-14. This file holds the current state, the lasting decisions, wh
   - Ramanujan (`worlds/ramanujan/`): taxicab numbers (all 485 sums below 10⁸, the three-way one is 87539319), partitions with Hardy–Ramanujan estimates and the congruences, π from his 1/π series, the −1/12 with a smooth against a sharp cutoff, and the nested radical.
   - Both share `Gallery.tsx` and `kit.ts`. Engine: `ramanujan.rs` (partitions, taxicab, `ramanujan-pi` as `number` tasks), a new `iterate` op (orbits, bifurcation sweeps, Lyapunov exponent) and `erf` in the parser (PROTOCOL.md). The taxicab list is capped at `MAX_TAXICAB_LIST` = 600, not 64, which cut the slider off at 1 845 649.
   - Guide: `guide/equations.ts` has a topic for every scene (equation, how it works, things to try, real uses, cases), a paragraph for every scene/medium pair, and reads for the chaos regime of k and the −1/12 cutoffs.
+  - Finding your way: the plate (name, equation, settings) is centred at the top of both worlds. Seventeen's dial sits in the middle with named previous and next buttons (names hide below 960px), each dot shows its name and year on hover or focus, ← and → move through the equations from anywhere that is not a control, and on first open the dots appear in order and the next button pulses twice. The settings (Proof, Rope, …) moved from the bar to under the equation, beside a How it works button that opens the guide (`openGuide` in `lib/guide.ts`). On a wide screen the guide now opens by itself on a first-ever visit to any world.
   - Eight discoveries (`seventeen.*`, `ramanujan.*`), two glyphs, and atlas edges to Circle, Chance, Epicycles, Attractors, Numbers and Series.
 - `npm run check` runs rustfmt, clippy `-D warnings`, the Rust tests, the wasm build, the engine's Node tests and the typecheck. `npm run build` builds both apps.
 
@@ -84,7 +85,7 @@ Updated 2026-11-14. This file holds the current state, the lasting decisions, wh
 
 - Ladders was checked at 1024x768 in all three scenes and at 375x812 in Derivatives and Partials, in Moonlight and Ultraviolet, with no console errors. Not checked: Aurora, Solar dust, order 3 partials on a phone, typing a bad expression on a phone, and the guide panel's Ladders text in the browser.
 
-- Seventeen and Ramanujan were checked in the in-app browser at desktop width in every Ramanujan scene and a sample of Seventeen scenes and media, and at 375x812, with no new console errors. The guide's medium paragraphs and the chaos read were seen live. Not checked: every Seventeen scene/medium pair one by one, the light palettes, reduced motion, real phones, Safari and Firefox.
+- Seventeen and Ramanujan were checked in the in-app browser at desktop width in every Ramanujan scene and a sample of Seventeen scenes and media, and at 375x812, with no new console errors. The guide's medium paragraphs and the chaos read were seen live. The centred plate and dial were checked at desktop width and 375x812 (clear of the related-world icons), with keyboard stepping and How it works tested. Not checked: every Seventeen scene/medium pair one by one, the light palettes, reduced motion, real phones, Safari and Firefox.
 
 ## Known rough edges
 
