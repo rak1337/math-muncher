@@ -387,4 +387,32 @@ export const GLYPHS: Record<string, Glyph> = {
     })
     g.lineCap = 'butt'
   },
+  seventeen(g, t, r, k) {
+    // Seventeen marks round a dial, with a wave passing through the one that is lit.
+    const lit = Math.floor(t * 0.7) % 17
+    for (let i = 0; i < 17; i++) {
+      const a = -Math.PI / 2 + (i / 17) * TAU
+      g.fillStyle = css(i === lit ? k.warm : mix(k.text, k.cool, 0.4), i === lit ? 1 : 0.55)
+      g.beginPath()
+      g.arc(Math.cos(a) * r * 0.82, Math.sin(a) * r * 0.82, i === lit ? 3.2 : 1.8, 0, TAU)
+      g.fill()
+    }
+    g.strokeStyle = css(k.mid)
+    g.lineWidth = 1.8
+    path(g, 40, (u) => [(u * 2 - 1) * r * 0.5, -Math.sin(u * TAU * 1.5 - t * 2) * r * 0.22])
+    g.stroke()
+  },
+  ramanujan(g, t, r, k) {
+    // A Young diagram of a partition of 12, its rows filling in turn.
+    const rows = [5, 3, 2, 1, 1]
+    const c = r * 0.3
+    const lit = Math.floor(t * 1.2) % 13
+    let i = 0
+    rows.forEach((len, y) => {
+      for (let x = 0; x < len; x++, i++) {
+        g.fillStyle = css(i === lit ? k.warm : mix(k.text, k.cool, 0.4), i === lit ? 1 : 0.5)
+        g.fillRect(-r * 0.78 + x * c + 1, -r * 0.78 + y * c + 1, c - 2, c - 2)
+      }
+    })
+  },
 }

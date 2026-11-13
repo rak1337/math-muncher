@@ -38,10 +38,11 @@ pub enum Func {
     Sign,
     Floor,
     Ceil,
+    Erf,
 }
 
 impl Func {
-    pub const ALL: [Func; 18] = [
+    pub const ALL: [Func; 19] = [
         Func::Sin,
         Func::Cos,
         Func::Tan,
@@ -60,6 +61,7 @@ impl Func {
         Func::Sign,
         Func::Floor,
         Func::Ceil,
+        Func::Erf,
     ];
 
     pub fn name(self) -> &'static str {
@@ -82,6 +84,7 @@ impl Func {
             Func::Sign => "sign",
             Func::Floor => "floor",
             Func::Ceil => "ceil",
+            Func::Erf => "erf",
         }
     }
 
@@ -133,6 +136,7 @@ impl Func {
             }
             Func::Floor => x.floor(),
             Func::Ceil => x.ceil(),
+            Func::Erf => erf(x),
         }
     }
 
@@ -140,6 +144,40 @@ impl Func {
     pub fn is_step(self) -> bool {
         matches!(self, Func::Floor | Func::Ceil | Func::Sign)
     }
+}
+
+/// The error function, to about 1e-15 relative: a Taylor series near zero and a continued
+/// fraction for erfc further out (both converge quickly in their halves).
+pub fn erf(x: f64) -> f64 {
+    if x.is_nan() {
+        return f64::NAN;
+    }
+    let a = x.abs();
+    if a < 2.5 {
+        // erf x = 2/√π Σ (−1)ⁿ x^(2n+1) / (n! (2n+1))
+        let mut term = a;
+        let mut sum = a;
+        let x2 = a * a;
+        for n in 1..200 {
+            term *= -x2 / n as f64;
+            let t = term / (2 * n + 1) as f64;
+            sum += t;
+            if t.abs() < 1e-17 * sum.abs() {
+                break;
+            }
+        }
+        return (2.0 / std::f64::consts::PI.sqrt() * sum).copysign(x);
+    }
+    if a > 6.0 {
+        return 1.0f64.copysign(x);
+    }
+    // erfc a = e^(−a²)/√π · 1/(a + (1/2)/(a + 1/(a + (3/2)/(a + 2/(a + …))))), evaluated backwards.
+    let mut f = a;
+    for k in (1..120).rev() {
+        f = a + (k as f64 / 2.0) / f;
+    }
+    let erfc = (-a * a).exp() / std::f64::consts::PI.sqrt() / f;
+    (1.0 - erfc).copysign(x)
 }
 
 #[derive(Clone, Debug, PartialEq)]

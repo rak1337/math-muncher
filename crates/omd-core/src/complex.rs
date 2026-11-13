@@ -172,6 +172,9 @@ impl C {
             }
             Func::Floor => C::new(z.re.floor(), z.im.floor()),
             Func::Ceil => C::new(z.re.ceil(), z.im.ceil()),
+            // Real axis only: off it the result is left undefined rather than guessed.
+            Func::Erf if z.im == 0.0 => C::real(crate::expr::erf(z.re)),
+            Func::Erf => nan,
         }
         .finite_or(nan)
     }

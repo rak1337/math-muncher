@@ -27,7 +27,7 @@ pub const MAX_REQUEST_BYTES: usize = 64 * 1024;
 const MAX_INTEGRATE_EVALUATIONS: usize = 200_000;
 const MAX_ORDER: u32 = 8;
 
-const OPS: [&str; 29] = [
+const OPS: [&str; 30] = [
     "capabilities",
     "parse",
     "simplify",
@@ -57,6 +57,7 @@ const OPS: [&str; 29] = [
     "wave",
     "morse",
     "ladder",
+    "iterate",
 ];
 
 /// A rewrite that met a division by zero (0/0, 1/0) is undefined, not a number.
@@ -160,6 +161,7 @@ fn run(request: &str) -> Result<Json> {
         "wave" => crate::explore::wave(&req),
         "morse" => crate::explore::morse(&req),
         "ladder" => crate::explore::ladder(&req),
+        "iterate" => crate::explore::iterate(&req),
         other => Err(Error::new(
             ErrorKind::Unsupported,
             format!("Unknown op \"{other}\""),
@@ -631,6 +633,12 @@ mod tests {
         assert_eq!(r.get("ok"), Some(&Json::Bool(false)), "{req} → {r}");
         r.get("error").unwrap().clone()
     }
+    fn arr(j: &Json) -> &[Json] {
+        match j {
+            Json::Arr(v) => v,
+            _ => panic!("not an array: {j}"),
+        }
+    }
     fn text(j: &Json, k: &str) -> String {
         j.get(k)
             .unwrap()
@@ -711,5 +719,57 @@ mod tests {
         assert_eq!(text(&r, "exact"), "5/6");
         let r = ok(r#"{"op":"evaluate","expr":"sin x","env":{"x":0.5}}"#);
         assert_eq!(r.get("evidence").unwrap().as_str(), Some("numerical"));
+    }
+
+    #[test]
+    fn iterate_finds_chaos_in_the_logistic_map() {
+        let r =
+            ok(r#"{"op":"iterate","expr":"r*x*(1-x)","env":{"r":2.5},"starts":[0.2],"steps":200}"#);
+        let o = arr(&arr(r.get("orbits").unwrap())[0]);
+        assert!((o.last().unwrap().as_f64().unwrap() - 0.6).abs() < 1e-9);
+        let r = ok(
+            r#"{"op":"iterate","expr":"r*x*(1-x)","sweep":{"param":"r","from":2.8,"to":4,"count":7,"skip":500,"keep":200}}"#,
+        );
+        let l: Vec<f64> = arr(r.get("sweep").unwrap().get("lyapunov").unwrap())
+            .iter()
+            .map(|v| v.as_f64().unwrap())
+            .collect();
+        assert!(l[0] < 0.0, "{l:?}");
+        assert!((l[6] - std::f64::consts::LN_2).abs() < 0.08, "{l:?}");
+        err(r#"{"op":"iterate","expr":"r*x","sweep":{"param":"x","from":0,"to":1}}"#);
+        err(
+            r#"{"op":"iterate","expr":"r*x","sweep":{"param":"r","from":0,"to":1,"count":1200,"skip":2000,"keep":200}}"#,
+        );
+    }
+
+    #[test]
+    fn ramanujan_tasks_are_exact() {
+        let r = ok(r#"{"op":"number","task":"partitions","n":100}"#);
+        assert_eq!(
+            arr(r.get("counts").unwrap())[100].as_f64(),
+            Some(190569292.0)
+        );
+        assert!(r.get("list").is_none());
+        let r = ok(r#"{"op":"number","task":"partitions","n":5}"#);
+        assert_eq!(arr(r.get("list").unwrap()).len(), 7);
+        let r = ok(r#"{"op":"number","task":"taxicab","limit":5000}"#);
+        assert_eq!(r.get("total").unwrap().as_f64(), Some(2.0));
+        let r = ok(r#"{"op":"number","task":"ramanujan-pi","terms":3,"places":40}"#);
+        let p = arr(r.get("partials").unwrap());
+        assert!(p[2].get("correct").unwrap().as_f64().unwrap() >= 22.0);
+        assert_eq!(r.get("evidence").unwrap().as_str(), Some("exact"));
+        err(r#"{"op":"number","task":"partitions","n":1001}"#);
+    }
+
+    #[test]
+    fn erf_evaluates_and_differentiates() {
+        let r = ok(r#"{"op":"evaluate","expr":"erf(1)"}"#);
+        let v = r
+            .get("value")
+            .and_then(Json::as_f64)
+            .unwrap_or_else(|| panic!("{r}"));
+        assert!((v - 0.8427007929497149).abs() < 1e-13);
+        let r = ok(r#"{"op":"derive","expr":"erf(x)","var":"x"}"#);
+        assert!(text(&r, "derivative").contains("e^"), "{r}");
     }
 }

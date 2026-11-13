@@ -42,6 +42,14 @@ export const DISCOVERIES: Record<string, { world: string; label: string }> = {
   'ladders.end': { world: 'ladders', label: 'Climbed a ladder down to zero' },
   'ladders.cycle': { world: 'ladders', label: 'Came back to the start after four slopes' },
   'ladders.clairaut': { world: 'ladders', label: 'Swapped the order of two partials' },
+  'seventeen.all': { world: 'seventeen', label: 'Opened all seventeen equations' },
+  'seventeen.listen': { world: 'seventeen', label: 'Heard a sum of sines' },
+  'seventeen.chaos': { world: 'seventeen', label: 'Pushed the logistic map into chaos' },
+  'seventeen.sun': { world: 'seventeen', label: 'Weighed what the Sun burns each second' },
+  'ramanujan.all': { world: 'ramanujan', label: 'Opened all five of Ramanujan’s finds' },
+  'ramanujan.three': { world: 'ramanujan', label: 'Found a number that is two cubes three ways' },
+  'ramanujan.hundred': { world: 'ramanujan', label: 'Summed π past a hundred decimals' },
+  'ramanujan.sharp': { world: 'ramanujan', label: 'Cut the sum sharply and lost the −1/12' },
 }
 
 interface Journal {

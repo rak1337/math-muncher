@@ -319,6 +319,12 @@ export type NumberTask =
   | [{ task: 'crt'; residues: Big[]; moduli: Big[] }, { solution: Big | null; modulus: Big | null }]
   | [{ task: 'factor'; n: Big }, { factors: [Big, number][]; prime: boolean }]
   | [{ task: 'primes'; limit: number }, { count: number; primes: number[] }]
+  | [
+      { task: 'partitions'; n: number },
+      { counts: Big[]; estimates: number[]; estimateEvidence: 'numerical'; list?: number[][] },
+    ]
+  | [{ task: 'taxicab'; limit: number }, { total: number; numbers: { n: number; ways: [number, number][] }[] }]
+  | [{ task: 'ramanujan-pi'; terms?: number; places?: number }, { partials: { digits: string; correct: number }[] }]
 
 export type ChanceRequest =
   | { experiment: 'galton'; rows?: number; balls?: number; p?: number; seed?: number }
@@ -383,6 +389,25 @@ export type LadderResult =
   | { rungs: (LadderRung & { order: number; expr: Formatted })[]; stopped: boolean; evidence: 'exact'; valuesEvidence: 'sampled' }
   | { rungs: (LadderRung & { order: number; expr?: Formatted })[]; errorEstimate: number; evidence: 'numerical' }
   | { rungs: (LadderRung & { dx: number; dy: number; expr: Formatted })[]; n: number; mixed: Verdict | null; evidence: 'exact'; valuesEvidence: 'sampled' }
+
+export interface IterateRequest {
+  expr: string
+  var?: string
+  env?: Record<string, number>
+  starts?: number[]
+  steps?: number
+  sweep?: { param: string; from: number; to: number; count?: number; skip?: number; keep?: number; start?: number }
+}
+
+export interface IterateResult {
+  /** One per start: x0, f(x0), f(f(x0)), …; null once an orbit escapes. */
+  orbits: (number | null)[][]
+  map: Formatted
+  slope: Formatted
+  /** `points` holds `keep` long-run values per parameter, row-major. */
+  sweep?: { param: string; params: number[]; keep: number; points: (number | null)[]; lyapunov: (number | null)[] }
+  evidence: 'numerical'
+}
 
 export interface Ops {
   capabilities: [{}, Capabilities]
@@ -480,6 +505,7 @@ export interface Ops {
   wave: [WaveScene & { from?: number; frames?: number; every?: number; range?: number }, WaveTake]
   morse: [{ surface?: MorseSurface; detail?: 1 | 2 | 3 }, MorseMesh]
   ladder: [LadderRequest, LadderResult]
+  iterate: [IterateRequest, IterateResult]
 }
 
 

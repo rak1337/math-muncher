@@ -86,6 +86,17 @@ fn d(e: &Expr, v: &str) -> Expr {
                 Func::Exp => Expr::pow(Expr::Const(Constant::E), a0),
                 Func::Ln => Expr::recip(a0),
                 Func::Abs => Expr::func(Func::Sign, a0),
+                Func::Erf => Expr::Mul(vec![
+                    Expr::Rat(Q::int(2)),
+                    Expr::pow(
+                        Expr::Const(Constant::Pi),
+                        Expr::Rat(Q::new(-1, 2).expect("q")),
+                    ),
+                    Expr::pow(
+                        Expr::Const(Constant::E),
+                        Expr::negated(Expr::pow(a0, Expr::int(2))),
+                    ),
+                ]),
                 Func::Sign | Func::Floor | Func::Ceil => return Expr::zero(),
             };
             Expr::Mul(vec![outer, d(a, v)])

@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 2026-11-12. This file holds the current state, the lasting decisions, what is unverified and what comes next. The step-by-step history is in Git (`git log`), and the old app is at tag `legacy-v1`.
+Updated 2026-11-14. This file holds the current state, the lasting decisions, what is unverified and what comes next. The step-by-step history is in Git (`git log`), and the old app is at tag `legacy-v1`.
 
 ## Where things stand
 
@@ -41,6 +41,12 @@ Updated 2026-11-12. This file holds the current state, the lasting decisions, wh
   - New pictures: a sticky track at the top shows x(t) as a body with a stroboscope trail. The derivative ladder adds v and a arrows; the integral ladder adds the displacement that absement piles up. A thread joins the cursor through every plot on wide screens. Zero ticks and turning rings line up from card to card and light as the cursor passes. The curve ahead of the cursor is dimmer.
   - Partials: maps are drawn three times finer, lit by their own slope, with level lines and a firmer zero line, in place of the cosine bands. The gradient arrow reads bilinearly.
 - **Renamed to Math Muncher (uncommitted, same branch).** The project name in the README, AGENTS.md, package names and descriptions, and the Dimensions meta description is now Math Muncher, slug `math-muncher`. The internal `omd` names stay: crates, the `@omd` scope, storage keys and wrangler names. Renaming those would wipe saved palettes and journals. The GitHub repository and the local folder still carry the old name.
+- **Seventeen and Ramanujan (branch `seventeen`, not merged, not deployed).** Two new worlds, made from Ian Stewart's *Seventeen Equations that Changed the World*, which brings the atlas to 22:
+  - Seventeen (`worlds/seventeen/`): one scene per equation, ordered by year on a dial, each with several media (real settings), a live canvas and facts the engine checks. Navier–Stokes is a pointer card to the separate `~/Projects/navier-stokes` project, which holds its simulation. Physics is allowed here as an exception the user granted for this world.
+  - Ramanujan (`worlds/ramanujan/`): taxicab numbers (all 485 sums below 10⁸, the three-way one is 87539319), partitions with Hardy–Ramanujan estimates and the congruences, π from his 1/π series, the −1/12 with a smooth against a sharp cutoff, and the nested radical.
+  - Both share `Gallery.tsx` and `kit.ts`. Engine: `ramanujan.rs` (partitions, taxicab, `ramanujan-pi` as `number` tasks), a new `iterate` op (orbits, bifurcation sweeps, Lyapunov exponent) and `erf` in the parser (PROTOCOL.md). The taxicab list is capped at `MAX_TAXICAB_LIST` = 600, not 64, which cut the slider off at 1 845 649.
+  - Guide: `guide/equations.ts` has a topic for every scene (equation, how it works, things to try, real uses, cases), a paragraph for every scene/medium pair, and reads for the chaos regime of k and the −1/12 cutoffs.
+  - Eight discoveries (`seventeen.*`, `ramanujan.*`), two glyphs, and atlas edges to Circle, Chance, Epicycles, Attractors, Numbers and Series.
 - `npm run check` runs rustfmt, clippy `-D warnings`, the Rust tests, the wasm build, the engine's Node tests and the typecheck. `npm run build` builds both apps.
 
 ## Decisions and why
@@ -77,6 +83,8 @@ Updated 2026-11-12. This file holds the current state, the lasting decisions, wh
 - The Ladders motion pass was checked in the in-app browser at 800x900 in all three scenes and at 375x812 in Derivatives and Partials, in Solar dust only, with no console errors. Reading widths were measured as constant over 30 samples. Not checked: the other palettes, reduced motion, keyboard stepping, and the frame rate in a visible window (the morph and fades were seen only in stills).
 
 - Ladders was checked at 1024x768 in all three scenes and at 375x812 in Derivatives and Partials, in Moonlight and Ultraviolet, with no console errors. Not checked: Aurora, Solar dust, order 3 partials on a phone, typing a bad expression on a phone, and the guide panel's Ladders text in the browser.
+
+- Seventeen and Ramanujan were checked in the in-app browser at desktop width in every Ramanujan scene and a sample of Seventeen scenes and media, and at 375x812, with no new console errors. The guide's medium paragraphs and the chaos read were seen live. Not checked: every Seventeen scene/medium pair one by one, the light palettes, reduced motion, real phones, Safari and Firefox.
 
 ## Known rough edges
 
