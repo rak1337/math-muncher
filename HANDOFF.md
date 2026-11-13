@@ -34,6 +34,13 @@ Updated 2026-11-12. This file holds the current state, the lasting decisions, wh
   - Partials: a triangle of heat maps for f(x, y) and its partials up to order 3, with a shared crosshair, the gradient arrow on f, and the engine's exact verdict on ∂²f/∂y∂x against ∂²f/∂x∂y.
   - Engine: one `ladder` op (`explore.rs`, documented in PROTOCOL.md) bounds all three scenes. Integrals use `calculus::repeated_integrals`: two cumulative-trapezoid chains on grids h and 2h, combined by Richardson. A run where the two disagree beyond 1e-4 of the scale is an `undefined` error, which is what rejects `1/t` across 0 and real jumps. For that reason the "square" preset is `tanh(6 sin t)`, not `sign(sin t)`.
   - Discoveries: `ladders.end`, `ladders.cycle` and `ladders.clairaut`. There is also a glyph and a guide entry in `guide/functions.ts`.
+- **Ladders motion pass (branch `ladders-motion`, not merged).** All of it is in `worlds/Ladders.tsx` and the Ladders block of `styles.css`:
+  - Readings: each card gets a fixed format from its own range (`reader`): the same decimals, a figure-space slot for the sign and a fixed width. Values are written at 20 Hz, so digits change in place instead of jostling. A thin meter beside each value runs from zero to the reading.
+  - The cursor: a critically damped spring (`chase`) follows the pointer or the sweep, so it glides instead of snapping. The sweep runs on the shared clock and fades out at the end, then fades back in at the start, instead of jumping. Arrow keys move it (Shift for bigger steps), and so do the partial maps in two directions. With reduced motion it does not sweep and does not ease.
+  - A new result morphs: curves and windows blend from what was on screen over 420 ms; partial maps cross-fade, including on a palette change.
+  - New pictures: a sticky track at the top shows x(t) as a body with a stroboscope trail. The derivative ladder adds v and a arrows; the integral ladder adds the displacement that absement piles up. A thread joins the cursor through every plot on wide screens. Zero ticks and turning rings line up from card to card and light as the cursor passes. The curve ahead of the cursor is dimmer.
+  - Partials: maps are drawn three times finer, lit by their own slope, with level lines and a firmer zero line, in place of the cosine bands. The gradient arrow reads bilinearly.
+- **Renamed to Math Muncher (uncommitted, same branch).** The project name in the README, AGENTS.md, package names and descriptions, and the Dimensions meta description is now Math Muncher, slug `math-muncher`. The internal `omd` names stay: crates, the `@omd` scope, storage keys and wrangler names. Renaming those would wipe saved palettes and journals. The GitHub repository and the local folder still carry the old name.
 - `npm run check` runs rustfmt, clippy `-D warnings`, the Rust tests, the wasm build, the engine's Node tests and the typecheck. `npm run build` builds both apps.
 
 ## Decisions and why
@@ -49,6 +56,7 @@ Updated 2026-11-12. This file holds the current state, the lasting decisions, wh
 6. **Muncher is an original game.** Rounds are generated from a seed by the engine; the rules in `game.ts` are pure functions.
 7. **Licence.** There is no licence file. Packages are `UNLICENSED` and the GitHub repository is private, so nobody else can legally use the project or clone it yet. Choosing a licence and the repo's visibility is the user's call.
 8. **Parser judgement.** Unknown words split into variables, so `foo(x)` means `f*o^2*x` (`parse.rs`). This is also why the Spin ode uses `w_1`, not `w1`.
+9. **Maths only.** Gravity, spacetime, physical dimensions and time go to the separate Time Dilation project. The existing worlds stay.
 
 ## Not verified
 
@@ -65,6 +73,8 @@ Updated 2026-11-12. This file holds the current state, the lasting decisions, wh
 - The guide was checked in the in-app browser at 800x600 (Flows predator–prey in all four regions, Escape, Matrices, Topology, Series) and at 375x812 (the Flows bottom sheet). The other worlds' reads were type-checked but not opened one by one, and no screen reader has read the panel.
 
 - Pause was checked by comparing canvas frames before and after a held second in every animated world at 800x600 and on Motion at 375x812. The bar icons were checked in all four palettes, and the atlas was checked to have no button and no leftover pause. Clicks made while paused (a Flows tap, a Waves drop, a Motion release) are queued but stay invisible until play; that is deliberate and untested with real users.
+
+- The Ladders motion pass was checked in the in-app browser at 800x900 in all three scenes and at 375x812 in Derivatives and Partials, in Solar dust only, with no console errors. Reading widths were measured as constant over 30 samples. Not checked: the other palettes, reduced motion, keyboard stepping, and the frame rate in a visible window (the morph and fades were seen only in stills).
 
 - Ladders was checked at 1024x768 in all three scenes and at 375x812 in Derivatives and Partials, in Moonlight and Ultraviolet, with no console errors. Not checked: Aurora, Solar dust, order 3 partials on a phone, typing a bad expression on a phone, and the guide panel's Ladders text in the browser.
 
