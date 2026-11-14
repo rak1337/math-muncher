@@ -48,6 +48,14 @@ Updated 2026-11-14. This file holds the current state, the lasting decisions, wh
   - Guide: `guide/equations.ts` has a topic for every scene (equation, how it works, things to try, real uses, cases), a paragraph for every scene/medium pair, and reads for the chaos regime of k and the −1/12 cutoffs.
   - Finding your way: the plate (name, equation, settings) is centred at the top of both worlds. Seventeen's dial sits in the middle with named previous and next buttons (names hide below 960px), each dot shows its name and year on hover or focus, ← and → move through the equations from anywhere that is not a control, and on first open the dots appear in order and the next button pulses twice. The settings (Proof, Rope, …) moved from the bar to under the equation, beside a How it works button that opens the guide (`openGuide` in `lib/guide.ts`). On a wide screen the guide now opens by itself on a first-ever visit to any world.
   - Eight discoveries (`seventeen.*`, `ramanujan.*`), two glyphs, and atlas edges to Circle, Chance, Epicycles, Attractors, Numbers and Series.
+- **Zoom (uncommitted on `main`'s working tree, not deployed).** A 23rd world, made from a post that explains L'Hôpital's rule by zooming in until 0/0 becomes two straight lines. It has five scenes, each with presets and a depth slider from ×1 to ×10⁶:
+  - L'Hôpital: f and g are drawn rescaled by the window, so they flatten into their tangent lines and f/g settles on f′/g′ (sin(π(x−1)) over ln x gives π). Up to six rounds when the first derivatives also vanish.
+  - Straight: a curve becomes its tangent, or shows a corner, a vertical tangent, a jump, or a wiggle that straightens out.
+  - Squeeze: two bounds pinch f (x² sin(1/x), sin x / x).
+  - Chain: the stretch of g times the stretch of f equals the composite's slope.
+  - Newton: iterates walk down tangent lines, the camera follows them, and the digits that agree with the root turn bold. There are also cycle and escape presets.
+  - Engine: one `zoom` op (`zoom.rs`, PROTOCOL.md). It samples cell midpoints so the point itself is never evaluated, labels values at the point exact where it can, labels windows sampled and labels Newton numerical.
+  - Six discoveries (`zoom.*`), a glyph, a guide entry in `guide/functions.ts`, and atlas edges to Curves, Ladders and Series.
 - `npm run check` runs rustfmt, clippy `-D warnings`, the Rust tests, the wasm build, the engine's Node tests and the typecheck. `npm run build` builds both apps.
 
 ## Decisions and why
@@ -86,6 +94,8 @@ Updated 2026-11-14. This file holds the current state, the lasting decisions, wh
 - Ladders was checked at 1024x768 in all three scenes and at 375x812 in Derivatives and Partials, in Moonlight and Ultraviolet, with no console errors. Not checked: Aurora, Solar dust, order 3 partials on a phone, typing a bad expression on a phone, and the guide panel's Ladders text in the browser.
 
 - Seventeen and Ramanujan were checked in the in-app browser at desktop width in every Ramanujan scene and a sample of Seventeen scenes and media, and at 375x812, with no new console errors. The guide's medium paragraphs and the chaos read were seen live. The centred plate and dial were checked at desktop width and 375x812 (clear of the related-world icons), with keyboard stepping and How it works tested. Not checked: every Seventeen scene/medium pair one by one, the light palettes, reduced motion, real phones, Safari and Firefox.
+
+- Zoom was checked in the in-app browser at desktop width in every scene and every preset (each result matched the expected value and label), and at 375x812 in Newton and L'Hôpital with no horizontal overflow. The palette tokens it uses resolve in all four palettes and both atmospheres, but the canvas was only looked at in Solar dust, because the pane was hidden for the last checks. Not checked: reduced motion, keyboard use of the depth slider, real phones, Safari and Firefox.
 
 ## Known rough edges
 

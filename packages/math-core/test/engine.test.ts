@@ -43,3 +43,10 @@ test('survives many requests without leaking memory growth', () => {
   for (let i = 0; i < 2000; i++) engine.request('evaluate', { expr: 'sin x', env: { x: i } })
   assert.equal(engine.request('evaluate', { expr: '1/2 + 1/3' }).evidence, 'exact')
 })
+
+test("zoom takes L'Hôpital rounds to an exact limit", () => {
+  const r = engine.request('zoom', { f: 'sin(pi(x - 1))', g: 'ln x', at: 1, levels: 4, samples: 8 })
+  assert.ok('form' in r && r.form === 'indeterminate' && r.order === 1)
+  assert.ok(r.limit.kind === 'finite' && r.limit.exact?.text === 'pi')
+  assert.equal(r.f.length, 4 * 8)
+})

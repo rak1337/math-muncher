@@ -348,3 +348,9 @@ button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent
   .gallery .who{font-size:14px}
   .elsewhere{left:12px;max-width:calc(100% - 24px)}
 }
+.zoom-pair{display:inline-flex;align-items:baseline;gap:.4em}
+.zoom-over{color:var(--muted,currentColor);opacity:.6;font-size:.85em;margin:0 .3em}
+.zoom-limit{display:inline-flex;align-items:baseline;gap:.2em}
+.zoom-digits{font-variant-numeric:tabular-nums;color:var(--muted)}
+.zoom-digits strong{font-weight:600;color:var(--dp-warm)}
+.tools .field.zoom-at{flex:0 0 auto;width:9.5em;min-width:0}

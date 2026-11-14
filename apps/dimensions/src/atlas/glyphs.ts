@@ -387,6 +387,30 @@ export const GLYPHS: Record<string, Glyph> = {
     })
     g.lineCap = 'butt'
   },
+  zoom(g, t, r, k) {
+    // Two curves through one point, flattening into lines as the magnification breathes.
+    const m = 1 + 5 * (0.5 - 0.5 * Math.cos(t * 0.6))
+    const bend = 1 / m
+    g.lineWidth = 1.8
+    g.lineCap = 'round'
+    for (const [ink, slope, c] of [[k.cool, 0.9, 1.6], [k.warm, -0.45, -1.2]] as const) {
+      g.strokeStyle = css(ink)
+      path(g, 24, (u) => {
+        const x = -1 + 2 * u
+        return [x * r * 0.85, -(slope * x + c * bend * x * x) * r * 0.55]
+      })
+      g.stroke()
+    }
+    const b = r * 0.32 * (1 + 0.15 * Math.sin(t * 0.6))
+    g.strokeStyle = css(k.text, 0.45)
+    g.lineWidth = 1
+    g.strokeRect(-b, -b, b * 2, b * 2)
+    g.fillStyle = css(k.text)
+    g.beginPath()
+    g.arc(0, 0, 2.2, 0, TAU)
+    g.fill()
+    g.lineCap = 'butt'
+  },
   seventeen(g, t, r, k) {
     // Seventeen marks round a dial, with a wave passing through the one that is lit.
     const lit = Math.floor(t * 0.7) % 17

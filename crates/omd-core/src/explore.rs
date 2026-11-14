@@ -29,7 +29,7 @@ use std::f64::consts::TAU;
 
 // ---------- fields ----------
 
-fn count(req: &Json, key: &str, default: usize, lo: usize, hi: usize) -> Result<usize> {
+pub(crate) fn count(req: &Json, key: &str, default: usize, lo: usize, hi: usize) -> Result<usize> {
     let v = num_or(req, key, default as f64)?;
     if v.fract() != 0.0 || v < lo as f64 || v > hi as f64 {
         return Err(Error::invalid(format!(
@@ -39,7 +39,7 @@ fn count(req: &Json, key: &str, default: usize, lo: usize, hi: usize) -> Result<
     Ok(v as usize)
 }
 
-fn pair(req: &Json, key: &str) -> Result<(f64, f64)> {
+pub(crate) fn pair(req: &Json, key: &str) -> Result<(f64, f64)> {
     match req.get(key) {
         Some(Json::Arr(v)) if v.len() == 2 => match (v[0].as_f64(), v[1].as_f64()) {
             (Some(a), Some(b)) if a.is_finite() && b.is_finite() => Ok((a, b)),
@@ -115,7 +115,7 @@ fn seed(req: &Json) -> Result<u64> {
     Ok(s as u64)
 }
 
-fn rounded(xs: impl IntoIterator<Item = f64>, digits: i32) -> Json {
+pub(crate) fn rounded(xs: impl IntoIterator<Item = f64>, digits: i32) -> Json {
     Json::Arr(
         xs.into_iter()
             .map(|v| Json::Num(round_sig(v, digits)))
@@ -417,7 +417,7 @@ pub fn ode(req: &Json) -> Result<Json> {
 
 // ---------- series ----------
 
-fn rational_of(v: f64) -> Option<Q> {
+pub(crate) fn rational_of(v: f64) -> Option<Q> {
     Q::parse_decimal(&format!("{v}"))
 }
 
@@ -1666,7 +1666,11 @@ const MAX_RUNG_CHARS: usize = 1600;
 
 /// Compiles `e` over `vars` (slots first) with `env` after them, naming any variable
 /// that has no value.
-fn compiled(e: &Expr, vars: &[String], env: &[(String, f64)]) -> Result<(Program, Vec<f64>)> {
+pub(crate) fn compiled(
+    e: &Expr,
+    vars: &[String],
+    env: &[(String, f64)],
+) -> Result<(Program, Vec<f64>)> {
     let mut slots = vars.to_vec();
     let mut values = vec![0.0; vars.len()];
     for (k, v) in env {
