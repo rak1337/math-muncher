@@ -409,6 +409,117 @@ export interface IterateResult {
   evidence: 'numerical'
 }
 
+/** A value at a point, with its exact form when the engine could keep one. */
+export interface ZoomValue {
+  value: number
+  exact: Formatted | null
+}
+
+interface ZoomBase {
+  var?: string
+  env?: Env
+  at?: number
+  /** Widest window half-width; windows shrink geometrically from it. */
+  span?: number
+  levels?: number
+  samples?: number
+}
+
+export type ZoomRequest =
+  | (ZoomBase & { kind?: 'ratio'; f: string; g: string })
+  | (ZoomBase & { kind: 'straight'; f: string })
+  | (ZoomBase & { kind: 'squeeze'; lower: string; f: string; upper: string })
+  | (ZoomBase & { kind: 'chain'; f: string; g: string; inner?: string })
+  | { kind: 'newton'; f: string; var?: string; env?: Env; start: number; steps?: number; range: [number, number]; samples?: number }
+
+/** Window k spans at ± scales[k]; its samples sit at the midpoints u of `samples` cells in −1…1. */
+interface ZoomWindows {
+  scales: number[]
+  samples: number
+}
+
+export interface ZoomRatio extends ZoomWindows {
+  form: 'direct' | 'pole' | 'indeterminate'
+  /** L'Hôpital rounds taken: 0 when f/g is read directly. */
+  order: number
+  steps: { round: number; f: Formatted; g: Formatted; fAt: ZoomValue; gAt: ZoomValue }[]
+  limit:
+    | { kind: 'finite'; value: number; exact: Formatted | null; evidence: Evidence }
+    | { kind: 'infinite'; left: -1 | 0 | 1; right: -1 | 0 | 1; evidence: 'sampled' }
+  /** f⁽ᵏ⁾(a)/k! and g⁽ᵏ⁾(a)/k! at the order reached: the models f ≈ c·s^k. */
+  lead: [number, number]
+  /** f and g at a + s·u, divided by s^order; row-major by window. */
+  f: (number | null)[]
+  g: (number | null)[]
+  /** f/g at a − s and a + s, per window. */
+  left: (number | null)[]
+  right: (number | null)[]
+  evidence: Evidence
+  valuesEvidence: 'sampled'
+}
+
+export interface ZoomStraight extends ZoomWindows {
+  fAt: number
+  derivative: Formatted
+  verdict: 'smooth' | 'corner' | 'vertical' | 'jump' | 'unsettled'
+  slope: number | null
+  /** The formula's slope, only when the samples agree with it. */
+  exact: Formatted | null
+  /** (f(a + s·u) − f(a))/s, row-major by window. */
+  y: (number | null)[]
+  /** Secant slopes to a − s and a + s, per window. */
+  left: (number | null)[]
+  right: (number | null)[]
+  evidence: 'sampled'
+}
+
+export interface ZoomSqueeze extends ZoomWindows {
+  lowerAt: ZoomValue
+  upperAt: ZoomValue
+  limit: (ZoomValue & { evidence: Evidence }) | null
+  centre: number
+  /** Samples of f found outside the bounds. */
+  outside: number
+  /** Values are (v − centre)/heights[k]; gaps[k] is upper − lower at the window's edge. */
+  heights: number[]
+  gaps: number[]
+  lower: (number | null)[]
+  f: (number | null)[]
+  upper: (number | null)[]
+  evidence: 'sampled'
+}
+
+export interface ZoomChain extends ZoomWindows {
+  inner: string
+  b: ZoomValue
+  fAtB: ZoomValue
+  gPrime: ZoomValue
+  fPrime: ZoomValue
+  product: ZoomValue
+  composite: { expr: Formatted; derivative: Formatted; at: ZoomValue }
+  /** [g′, f′] as formulas. */
+  formulas: [Formatted, Formatted]
+  agree: boolean
+  /** (g(x) − b)/s and (f(g(x)) − f(b))/s on a grid including both ends, row-major. */
+  g: (number | null)[]
+  h: (number | null)[]
+  evidence: Evidence
+  valuesEvidence: 'sampled'
+}
+
+export interface ZoomNewton {
+  derivative: Formatted
+  x: number[]
+  fx: number[]
+  dfx: number[]
+  status: 'converged' | 'flat' | 'escaped' | 'cycle' | 'undefined' | 'steps'
+  root: number | null
+  curve: (number | null)[]
+  evidence: 'numerical'
+}
+
+export type ZoomResult = ZoomRatio | ZoomStraight | ZoomSqueeze | ZoomChain | ZoomNewton
+
 export interface Ops {
   capabilities: [{}, Capabilities]
   parse: [{ expr: string }, { expr: Formatted; variables: string[] }]
@@ -506,6 +617,7 @@ export interface Ops {
   morse: [{ surface?: MorseSurface; detail?: 1 | 2 | 3 }, MorseMesh]
   ladder: [LadderRequest, LadderResult]
   iterate: [IterateRequest, IterateResult]
+  zoom: [ZoomRequest, ZoomResult]
 }
 
 

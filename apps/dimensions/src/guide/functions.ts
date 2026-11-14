@@ -297,4 +297,58 @@ export const FUNCTIONS: Record<string, Entry> = {
       return { title: `x(t) = ${f}`, lines: [state.scene === 'integrals' ? `Integrated ${n2(state.order, 0)} times from t = ${n2(state.from)}.` : `Differentiated ${n2(state.order, 0)} times.`], kind: state.scene === 'integrals' ? 'numerical' : 'exact' }
     },
   },
+  zoom: {
+    about: 'A microscope for limits. Each scene magnifies one point until the curves there turn straight, and the straight lines give the answer.',
+    act: 'Pick a scene and an example, or type your own. Drag the zoom or press play to dive in.',
+    topics: {
+      _: {
+        name: 'L’Hôpital',
+        see: 'f in cool and g in warm, near the point where both are 0. As the window shrinks they straighten into the dashed lines through the origin. The two bars are f and g at one place in the window; their ratio is the label, and the strip at the top left tracks it at every depth.',
+        eq: ['If f(a) = g(a) = 0, then lim f/g = lim f′/g′', 'f(a + s) ≈ f′(a)·s and g(a + s) ≈ g′(a)·s, so f/g → f′(a)/g′(a)'],
+        how: ['Close enough in, every smooth curve is a straight line through its point. Two lines through the origin have ratio rise/rise = slope/slope, whatever the window.', 'When both slopes are 0 too, the curves look like parabolas, then cubics. The engine keeps differentiating until one side is not 0, and the dashed models change shape to match: c·sᵏ.', 'The rounds in the readout are exact derivatives. The limit is exact when the engine can simplify the final ratio, otherwise numerical.'],
+        try: ['The first example: sin(π(x − 1))/ln x heads for π.', '1 − cos x over x² needs two rounds: both curves start out flat.', 'cos x / x is not 0/0 at all. Zoom in and the ratio runs off to ±∞ on either side.'],
+        real: ['The same move, replacing a curve by its tangent line, is how physicists justify sin θ ≈ θ for a small swing of a pendulum.'],
+      },
+      straight: {
+        name: 'Straight',
+        see: 'A curve at equal scale in both directions, with the secants from the point to each edge of the window. A differentiable curve turns into one line; the two secants meet in a straight line.',
+        eq: ['f′(a) = lim (f(a + s) − f(a))/s as s → 0'],
+        how: ['Zooming is the derivative: the picture is (f(a + s·u) − f(a))/s, and it settles on the line of slope f′(a).', 'A corner keeps two different slopes however far you zoom. A cusp like √|x| keeps steepening until it stands up. A jump never closes.', 'The verdict is sampled: it reads the secants at the deepest windows, so it is evidence, not proof.'],
+        try: ['|x|: the corner stays a corner at ×10¹².', 'The wiggle is a sum of faster and faster cosines. It looks rough, yet every finite sum straightens eventually.'],
+        real: ['Weierstrass built a function that is continuous everywhere and straight nowhere by letting that sum run forever.'],
+      },
+      squeeze: {
+        name: 'Squeeze',
+        see: 'f between a lower and an upper bound. The window scales vertically with the gap between the bounds, so a closing gap holds still while f is pinned to the middle.',
+        eq: ['If l(x) ≤ f(x) ≤ u(x) and l, u → L, then f → L'],
+        how: ['f may oscillate wildly, as x sin(1/x) does, but it cannot escape a gap that closes.', 'The engine checks every sample against the bounds and reports any that fall outside: a bound that fails is no bound.'],
+        try: ['x sin(1/x): infinitely many wiggles, all trapped between ±|x|.', 'sin x / x: the classic limit 1, squeezed by cos x and 1.'],
+        real: ['This is how sin x / x → 1 is proved in most courses: compare areas of a triangle, a sector and a larger triangle.'],
+      },
+      chain: {
+        name: 'Chain',
+        see: 'Three number lines: x near the point, u = g(x), and f(u). Evenly spaced marks on x land evenly spaced on the next two lines once you zoom in, stretched by a constant.',
+        eq: ['(f∘g)′(a) = f′(g(a)) · g′(a)'],
+        how: ['Near a point, g is a stretch by g′(a), and f near g(a) is a stretch by f′(g(a)). Two stretches in a row multiply.', 'The readout compares that product with the exact derivative of the composite.'],
+        try: ['sin(x²) at 1: the first stretch is 2, the second cos 1.', 'cos³x at 0.5: a negative stretch flips the marks.'],
+        real: ['Backpropagation in neural networks is the chain rule run through millions of stretches.'],
+      },
+      newton: {
+        name: 'Newton',
+        see: 'A curve, a guess on the axis, and the tangent there sliding down to the axis to make the next guess. With Follow on, the view zooms with the steps.',
+        eq: ['xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)'],
+        how: ['Close to a simple root the curve is nearly its tangent, so the tangent lands almost on the root. The error is roughly squared each step, so the correct digits, in bold, about double.', 'Far from a root the tangent can overshoot, escape to infinity, or fall into a cycle.'],
+        try: ['√2: watch the bold digits double.', 'cycle: x³ − 2x + 2 from 0 bounces between 0 and 1 forever.', 'escape: atan x from 1.5 overshoots further each step.'],
+        real: ['Calculators and computers find square roots and divide this way.'],
+      },
+    },
+    read: ({ state }) => {
+      const f = typeof state.f === 'string' ? state.f : ''
+      if (!f) return null
+      if (state.status) return { title: `f(x) = ${f}`, lines: [`Newton’s method: ${state.status}.`], kind: 'numerical' }
+      if (state.verdict) return { title: `f(x) = ${f}`, lines: [`At ×${n2(state.zoom, 0)} the curve looks ${state.verdict}.`], kind: 'sampled' }
+      if (state.limit != null) return { title: `${f} over ${typeof state.g === 'string' ? state.g : ''}`, lines: [`The limit is ${state.limit} after ${n2(state.order, 0)} round${state.order === 1 ? '' : 's'} of L’Hôpital.`], kind: typeof state.limit === 'string' ? 'exact' : 'numerical' }
+      return null
+    },
+  },
 }

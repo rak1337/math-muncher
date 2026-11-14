@@ -32,6 +32,7 @@ export const WORLDS: WorldInfo[] = [
   { id: 'ladders', name: 'Ladders', x: -0.2, y: 0.3 },
   { id: 'seventeen', name: 'Seventeen', x: -0.62, y: -0.02 },
   { id: 'ramanujan', name: 'Ramanujan', x: -0.98, y: -0.72 },
+  { id: 'zoom', name: 'Zoom', x: -0.18, y: -0.2 },
 ]
 
 const EDGE_LIST = `curves-circle curves-series curves-workbench curves-implicit curves-complex
@@ -43,7 +44,8 @@ numbers-chance chance-physics waves-flows waves-implicit waves-complex
 topology-surfaces topology-hyperspace spin-physics spin-flows spin-matrices
 ladders-curves ladders-workbench ladders-series
 seventeen-circle seventeen-chance seventeen-epicycles seventeen-attractors
-ramanujan-numbers ramanujan-series ramanujan-seventeen`
+ramanujan-numbers ramanujan-series ramanujan-seventeen
+zoom-curves zoom-ladders zoom-series`
 
 export const EDGES: [string, string][] = EDGE_LIST.split(/\s+/).map((e) => e.split('-') as [string, string])
 
@@ -78,6 +80,7 @@ const IMPORTERS: Record<string, Importer> = {
   spin: () => import('./Spin.tsx'),
   seventeen: () => import('./seventeen/Seventeen.tsx'),
   ramanujan: () => import('./ramanujan/Ramanujan.tsx'),
+  zoom: () => import('./Zoom.tsx'),
 }
 
 export const isWorld = (id: string | null): id is string => !!id && id in IMPORTERS
