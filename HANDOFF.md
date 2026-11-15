@@ -5,7 +5,7 @@ Updated 2026-11-15. This file holds the current state, the lasting decisions, wh
 ## Where things stand
 
 - **Released 0.2.0** (tag `v0.2.0`): the engine with 32 operations, Everything (24 worlds with the film at the centre) and Muncher. The repository is private and licensed MIT OR Apache-2.0.
-- **Nothing is deployed.** The deploy workflows build and skip because no Cloudflare secrets are set. The GitHub environment for Everything is `everything`; the old `dimensions` environment can be deleted, along with any `omd-dimensions` Worker and domain.
+- **Nothing is deployed.** The deploy workflows build and skip because no Cloudflare secrets are set. The GitHub environments are `everything` and `muncher`.
 - `npm run check` runs rustfmt, clippy `-D warnings`, the Rust tests, the wasm build, the engine's Node tests and the typecheck. `npm run build` builds both apps. Both pass.
 
 ### Notes per world

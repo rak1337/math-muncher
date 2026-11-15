@@ -11,7 +11,7 @@ type Content = { GUIDE: Record<string, Entry>; topicOf: (e: Entry, t: string) =>
 let content: Content | null = null
 const fetchContent = () => import('../guide/index.ts').then((m) => (content = m))
 
-const KEY = 'omd.dimensions.guide'
+const KEY = 'omd.guide'
 // A first visit on a wide screen opens the guide, so a newcomer sees what the world is for.
 const remembered = () => {
   try {

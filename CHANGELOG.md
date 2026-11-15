@@ -6,7 +6,7 @@ Dimensions grew into **Everything**, an atlas of 24 worlds at everything.rakshak
 
 ### Everything
 
-- Renamed from Dimensions: `apps/everything`, package `@omd/everything`, Worker `omd-everything`, workflow `deploy-everything.yml`. Saved journals and guide state stay under their old `omd.` keys.
+- Renamed from Dimensions: `apps/everything`, package `@omd/everything`, Worker `omd-everything`, workflow `deploy-everything.yml`.
 - **The film.** About nine minutes in full screen with a generative score, from the empty set to the unknown: numbers built from nothing, primes on a spiral, √2 between every fraction, Euler's identity, a Mandelbrot zoom ten billion deep, Cantor's infinities, and the Riemann zeros adding up to the primes. Every number on screen comes from the engine.
 - **An atlas of worlds.** A constellation of live glyphs with the film at its centre; each world opens through a portal and links to related ones. The worlds are Curves, Circle, Series, Workbench, Level sets, Complex plane, Fractals, Epicycles, Flows, Attractors, Motion, Surfaces, Hyperspace, Matrices, Numbers, Chance, Waves, Topology, Spin, Ladders, Seventeen, Ramanujan and Zoom.
 - **Zoom:** limits and derivatives by zooming in, in five scenes: L'Hôpital, Straight, Squeeze, Chain and Newton.
