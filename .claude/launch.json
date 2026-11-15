@@ -1,7 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "dimensions", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "-w", "@omd/dimensions"], "port": 5180, "url": "http://127.0.0.1:5180" },
+    { "name": "everything", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "-w", "@omd/everything"], "port": 5180, "url": "http://127.0.0.1:5180" },
     { "name": "muncher", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "-w", "@omd/muncher"], "port": 5181, "url": "http://127.0.0.1:5181" }
   ]
 }

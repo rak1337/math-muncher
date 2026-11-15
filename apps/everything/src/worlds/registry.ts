@@ -10,7 +10,7 @@ export interface WorldInfo {
 }
 
 export const WORLDS: WorldInfo[] = [
-  { id: 'curves', name: 'Curves', x: 0, y: 0 },
+  { id: 'curves', name: 'Curves', x: 0.14, y: -0.18 },
   { id: 'circle', name: 'Circle', x: -0.42, y: 0.08 },
   { id: 'series', name: 'Series', x: -0.3, y: -0.45 },
   { id: 'workbench', name: 'Workbench', x: 0.05, y: 0.48 },
@@ -33,6 +33,7 @@ export const WORLDS: WorldInfo[] = [
   { id: 'seventeen', name: 'Seventeen', x: -0.62, y: -0.02 },
   { id: 'ramanujan', name: 'Ramanujan', x: -0.98, y: -0.72 },
   { id: 'zoom', name: 'Zoom', x: -0.18, y: -0.2 },
+  { id: 'everything', name: 'Everything', x: 0, y: 0 },
 ]
 
 const EDGE_LIST = `curves-circle curves-series curves-workbench curves-implicit curves-complex
@@ -45,7 +46,9 @@ topology-surfaces topology-hyperspace spin-physics spin-flows spin-matrices
 ladders-curves ladders-workbench ladders-series
 seventeen-circle seventeen-chance seventeen-epicycles seventeen-attractors
 ramanujan-numbers ramanujan-series ramanujan-seventeen
-zoom-curves zoom-ladders zoom-series`
+zoom-curves zoom-ladders zoom-series
+everything-curves everything-zoom everything-circle everything-waves everything-numbers
+everything-fractals everything-seventeen`
 
 export const EDGES: [string, string][] = EDGE_LIST.split(/\s+/).map((e) => e.split('-') as [string, string])
 
@@ -81,6 +84,7 @@ const IMPORTERS: Record<string, Importer> = {
   seventeen: () => import('./seventeen/Seventeen.tsx'),
   ramanujan: () => import('./ramanujan/Ramanujan.tsx'),
   zoom: () => import('./Zoom.tsx'),
+  everything: () => import('./everything/Everything.tsx'),
 }
 
 export const isWorld = (id: string | null): id is string => !!id && id in IMPORTERS

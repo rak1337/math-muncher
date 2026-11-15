@@ -5,7 +5,7 @@ Read README.md, PROTOCOL.md and HANDOFF.md. Check Git and the source before trus
 ## Shape of the project
 
 - This repository is mathematics only. Gravity, spacetime, physical dimensions and time belong in the separate Time Dilation project. The existing worlds stay as they are.
-- The product is the Rust engine (`crates/omd-core`). Dimensions and Muncher are its consumers.
+- The product is the Rust engine (`crates/omd-core`). Everything and Muncher are its consumers.
   - New mathematics goes into the engine behind the JSON protocol, never into an app.
   - Keep the engine free of dependencies, and keep renderers and React out of it.
 - Each app is a static site on its own one-level subdomain, with its own `wrangler.toml` and its own path-filtered deploy workflow. Do not merge them or add a backend.
@@ -37,7 +37,7 @@ Selected with skill-hub from agent-skills on 2026-11-11. Re-run skill-hub when t
 
 | Skill | Why it is here |
 | --- | --- |
-| frontend-design | Visual direction for Dimensions and Muncher. |
+| frontend-design | Visual direction for Everything and Muncher. |
 | emil-design-eng | Interaction polish; `frontend-design` leans on it. |
 | web-design-guidelines | Accessibility and keyboard review of both apps. |
 | react-best-practices | Both apps are React 19. |

@@ -426,6 +426,29 @@ export const GLYPHS: Record<string, Glyph> = {
     path(g, 40, (u) => [(u * 2 - 1) * r * 0.5, -Math.sin(u * TAU * 1.5 - t * 2) * r * 0.22])
     g.stroke()
   },
+  everything(g, t, r, k) {
+    // The empty set, with the first numbers nested inside it: {∅}, then {∅, {∅}}.
+    g.lineWidth = 1.6
+    g.strokeStyle = css(k.text, 0.85)
+    g.beginPath()
+    g.ellipse(0, 0, r * 0.62, r * 0.78, 0, 0, TAU)
+    g.stroke()
+    g.strokeStyle = css(k.warm, 0.9)
+    g.beginPath()
+    g.moveTo(-r * 0.6, r * 0.84)
+    g.lineTo(r * 0.6, -r * 0.84)
+    g.stroke()
+    const p = (Math.sin(t * 0.8) + 1) / 2
+    g.lineWidth = 1.1
+    g.strokeStyle = css(k.cool, 0.4 + 0.4 * p)
+    g.beginPath()
+    g.arc(-r * 0.2, r * 0.1, r * 0.22, 0, TAU)
+    g.stroke()
+    g.strokeStyle = css(k.cool, 0.8 - 0.4 * p)
+    g.beginPath()
+    g.arc(r * 0.24, -r * 0.18, r * 0.14, 0, TAU)
+    g.stroke()
+  },
   ramanujan(g, t, r, k) {
     // A Young diagram of a partition of 12, its rows filling in turn.
     const rows = [5, 3, 2, 1, 1]

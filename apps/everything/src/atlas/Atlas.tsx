@@ -23,10 +23,42 @@ function place(w: number, h: number): Placed[] {
   // The counter along the foot keeps its own strip.
   const field = h - 44
   const ay = (field / 2 - r * 2.2) * 0.96
-  return WORLDS.map((n) => {
+  const out = WORLDS.map((n) => {
     const [u, v] = portrait ? [n.y, n.x] : [n.x, n.y]
-    return { x: w / 2 + u * ax, y: field / 2 + v * ay, r }
+    // Everything is the centre of the map, and a little larger than the rest.
+    return { x: w / 2 + u * ax, y: field / 2 + v * ay, r: n.id === 'everything' ? r * 1.4 : r }
   })
+  // Narrow screens squeeze the map, so nudge apart any two nodes whose circles or labels touch.
+  const box = (i: number) => {
+    const { x, y, r } = out[i]
+    const half = Math.max(r, WORLDS[i].name.length * 4.6) + 4
+    return [x - half, y - r - 4, x + half, y + r + 30] as const
+  }
+  for (let pass = 0; pass < 40; pass++) {
+    let moved = false
+    for (let i = 0; i < out.length; i++)
+      for (let j = i + 1; j < out.length; j++) {
+        const a = box(i)
+        const b = box(j)
+        const ox = Math.min(a[2], b[2]) - Math.max(a[0], b[0])
+        const oy = Math.min(a[3], b[3]) - Math.max(a[1], b[1])
+        if (ox <= 0 || oy <= 0) continue
+        moved = true
+        // Push along the cheaper axis; the centre node stays put.
+        const [k, d] = ox < oy ? (['x', ox] as const) : (['y', oy] as const)
+        const s = Math.sign(out[j][k] - out[i][k]) || 1
+        const fi = WORLDS[i].id === 'everything' ? 0 : WORLDS[j].id === 'everything' ? 2 : 1
+        out[i][k] -= s * (d / 2 + 1) * fi
+        out[j][k] += s * (d / 2 + 1) * (2 - fi)
+      }
+    for (const [i, n] of out.entries()) {
+      const half = Math.max(n.r * 1.4, WORLDS[i].name.length * 4.6 + 6)
+      n.x = Math.min(w - half, Math.max(half, n.x))
+      n.y = Math.min(field - n.r - 30, Math.max(n.r + 44, n.y))
+    }
+    if (!moved) break
+  }
+  return out
 }
 
 export function Atlas({ onEnter }: { onEnter: (id: string, x: number, y: number) => void }) {

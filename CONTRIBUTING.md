@@ -31,8 +31,8 @@ Rules:
 
 ## Apps
 
-- **Dimensions** keeps each world's state in the URL hash, so every view can be shared. **Muncher** keeps scores in local storage. Neither sends data off the device.
-- Shared controls, the canvas plane and the engine worker are in `apps/dimensions/src/lib`. Use them so worlds look and behave alike.
+- **Everything** keeps each world's state in the URL hash, so every view can be shared. **Muncher** keeps scores in local storage. Neither sends data off the device.
+- Shared controls, the canvas plane and the engine worker are in `apps/everything/src/lib`. Use them so worlds look and behave alike.
 - Keep the four palettes and the two atmospheres in `packages/appearance` exactly as they are.
 - Check UI changes at desktop and phone widths.
 
@@ -45,4 +45,12 @@ Rules:
 
 Give the expression, the operation, the result you expected and the result you got.
 
-Record user-visible changes in `CHANGELOG.md`.
+## Releasing
+
+Record user-visible changes under `## Unreleased` in `CHANGELOG.md` as you go. To release:
+
+1. Rename that heading to the new version and date, and bump `version` in `Cargo.toml` and every `package.json`.
+2. Run `cargo update --workspace` and `npm install --package-lock-only` to update the lockfiles, then `npm run check` and `npm run build`.
+3. Merge to `main`, tag `vX.Y.Z` and publish a GitHub release with that version's CHANGELOG section as its notes.
+
+The engine reports its version through `capabilities`. The protocol version is separate and rises only on a breaking change.

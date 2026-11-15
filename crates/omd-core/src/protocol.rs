@@ -27,7 +27,7 @@ pub const MAX_REQUEST_BYTES: usize = 64 * 1024;
 const MAX_INTEGRATE_EVALUATIONS: usize = 200_000;
 const MAX_ORDER: u32 = 8;
 
-const OPS: [&str; 31] = [
+const OPS: [&str; 32] = [
     "capabilities",
     "parse",
     "simplify",
@@ -59,6 +59,7 @@ const OPS: [&str; 31] = [
     "ladder",
     "iterate",
     "zoom",
+    "zeta",
 ];
 
 /// A rewrite that met a division by zero (0/0, 1/0) is undefined, not a number.
@@ -164,6 +165,7 @@ fn run(request: &str) -> Result<Json> {
         "ladder" => crate::explore::ladder(&req),
         "iterate" => crate::explore::iterate(&req),
         "zoom" => crate::zoom::zoom(&req),
+        "zeta" => crate::zeta::zeta_op(&req),
         other => Err(Error::new(
             ErrorKind::Unsupported,
             format!("Unknown op \"{other}\""),
@@ -742,6 +744,15 @@ mod tests {
         err(
             r#"{"op":"iterate","expr":"r*x","sweep":{"param":"r","from":0,"to":1,"count":1200,"skip":2000,"keep":200}}"#,
         );
+    }
+
+    #[test]
+    fn zeta_zeros_and_their_bounds() {
+        let r = ok(r#"{"op":"zeta","zeros":3,"psi":{"to":20,"samples":16,"orders":[0,3]}}"#);
+        assert_eq!(r.get("evidence").and_then(Json::as_str), Some("numerical"));
+        err(r#"{"op":"zeta","zeros":201}"#);
+        err(r#"{"op":"zeta","zeros":3,"psi":{"orders":[4]}}"#);
+        err(r#"{"op":"zeta","psi":{"to":501}}"#);
     }
 
     #[test]

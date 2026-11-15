@@ -280,4 +280,67 @@ export const EQUATIONS: Record<string, Entry> = {
       return null
     },
   },
+  everything: {
+    about: 'A film of about nine minutes through mathematics as it was, is and will be: from the empty set, through the numbers, the continuum, the circle and the fractal, out past every finite number, to the Riemann zeros and back to nothing.',
+    act: 'Press Begin and let it run. Space pauses; the arrow keys and the marks along the thread jump between chapters; drag the thread or turn the wheel to scrub; M turns the sound off.',
+    topics: {
+      _: {
+        name: 'Nothing',
+        see: 'Dust, and then the empty set: the collection with nothing in it, written ∅.',
+        how: ['Set theory starts with no objects at all. The empty set is not nothing in the everyday sense: it is a definite thing, and every other construction in the film is built from it.'],
+        eq: ['∅ = { }'],
+        real: ['Almost all of modern mathematics can be written inside Zermelo–Fraenkel set theory, whose only starting object is ∅.'],
+      },
+      one: {
+        name: 'One',
+        see: 'Each number drawn as the set of all numbers before it, so circles nest inside circles. Each new number sounds the next harmonic of A, n × 55 Hz.',
+        eq: ['0 = ∅', '1 = {∅}', '2 = {∅, {∅}}', 'n + 1 = n ∪ {n}'],
+        how: ['This is von Neumann’s construction. The number n is a set with exactly n members, so counting and collecting become the same act.', 'The axiom of infinity says the process can be completed: there is a set containing every one of them, which the film meets again as ω.'],
+      },
+      primes: {
+        name: 'Primes',
+        see: 'The Sacks spiral: n is placed at radius √n and angle 2π√n, so the perfect squares line up along one ray. Primes glow; composites fade as the count grows to 250,000.',
+        eq: ['r = √n, θ = 2π√n', 'π(x) ~ x / ln x'],
+        how: ['Every whole number above 1 factors into primes in exactly one way, which is why they are called the atoms of arithmetic.', 'The bright curves are quadratic polynomials such as n² + n + 41 that happen to produce many primes. Why some are richer in primes than others is still largely conjecture.', 'The counts are exact: the engine sieves every number up to 250,000.'],
+        real: ['Internet encryption rests on how hard it is to undo a product of two large primes.'],
+      },
+      continuum: {
+        name: 'The continuum',
+        see: 'The number line closing in on √2. Every fraction in view is marked, taller for smaller denominators; the labelled ones are the best approximations, 7/5, 17/12, 41/29 and on. Then the digits of π, and Cantor’s diagonal.',
+        eq: ['p² = 2q² has no solution in whole numbers', 'pₙ₊₁/qₙ₊₁ = (pₙ + 2qₙ)/(pₙ + qₙ)'],
+        how: ['However far you zoom, fractions are dense: there is one between any two points. Yet they are countable, and the irrationals are not, so a point chosen at random is irrational with probability 1.', 'Cantor’s diagonal: given any list of decimals, change the n-th digit of the n-th row. The result differs from every row, so the list was incomplete.', 'The digits of π are exact, from Ramanujan’s series in the engine.'],
+      },
+      circle: {
+        name: 'The circle',
+        see: 'The number line bends until it closes into the unit circle, with each point s landing at angle s. The complex plane opens around it, multiplication by i turns a quarter, and walking a distance π around the circle reaches −1.',
+        eq: ['e^{iθ} = cos θ + i sin θ', 'e^{iπ} + 1 = 0'],
+        how: ['Multiplying by e^{iθ} rotates by θ. Since i is a quarter turn, i² is a half turn: −1.', 'Euler’s identity links e from growth, i from algebra, π from geometry, and 1 and 0 from counting.'],
+        real: ['Alternating current, quantum states and every Fourier transform are written with e^{iθ}.'],
+      },
+      detail: {
+        name: 'Detail',
+        see: 'The Mandelbrot set: the points c for which repeating z ↦ z² + c from z = 0 never escapes. The camera dives a hundred billion times into the valley between the main cardioid and its largest bulb.',
+        eq: ['z₀ = 0, zₙ₊₁ = zₙ² + c', 'c is in the set when |zₙ| stays ≤ 2 for ever'],
+        how: ['Past a magnification of about 10⁶ ordinary floating point runs out of digits. The sky computes one reference orbit at full precision and, for each pixel, only the small difference from it, which keeps the picture sharp much deeper.', 'The picture is sampled: each pixel is tested for a finite number of steps, so points that escape very slowly are shown as inside.'],
+        real: ['Shishikura proved the boundary has Hausdorff dimension 2: it is as wiggly as a curve can be.'],
+      },
+      scale: {
+        name: 'Scale',
+        see: 'Ever larger numbers flying past: powers of ten, a googolplex, towers of exponents, Graham’s number, TREE(3), then the infinite ordinals ω, ω + 1, …, ε₀ and the cardinals ℵ₀ and 2^ℵ₀. The tone underneath rises for ever without getting higher.',
+        eq: ['a↑↑b = a^a^…^a, b times', '3↑↑↑3 = 3↑↑(3↑↑3)', 'ε₀ = ω^ω^ω^…', '2^ℵ₀ > ℵ₀'],
+        how: ['Knuth’s arrows each iterate the one before: multiplication repeats addition, powers repeat multiplication, towers repeat powers.', 'Ordinals continue counting past every finite number; cardinals measure size. Cantor’s theorem says every set has strictly more subsets than members, so there is no largest infinity.', 'The sound is a Shepard–Risset glissando: octaves that fade in at the bottom and out at the top, so it seems to climb for ever.'],
+      },
+      unknown: {
+        name: 'The unknown',
+        see: 'The first 200 zeros of the Riemann zeta function rising on the critical line, each of the first twelve ringing at a pitch set by its height. Then the prime-power staircase ψ(x), and the explicit formula rebuilding it from more and more zeros.',
+        eq: ['ζ(s) = Σ 1/nˢ', 'ψ(x) = Σ_{pᵏ ≤ x} ln p', 'ψ(x) = x − Σ_ρ x^ρ/ρ − ln 2π − ½ ln(1 − x⁻²)'],
+        how: ['The engine finds each zero ½ + iγ by watching Hardy’s Z function change sign and bisecting. The zeros are located numerically, not proved.', 'Each pair of zeros adds one wave to the formula. With none, ψ is a smooth line; with 200 the steps at each prime power appear.', 'The Riemann hypothesis says every nontrivial zero has real part ½. It is unproved, with a million-dollar prize.'],
+        real: ['Gödel’s incompleteness theorems show that any consistent system strong enough for arithmetic has true statements it cannot prove.'],
+      },
+      return: {
+        name: 'Everything',
+        see: 'Everything gathering back into the empty set.',
+      },
+    },
+  },
 }
