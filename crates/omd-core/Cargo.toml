@@ -4,5 +4,6 @@ description = "Expression parsing, exact rationals, symbolic differentiation and
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 
 [dependencies]

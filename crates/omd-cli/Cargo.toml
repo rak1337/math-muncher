@@ -4,6 +4,7 @@ description = "Headless omd-core consumer: one JSON request per stdin line, one 
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 
 [[bin]]
 name = "omd"
