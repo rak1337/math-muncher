@@ -55,6 +55,9 @@ export const DISCOVERIES: Record<string, { world: string; label: string }> = {
   'ramanujan.all': { world: 'ramanujan', label: 'Opened all five of Ramanujan’s finds' },
   'ramanujan.three': { world: 'ramanujan', label: 'Found a number that is two cubes three ways' },
   'ramanujan.hundred': { world: 'ramanujan', label: 'Summed π past a hundred decimals' },
+  'everything.end': { world: 'everything', label: 'Went through everything' },
+  'everything.deep': { world: 'everything', label: 'Fell ten billion times into the Mandelbrot set' },
+  'everything.zeros': { world: 'everything', label: 'Heard the Riemann zeros ring' },
   'ramanujan.sharp': { world: 'ramanujan', label: 'Cut the sum sharply and lost the −1/12' },
 }
 

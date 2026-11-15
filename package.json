@@ -7,10 +7,10 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "npm run dev:dimensions",
-    "dev:dimensions": "npm run build:wasm && npm run dev -w @omd/dimensions",
+    "dev": "npm run dev:everything",
+    "dev:everything": "npm run build:wasm && npm run dev -w @omd/everything",
     "dev:muncher": "npm run build:wasm && npm run dev -w @omd/muncher",
-    "build": "npm run build:wasm && npm run build -w @omd/dimensions -w @omd/muncher",
+    "build": "npm run build:wasm && npm run build -w @omd/everything -w @omd/muncher",
     "build:wasm": "node scripts/build-wasm.mjs",
     "check": "cargo fmt --all --check && cargo clippy --workspace --all-targets --locked -- -D warnings && npm test && npm run typecheck",
     "test": "cargo test --workspace --locked && npm run build:wasm && npm test -w @omd/math-core",

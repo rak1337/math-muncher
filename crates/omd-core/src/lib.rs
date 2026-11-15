@@ -38,6 +38,7 @@ pub mod rational;
 pub mod series;
 pub mod simplify;
 pub mod wave;
+pub mod zeta;
 pub mod zoom;
 
 pub use error::{Error, ErrorKind, Result};

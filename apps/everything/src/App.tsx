@@ -30,7 +30,7 @@ export function App() {
 
   useEffect(() => {
     if (world) visit(world)
-    document.title = world ? `${byId(world)!.name} · Dimensions` : 'Dimensions'
+    document.title = world && world !== 'everything' ? `${byId(world)!.name} · Everything` : 'Everything'
   }, [world])
 
   useEffect(() => {
@@ -75,7 +75,7 @@ export function App() {
               >
                 <img src="/mark.svg" alt="" width="26" height="26" />
               </a>
-              <h1>{world ? byId(world)!.name : 'Dimensions'}</h1>
+              <h1>{world ? byId(world)!.name : 'Everything'}</h1>
             </div>
             <div className="tool-slot" ref={setSlot} />
             <div className="bar-end">

@@ -618,8 +618,20 @@ export interface Ops {
   ladder: [LadderRequest, LadderResult]
   iterate: [IterateRequest, IterateResult]
   zoom: [ZoomRequest, ZoomResult]
+  zeta: [ZetaRequest, ZetaResult]
 }
 
+
+/** Zeros ½ + iγ of ζ on the critical line, and ψ(x) rebuilt from them. */
+export interface ZetaRequest {
+  zeros?: number
+  psi?: { to?: number; samples?: number; orders?: number[] }
+}
+export interface ZetaResult {
+  zeros: number[]
+  psi?: { x: number[]; exact: number[]; orders: number[]; waves: number[][] }
+  evidence: 'numerical'
+}
 
 export type Op = keyof Ops
 export type RequestOf<O extends Op> = Ops[O][0]
