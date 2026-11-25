@@ -5,6 +5,7 @@
 ### Everything
 
 - The Workbench puts the origin in the middle of the plot, so the axes always cross at the centre. The window widens to keep each curve's roots and turning points in view.
+- The Everything node in the atlas is the same size as the other worlds; it still sits at the centre.
 
 ## 0.3.0 (2026-11-25)
 
