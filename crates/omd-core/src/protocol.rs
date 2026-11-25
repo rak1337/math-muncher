@@ -27,7 +27,7 @@ pub const MAX_REQUEST_BYTES: usize = 64 * 1024;
 const MAX_INTEGRATE_EVALUATIONS: usize = 200_000;
 const MAX_ORDER: u32 = 8;
 
-const OPS: [&str; 32] = [
+const OPS: [&str; 34] = [
     "capabilities",
     "parse",
     "simplify",
@@ -36,6 +36,8 @@ const OPS: [&str; 32] = [
     "evaluate",
     "sample",
     "integrate",
+    "antiderivative",
+    "limit",
     "analyze",
     "equivalent",
     "study",
@@ -142,6 +144,8 @@ fn run(request: &str) -> Result<Json> {
         "evaluate" => evaluate(&req),
         "sample" => sample(&req),
         "integrate" => integral(&req),
+        "antiderivative" => antiderivative(&req),
+        "limit" => limit(&req),
         "analyze" => analyze(&req),
         "equivalent" => equiv(&req),
         "study" => study(&req),
@@ -362,6 +366,88 @@ fn derive(req: &Json) -> Result<Json> {
         .set("evidence", "exact")
         .set("note", derivative_note(&e))
         .build())
+}
+
+fn antiderivative(req: &Json) -> Result<Json> {
+    let e = expr(req, "expr")?;
+    let v = var(req)?;
+    let a = crate::antiderivative::antiderivative(&e, &v)?;
+    let note = if a.uses_log_abs {
+        "Add a constant. On each interval where the integrand is continuous the constant can differ."
+    } else {
+        "Add a constant."
+    };
+    Ok(Json::obj()
+        .set("antiderivative", formatted(&a.expr))
+        .set("evidence", "exact")
+        .set(
+            "check",
+            match a.check {
+                crate::antiderivative::Check::Symbolic => "symbolic",
+                crate::antiderivative::Check::Numerical => "numerical",
+            },
+        )
+        .set("note", note)
+        .build())
+}
+
+fn limit(req: &Json) -> Result<Json> {
+    use crate::limit::{Check, Lim, Point, Side};
+    let e = expr(req, "expr")?;
+    let v = var(req)?;
+    let at = match req.get("at") {
+        Some(Json::Num(x)) if x.is_finite() => Point::Finite(parse(&format!("{x}"))?),
+        Some(Json::Str(s)) => match s.trim() {
+            "inf" | "+inf" | "infinity" | "∞" | "+∞" => Point::PosInf,
+            "-inf" | "-infinity" | "-∞" => Point::NegInf,
+            other => Point::Finite(parse(other)?),
+        },
+        _ => {
+            return Err(Error::invalid(
+                "\"at\" must be a number, a constant such as \"pi/2\", or \"inf\" / \"-inf\"",
+            ));
+        }
+    };
+    let side = match req.get("side").and_then(Json::as_str) {
+        None | Some("both") => Side::Both,
+        Some("left") => Side::Left,
+        Some("right") => Side::Right,
+        Some(_) => {
+            return Err(Error::invalid(
+                "\"side\" must be \"both\", \"left\" or \"right\"",
+            ));
+        }
+    };
+    let r = crate::limit::limit(&e, &v, &at, side)?;
+    let one = |l: &Lim| match l {
+        Lim::Val(x) => Json::obj()
+            .set("kind", "finite")
+            .set("value", formatted(x))
+            .set("approx", l.approx())
+            .build(),
+        Lim::PosInf => Json::obj()
+            .set("kind", "infinite")
+            .set("sign", 1i64)
+            .build(),
+        Lim::NegInf => Json::obj()
+            .set("kind", "infinite")
+            .set("sign", -1i64)
+            .build(),
+    };
+    let mut out = Json::obj()
+        .set("limit", r.limit.as_ref().map(one))
+        .set("evidence", "exact")
+        .set(
+            "check",
+            match r.check {
+                Check::Numerical => "numerical",
+                Check::None => "none",
+            },
+        );
+    if let Some((left, right)) = &r.sides {
+        out = out.set("left", one(left)).set("right", one(right));
+    }
+    Ok(out.build())
 }
 
 fn evaluate(req: &Json) -> Result<Json> {
@@ -692,6 +778,31 @@ mod tests {
         let r = ok(r#"{"op":"integrate","expr":"x^2","from":0,"to":3}"#);
         assert!((r.get("value").unwrap().as_f64().unwrap() - 9.0).abs() < 1e-10);
         let e = err(r#"{"op":"integrate","expr":"1/x","from":-1,"to":1}"#);
+        assert_eq!(e.get("kind").unwrap().as_str(), Some("undefined"));
+    }
+
+    #[test]
+    fn antiderivatives_are_checked_or_refused() {
+        let r = ok(r#"{"op":"antiderivative","expr":"x e^(x^2)"}"#);
+        assert_eq!(r.get("evidence").unwrap().as_str(), Some("exact"));
+        assert!(r.get("check").unwrap().as_str().is_some());
+        let e = err(r#"{"op":"antiderivative","expr":"e^(x^2)"}"#);
+        assert_eq!(e.get("kind").unwrap().as_str(), Some("unsupported"));
+    }
+
+    #[test]
+    fn limits_report_both_sides() {
+        let r = ok(r#"{"op":"limit","expr":"sin(x)/x","at":0}"#);
+        assert_eq!(text(r.get("limit").unwrap(), "value"), "1");
+        let r = ok(r#"{"op":"limit","expr":"1/x","at":0}"#);
+        assert_eq!(r.get("limit"), Some(&Json::Null));
+        assert_eq!(
+            r.get("right").unwrap().get("sign").unwrap().as_f64(),
+            Some(1.0)
+        );
+        let r = ok(r#"{"op":"limit","expr":"(1 + 1/x)^x","at":"inf"}"#);
+        assert_eq!(text(r.get("limit").unwrap(), "value"), "e");
+        let e = err(r#"{"op":"limit","expr":"ln x","at":0}"#);
         assert_eq!(e.get("kind").unwrap().as_str(), Some("undefined"));
     }
 

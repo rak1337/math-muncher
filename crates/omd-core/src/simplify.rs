@@ -421,8 +421,9 @@ fn factor_class(e: &Expr) -> u8 {
         Expr::Rat(_) | Expr::Float(_) => 0,
         Expr::Const(_) => 1,
         Expr::Var(_) => 2,
-        Expr::Pow(b, _) => factor_class(b).max(2),
-        Expr::Func(..) => 3,
+        // x^2 sits with the variables; e^(-x^2) and 2^x sit with the functions.
+        Expr::Pow(b, x) if Num::of(x).is_some() => factor_class(b).max(2),
+        Expr::Pow(..) | Expr::Func(..) => 3,
         Expr::Add(_) => 4,
         Expr::Mul(_) => 5,
     }
@@ -517,6 +518,8 @@ mod tests {
         assert_eq!(s("ln(exp(x))"), "x");
         assert_eq!(s("sin(pi) + cos(pi) + sin(pi/2)"), "0");
         assert_eq!(s("0.1 + 0.2"), "3/10");
+        assert_eq!(s("e^(-x^2)*x*c*(-2)"), "-2c*x*e^(-x^2)");
+        assert_eq!(s("sin(x)*2^x*x^2"), "x^2*2^x*sin(x)");
     }
 
     #[test]

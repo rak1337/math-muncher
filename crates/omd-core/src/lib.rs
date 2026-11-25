@@ -11,6 +11,7 @@
 //! The [`protocol`] module exposes everything through one versioned JSON request/response
 //! function, which is what the WebAssembly build and the `omd` CLI use.
 
+pub mod antiderivative;
 pub mod calculus;
 pub mod chance;
 pub mod complex;
@@ -22,6 +23,7 @@ pub mod expr;
 pub mod field;
 pub mod fractal;
 pub mod json;
+pub mod limit;
 pub mod linalg;
 pub mod morse;
 pub mod muncher;

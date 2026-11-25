@@ -70,6 +70,8 @@
 .card h2{margin:0;font-size:34px;font-weight:600;letter-spacing:-.02em}
 .card p{margin:0}
 .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.daily{display:inline-flex;align-items:center;gap:10px}
+.daily small{font:400 12px/1 var(--mono);color:var(--faint)}
 .missed{display:grid;gap:8px;justify-items:center}
 .missed>.muted{font-size:13px}
 .missed>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}

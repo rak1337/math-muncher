@@ -28,7 +28,7 @@ The engine won't let you treat `sqrt(x^2)` and `x` as the same thing: it gives y
 
 | | Folder | What it is |
 | --- | --- | --- |
-| **Engine** | [`crates/omd-core`](crates/omd-core) | About 12k lines of Rust with no dependencies, 32 operations behind one JSON protocol, and a 572 KiB WebAssembly build. |
+| **Engine** | [`crates/omd-core`](crates/omd-core) | About 12k lines of Rust with no dependencies, 34 operations behind one JSON protocol, and a 633 KiB WebAssembly build. |
 | <img src="apps/everything/public/mark.svg" width="20" alt=""> **Everything** | [`apps/everything`](apps/everything) | An atlas of interactive worlds with a scored film, *Everything*, at the centre. |
 | <img src="apps/muncher/public/mark.svg" width="20" alt=""> **Muncher** | [`apps/muncher`](apps/muncher) | A timed tile game: eat every tile equal to the target before the clock runs out. |
 
@@ -109,7 +109,7 @@ let reply = omd_core::protocol::handle(r#"{"op":"equivalent","a":"(x+1)^2","b":"
 | Area | Operations |
 | --- | --- |
 | Core | `parse`, `simplify`, `expand`, `derive` (up to order 8), `evaluate`, `equivalent`, `capabilities` |
-| Calculus | `integrate` (adaptive quadrature), `analyze` (roots and extrema), `study`, `taylor`, `riemann`, `ladder`, `zoom` (L'Hôpital, tangents, squeeze, chain rule, Newton) |
+| Calculus | `antiderivative` (symbolic, checked by differentiating back), `limit` (exact, one- and two-sided), `integrate` (adaptive quadrature), `analyze` (roots and extrema), `study`, `taylor`, `riemann`, `ladder`, `zoom` (L'Hôpital, tangents, squeeze, chain rule, Newton) |
 | Plotting and fields | `sample`, `grid`, `contour`, `parametric`, `ode` (RK4), `iterate` (orbits, bifurcation, Lyapunov) |
 | Complex and Fourier | `complex.grid`, `complex.contour` (residues by winding), `fourier` (series and epicycles), `fractal` |
 | Algebra and number | `matrix` (exact det, inverse, characteristic polynomial), `number` (gcd, CRT, factoring, partitions, taxicab numbers, Ramanujan's π), `zeta` (Riemann zeros and the explicit formula) |
@@ -200,7 +200,7 @@ To deploy by hand, run `npm run build`, then `npx wrangler deploy` from the app'
 
 ## Status
 
-The latest release is [0.2.0](CHANGELOG.md#020-2026-11-15), and the project is under active development. [HANDOFF.md](HANDOFF.md) holds the current state, what hasn't been verified (real phones, Safari and Firefox, production deploys) and what's next. [CHANGELOG.md](CHANGELOG.md) records user-visible changes. The previous version of the project (OCR, a Python kernel and research workspaces) is kept at the Git tag `legacy-v1`.
+The latest release is [0.3.0](CHANGELOG.md#030-2026-11-25), and the project is under active development. [HANDOFF.md](HANDOFF.md) holds the current state, what hasn't been verified (real phones, Safari and Firefox, production deploys) and what's next. [CHANGELOG.md](CHANGELOG.md) records user-visible changes. The previous version of the project (OCR, a Python kernel and research workspaces) is kept at the Git tag `legacy-v1`.
 
 ## Licence
 

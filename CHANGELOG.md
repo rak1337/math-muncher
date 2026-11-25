@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.0 (2026-11-25)
+
+The engine learns symbolic antiderivatives and exact limits, Muncher gets a daily game, and the Workbench frames and labels whatever you type.
+
+### Engine
+
+- **`antiderivative`**: symbolic integrals by linearity, a table of elementary forms, substitution, integration by parts and rational functions with denominators of degree at most 2. Every answer is checked by differentiating it back; anything that fails the check, or is outside the rules, is an `unsupported` error rather than a guess.
+- **`limit`**: exact one- and two-sided limits at a point or at ±∞, by continuity, L'Hôpital's rule and rewrites of 0·∞, ∞ − ∞ and 1^∞. Both sides are reported when they differ; a side outside the domain is `undefined`; each answer is cross-checked against samples near the point.
+- `analyze` no longer misses a turning point whose slope is exactly zero on a grid point, such as both turning points of `x^3 - 3x + 5` on [−10, 10].
+- Products and sums print in a canonical order: numbers first, then variables and their powers, then other powers and functions (`-2c*x*e^(-x^2)`). Unsimplified input still prints as typed, so `1/2*4` stays `1/2*4`.
+
+### Muncher
+
+- **Daily**: one mixed game a day, the same for everyone. The seed comes from the UTC date, so no server is needed. The menu shows today's best.
+
+### Everything
+
+- On phones the Curves area readout takes two lines instead of four, and the Workbench plot keeps clear of the world crossings.
+- The Workbench centres any equation, typed or picked, on its roots and turning points, and keeps it centred when the window resizes. A pole such as `1/x` no longer flattens the curve. **Centre** brings the curve back after panning or zooming.
+- Each Workbench curve carries its equation beside it, in the curve's colour. When A and B are proven equal, one label reads `A = B`. A window much taller than it is wide is cut down, so a steep curve paired with a gentle one no longer squeezes both into a line.
+
 ## 0.2.0 (2026-11-15)
 
 Dimensions grew into **Everything**, an atlas of 24 worlds at everything.rakshak.dev with a scored film at its centre, and the engine gained the operations behind them.

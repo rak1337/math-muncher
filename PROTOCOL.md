@@ -45,6 +45,8 @@ The engine has one entry point: `handle(request: string) -> string`.
 | `evaluate` | `expr`, `var?`, `env?` | `value`, plus `exact` when rational | exact or numerical |
 | `sample` | `expr`, `from`, `to`, `samples?`, `budget?`, `yRange?` | `segments` (flat `[x0,y0,x1,y1,…]` polylines), `breaks`, `truncated` | sampled |
 | `integrate` | `expr`, `from`, `to`, `tolerance?` | `value`, `errorEstimate`, `converged`, `subintervals` | numerical |
+| `antiderivative` | `expr`, `var?` | `antiderivative` Formatted, `check` (`symbolic` or `numerical`: how differentiating the answer back was confirmed), `note` | exact |
+| `limit` | `expr`, `var?`, `at` (a number, a constant such as `"pi/2"`, or `"inf"` / `"-inf"`), `side?` (`both`, `left`, `right`) | `limit` Value or `null` when the sides differ; `left` and `right` for a two-sided limit at a finite point; `check` (`numerical` when samples near the point agree, `none` when they overflowed). A Value is `{kind: "finite", value, approx}` or `{kind: "infinite", sign}` | exact |
 | `analyze` | `expr`, `from`, `to` | `roots`, `extrema` (`kind` is minimum or maximum), `grid` | sampled |
 | `equivalent` | `a`, `b` | `verdict`: `identical` (exact), `different` with a witness point (numerical), `agrees` or `inconclusive` (sampled) | varies |
 | `study` | `expr`, `from`, `to`, `area?` `[a,b]`, sampling fields | one view: expression, derivative, both curves, features and the optional integral | mixed |
@@ -96,6 +98,10 @@ Call `capabilities` to read the current limits:
 - derivative order up to 8.
 
 Improper integrals are out of scope: any non-finite sample is an `undefined` error.
+
+`antiderivative` uses linearity, a table of elementary forms, substitution, integration by parts and rational functions with denominators of degree at most 2, within 4,000 steps. Every answer is differentiated back and compared with the integrand; an answer that fails, or a form outside the rules (such as `e^(x^2)`), is an `unsupported` error.
+
+`limit` reduces every limit to a one-sided limit at 0⁺ and uses continuity, L'Hôpital's rule (8 rounds), and rewrites of 0·∞, ∞ − ∞ and 1^∞, within 3,000 steps. A side where the expression is undefined is an `undefined` error, and an oscillating form such as `sin(1/x)` is `unsupported`. The exact answer is withheld if samples near the point contradict it.
 
 ## Versioning
 

@@ -188,6 +188,9 @@ button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent
   .atlas-bar{bottom:max(12px,env(safe-area-inset-bottom))}
   .toasts{top:102px;bottom:auto;left:12px;right:64px;translate:none;justify-items:start}
   .readout{left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));max-width:none}
+  .line:has(>.area){flex-wrap:nowrap}
+  .area{flex:1 1 auto;min-width:0}
+  .bound{width:64px}
   .line{font-size:16px}
   .line .math{font-size:19px}
   .mono{font-size:15px}
@@ -195,6 +198,9 @@ button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent
   .param input[type=range]{width:110px}
   .doors{top:6px;right:4px;gap:0}
   .door{width:46px;height:46px}
+  /* Keep the Workbench plot clear of the doors; the cards below use the full width. */
+  .bench{padding-right:50px}
+  .bench .cards{margin-right:-50px}
 }
 /* The guide */
 .bar-end{display:flex;align-items:center;gap:2px}

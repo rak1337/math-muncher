@@ -284,6 +284,18 @@ pub fn features(
     let mut turning = Vec::new();
     for i in 0..GRID {
         let (x0, x1, d0, d1) = (xs[i], xs[i + 1], ds[i], ds[i + 1]);
+        // A slope of exactly zero on a grid point turns there if its neighbours disagree.
+        if d0 == 0.0 && i > 0 && ds[i - 1].is_finite() && d1.is_finite() && ds[i - 1] * d1 < 0.0 {
+            if push_unique(&mut turning, x0, tol_x) {
+                let kind = if ds[i - 1] > 0.0 {
+                    Kind::Maximum
+                } else {
+                    Kind::Minimum
+                };
+                out.extrema.push((x0, 0.0, kind));
+            }
+            continue;
+        }
         if !(d0.is_finite() && d1.is_finite()) || d0 * d1 >= 0.0 {
             continue;
         }
@@ -430,5 +442,11 @@ mod tests {
         assert!(features(&p, &d, &[0.0], 0, -2.0, 2.1).roots.is_empty());
         let (p, d) = prog("abs(x)");
         assert_eq!(features(&p, &d, &[0.0], 0, -2.0, 2.1).extrema.len(), 1);
+        // Both turning points of this cubic land exactly on the grid.
+        let (p, d) = prog("x^3 - 3x + 5");
+        let f = features(&p, &d, &[0.0], 0, -10.0, 10.0);
+        assert_eq!(f.extrema.len(), 2);
+        assert!((f.extrema[0].0 + 1.0).abs() < 1e-9 && f.extrema[0].2 == Kind::Maximum);
+        assert!((f.extrema[1].1 - 3.0).abs() < 1e-9 && f.extrema[1].2 == Kind::Minimum);
     }
 }

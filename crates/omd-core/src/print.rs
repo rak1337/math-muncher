@@ -157,6 +157,15 @@ fn product(fs: &[Expr]) -> L {
     let mut negative = false;
     let mut num = Vec::new();
     let mut den = Vec::new();
+    // A number after the first factor means the product is unsimplified input, so it
+    // prints left to right as written: 1/2·4, not 4/2.
+    if fs
+        .iter()
+        .skip(1)
+        .any(|f| matches!(f, Expr::Rat(_) | Expr::Float(_)))
+    {
+        return as_written(fs);
+    }
     for (i, f) in fs.iter().enumerate() {
         match f {
             Expr::Rat(q) if i == 0 => {
@@ -202,6 +211,46 @@ fn product(fs: &[Expr]) -> L {
         L::Neg(Box::new(body))
     } else {
         body
+    }
+}
+
+fn reciprocal(f: &Expr) -> Option<Expr> {
+    match f {
+        Expr::Pow(b, x) if x.as_rat().is_some_and(|q| q.is_negative()) => {
+            let k = x.as_rat().expect("rat").neg();
+            Some(if k.is_one() {
+                (**b).clone()
+            } else {
+                Expr::pow((**b).clone(), Expr::Rat(k))
+            })
+        }
+        _ => None,
+    }
+}
+
+fn as_written(fs: &[Expr]) -> L {
+    let mut row: Vec<L> = Vec::with_capacity(fs.len());
+    for f in fs {
+        match (reciprocal(f), row.pop()) {
+            (Some(d), Some(last)) => row.push(L::Frac(Box::new(last), Box::new(factor(&d)))),
+            (Some(d), None) => {
+                row.push(L::Frac(Box::new(L::Num("1".into())), Box::new(factor(&d))))
+            }
+            (None, last) => {
+                let first = last.is_none();
+                row.extend(last);
+                row.push(match f {
+                    Expr::Rat(q) if first => rat(*q),
+                    Expr::Rat(q) if !q.is_int() || q.is_negative() => L::Paren(Box::new(rat(*q))),
+                    _ => factor(f),
+                });
+            }
+        }
+    }
+    if row.len() == 1 {
+        row.pop().expect("one")
+    } else {
+        L::Product(row)
     }
 }
 
@@ -559,6 +608,8 @@ mod tests {
     #[test]
     fn raw_layout_keeps_what_was_typed() {
         assert_eq!(to_text(&parse("3*4 - 12/4").unwrap()), "3*4 - 12/4");
+        assert_eq!(to_text(&parse("1/2*4").unwrap()), "1/2*4");
+        assert_eq!(to_text(&parse("x/2").unwrap()), "x/2");
         assert_eq!(
             to_latex(&parse("1/2 + x^2").unwrap()),
             "\\frac{1}{2} + x^{2}"
