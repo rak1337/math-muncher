@@ -12,7 +12,7 @@ import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Problem, Sep, Slider, Tools, useInks } from '../lib/ui.tsx'
 import { MathView } from '../lib/Math.tsx'
-import { bounds, fmt, type View } from '../lib/view.ts'
+import { bounds, fmt, toPx, type Size, type View } from '../lib/view.ts'
 
 type Box = [number, number, number, number]
 
@@ -27,6 +27,46 @@ const EXAMPLES: { a: string; b: string; frame: Box }[] = [
   { a: '(x + 2)^3', b: 'x^3 + 6x^2 + 12x + 8', frame: [-5, 1, -9, 9] },
   { a: 'sin(2x)', b: '2 sin(x) cos(x)', frame: [-5, 5, -3, 3] },
 ]
+
+type Rect = [number, number, number, number]
+
+/**
+ * Writes `text` beside its curve, at the visible sample nearest `tx` across the plot, on a
+ * plate so the grid doesn't run through it. Skips spots that would cover `avoid`.
+ * Returns where it went, or null when no part of the curve is on screen.
+ */
+function labelCurve(g: CanvasRenderingContext2D, view: View, size: Size, segs: number[][], text: string, ink: string, plate: string, tx: number, avoid: Rect | null): Rect | null {
+  const label = text.length > 32 ? `${text.slice(0, 31)}…` : text
+  g.font = '500 15px ui-sans-serif, system-ui, sans-serif'
+  const w = g.measureText(label).width + 14
+  const h = 24
+  let best: Rect | null = null
+  let gap = Infinity
+  for (const s of segs) {
+    for (let i = 0; i + 1 < s.length; i += 2) {
+      const [x, y] = toPx(view, size, s[i], s[i + 1])
+      // Clear of the axis labels on the left and the world crossings on the right.
+      if (x < 40 || x + 10 + w > size.w - 64) continue
+      const top = y - h - 10 >= 8 ? y - h - 10 : y + 10
+      if (top < 8 || top + h > size.h - 30) continue
+      const r: Rect = [x + 10, top, w, h]
+      if (avoid && r[0] < avoid[0] + avoid[2] && avoid[0] < r[0] + w && r[1] < avoid[1] + avoid[3] && avoid[1] < r[1] + h) continue
+      const d = Math.abs(x - tx)
+      if (d < gap) [gap, best] = [d, r]
+    }
+  }
+  if (!best) return null
+  const [x, y] = best
+  g.fillStyle = plate
+  g.beginPath()
+  g.roundRect(x, y, w, h, 6)
+  g.fill()
+  g.fillStyle = ink
+  g.textAlign = 'left'
+  g.textBaseline = 'middle'
+  g.fillText(label, x + 7, y + h / 2 + 1)
+  return best
+}
 
 /**
  * A window around a curve's roots and turning points. The plot keeps one scale on both axes,
@@ -65,6 +105,15 @@ async function frameFor(exprs: string[]): Promise<Box | null> {
   // but never the roots and turning points themselves.
   for (const p of points) if (Number.isFinite(p.y)) [y0, y1] = [Math.min(y0, p.y), Math.max(y1, p.y)]
   if (y1 - y0 < reach) [y0, y1] = [(y0 + y1 - reach) / 2, (y0 + y1 + reach) / 2]
+  // The axes share one scale, so a window much taller than it is wide squeezes everything
+  // into a line. Past that, centre on the roots and turning points and let steep sides leave.
+  const tall = 4 * reach
+  if (y1 - y0 > tall) {
+    const fy = points.map((p) => p.y).filter(Number.isFinite)
+    const c = fy.length ? (Math.min(...fy) + Math.max(...fy)) / 2 : ys[Math.floor(ys.length / 2)]
+    const span = Math.max(tall, fy.length ? Math.max(...fy) - Math.min(...fy) : 0)
+    ;[y0, y1] = [c - span / 2, c + span / 2]
+  }
   // Keep the x-axis in sight when it is close.
   if (y0 > 0 && y0 < y1 - y0) y0 = 0
   if (y1 < 0 && -y1 < y1 - y0) y1 = 0
@@ -221,6 +270,14 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
       g.strokeStyle = css(inks.cool)
       g.lineWidth = 2.2
       g.stroke()
+    }
+    const plate = css(inks.base, 0.82)
+    const ta = cards.pretty?.text
+    const tb = cards.prettyB?.text
+    if (curves.a && ta) {
+      const text = f > 0.5 && tb ? `${ta} = ${tb}` : ta
+      const at = labelCurve(g, view, half, curves.a.segments, text, css(inks.cool), plate, half.w * 0.7, null)
+      if (curves.b && tb && f <= 0.5) labelCurve(g, view, half, curves.b.segments, tb, css(inks.warm), plate, half.w * 0.35, at)
     }
   })
 

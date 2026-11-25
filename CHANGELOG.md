@@ -17,6 +17,7 @@
 
 - On phones the Curves area readout takes two lines instead of four, and the Workbench plot keeps clear of the world crossings.
 - The Workbench centres any equation, typed or picked, on its roots and turning points, and keeps it centred when the window resizes. A pole such as `1/x` no longer flattens the curve. **Centre** brings the curve back after panning or zooming.
+- Each Workbench curve carries its equation beside it, in the curve's colour. When A and B are proven equal, one label reads `A = B`. A window much taller than it is wide is cut down, so a steep curve paired with a gentle one no longer squeezes both into a line.
 
 ## 0.2.0 (2026-11-15)
 
