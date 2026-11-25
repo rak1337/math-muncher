@@ -520,6 +520,20 @@ export interface ZoomNewton {
 
 export type ZoomResult = ZoomRatio | ZoomStraight | ZoomSqueeze | ZoomChain | ZoomNewton
 
+export type LimitValue =
+  | { kind: 'finite'; value: Formatted; approx: number }
+  | { kind: 'infinite'; sign: 1 | -1 }
+
+export interface Limit {
+  /** null when the one-sided limits differ. */
+  limit: LimitValue | null
+  /** Present for a two-sided limit at a finite point. */
+  left?: LimitValue
+  right?: LimitValue
+  evidence: 'exact'
+  check: 'numerical' | 'none'
+}
+
 export interface Ops {
   capabilities: [{}, Capabilities]
   parse: [{ expr: string }, { expr: Formatted; variables: string[] }]
@@ -535,6 +549,14 @@ export interface Ops {
   ]
   sample: [Base & Sampling & { expr: string }, Curve]
   integrate: [Base & Range & { expr: string; tolerance?: number }, Integral]
+  antiderivative: [
+    Base & { expr: string },
+    { antiderivative: Formatted; evidence: 'exact'; check: 'symbolic' | 'numerical'; note: string },
+  ]
+  limit: [
+    Base & { expr: string; at: number | string; side?: 'both' | 'left' | 'right' },
+    Limit,
+  ]
   analyze: [Base & Range & { expr: string }, Features]
   equivalent: [Base & { a: string; b: string }, Verdict]
   study: [Base & Sampling & { expr: string; area?: [number, number] }, Study]

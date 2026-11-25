@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Engine
+
+- **`antiderivative`**: symbolic integrals by linearity, a table of elementary forms, substitution, integration by parts and rational functions with denominators of degree at most 2. Every answer is checked by differentiating it back; anything that fails the check, or is outside the rules, is an `unsupported` error rather than a guess.
+- **`limit`**: exact one- and two-sided limits at a point or at ±∞, by continuity, L'Hôpital's rule and rewrites of 0·∞, ∞ − ∞ and 1^∞. Both sides are reported when they differ; a side outside the domain is `undefined`; each answer is cross-checked against samples near the point.
+- Products and sums print in a canonical order: numbers first, then variables and their powers, then other powers and functions (`-2c*x*e^(-x^2)`). Unsimplified input still prints as typed, so `1/2*4` stays `1/2*4`.
+
 ## 0.2.0 (2026-11-15)
 
 Dimensions grew into **Everything**, an atlas of 24 worlds at everything.rakshak.dev with a scored film at its centre, and the engine gained the operations behind them.
