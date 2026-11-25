@@ -1,12 +1,12 @@
 # Handoff
 
-Updated 2026-11-15. This file holds the current state, the lasting decisions, what is unverified and what comes next. History is in Git and [CHANGELOG.md](CHANGELOG.md); the old app is at tag `legacy-v1`.
+Updated 2026-11-25. This file holds the current state, the lasting decisions, what is unverified and what comes next. History is in Git and [CHANGELOG.md](CHANGELOG.md); the old app is at tag `legacy-v1`.
 
 ## Where things stand
 
 - **Released 0.2.0** (tag `v0.2.0`): the engine with 32 operations, Everything (24 worlds with the film at the centre) and Muncher. The repository is private and licensed MIT OR Apache-2.0.
 - **Nothing is deployed.** The deploy workflows build and skip because no Cloudflare secrets are set. The GitHub environments are `everything` and `muncher`.
-- **On branch `engine-and-daily` (unreleased):** canonical printing, and two new ops, `antiderivative` and `limit` (34 in all). See CHANGELOG `## Unreleased`.
+- **On branch `engine-and-daily` (unreleased):** canonical printing, two new ops, `antiderivative` and `limit` (34 in all), Muncher's daily game and two phone layout fixes in Everything. See CHANGELOG `## Unreleased`.
 - `npm run check` runs rustfmt, clippy `-D warnings`, the Rust tests, the wasm build, the engine's Node tests and the typecheck. `npm run build` builds both apps. Both pass.
 
 ### Notes per world
@@ -20,6 +20,7 @@ Things that aren't obvious from the code. Each world's file is in `apps/everythi
 - **Printing**: canonical order lives in the simplifier (`factor_class` in `simplify.rs`), not the printer, so Muncher's unsimplified tiles still print as typed (`as_written` in `print.rs`). Muncher's derivatives tier puts the constant first on purpose (`muncher.rs`, `derivatives`).
 - **`antiderivative`** (`antiderivative.rs`): rules, then `derivative(F)` is compared with the integrand by `equivalent`; anything but `identical` or numerical agreement is refused. Substitution uses the unparseable variable `#u`.
 - **`limit`** (`limit.rs`): x → a± becomes a ± t and x → ±∞ becomes ±1/t, with t → 0⁺. The sign of something tending to 0 comes from its first derivative with a nonzero limit. Roots of sums have their dominant power of t pulled out first (`pull`). Answers are cross-checked on samples at t = 10⁻²…10⁻⁹; all-NaN samples near the point mean the side is outside the domain. Not handled: squeeze (`x sin(1/x)`), oscillation, parameters.
+- **Muncher daily** (`game.ts`): `dailySeed` is FNV-1a over the UTC date `YYYY-MM-DD`, always in mixed mode. The best score is kept under `daily:<date>` in `omd.muncher.best`, and older days are dropped when a new one is saved. Checked in the browser: two starts on the same day give the same board.
 - **Zoom**: the `zoom` op samples cell midpoints so the point itself is never evaluated.
 - **Shared pieces**: one clock (`lib/clock.ts`) drives every animation, so pause holds `t` and zeroes `dt`; real-time measures stay on `performance.now()`. The guide (`lib/guide.ts`, content in `src/guide/`) loads lazily; its few computed numbers are small arithmetic labelled `exact` or `numerical`, not engine ops.
 
@@ -52,8 +53,7 @@ Things that aren't obvious from the code. Each world's file is in `apps/everythi
 
 ## Known rough edges
 
-- The Curves readout gets tall on phones when the area and the features are both shown.
-- On phones the world-crossing icons sit over the Workbench plot.
+- On desktop the world-crossing icons still overlap the right edge of the Workbench plot, which is wide enough that nothing important sits there.
 
 ## Next steps
 
@@ -61,4 +61,3 @@ Things that aren't obvious from the code. Each world's file is in `apps/everythi
 2. Make the repository public, so the README's quick start works for others.
 3. Review on a real phone, then add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the `everything` and `muncher` environments and attach the two domains.
 4. Use `antiderivative` and `limit` in the apps (Workbench and Zoom are the natural homes).
-5. Muncher: a daily seed shared by everyone, which needs no backend because rounds are deterministic.

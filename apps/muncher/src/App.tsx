@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppearanceMenu, useAppearance } from '@omd/appearance'
 import { type Engine, loadEngine, type Round } from '@omd/math-core'
-import { countOf, type Game, levelOf, LIVES, type Mode, MODES, move, multiplier, munch, start, tierOf, timeout } from './game.ts'
+import { countOf, dailySeed, type Game, levelOf, LIVES, type Mode, MODES, move, multiplier, munch, start, tierOf, timeout, today } from './game.ts'
 import { MathView } from './Math.tsx'
 
 const BEST = 'omd.muncher.best'
@@ -40,16 +40,27 @@ export function App() {
     setBefore(best[m] ?? 0)
     setGame(start(m, seed, 0, roundFor(m, seed, 0)))
   }
+  // Everyone gets the same mixed board on the same UTC day.
+  const playDaily = () => {
+    const day = today()
+    const seed = dailySeed(day)
+    setBefore(best[`daily:${day}`] ?? 0)
+    setGame(start('mixed', seed, 0, roundFor('mixed', seed, 0), { daily: day }))
+  }
+  const bestKey = (g: Game) => (g.daily ? `daily:${g.daily}` : g.mode)
   const next = useCallback(() => {
     setGame((g) => (g && (g.phase === 'cleared' || g.phase === 'timeout') ? start(g.mode, g.seed, g.index + 1, roundFor(g.mode, g.seed, g.index + 1), g) : g))
   }, [roundFor])
 
-  // Remember the best score per mode.
+  // Remember the best score per mode, and per day for daily games.
+  const key = game ? bestKey(game) : null
   useEffect(() => {
-    if (game?.phase !== 'over') return
+    if (game?.phase !== 'over' || !key) return
     setBest((b) => {
-      if ((b[game.mode] ?? 0) >= game.score) return b
-      const nb = { ...b, [game.mode]: game.score }
+      if ((b[key] ?? 0) >= game.score) return b
+      // Only today's daily best is worth keeping.
+      const kept = Object.fromEntries(Object.entries(b).filter(([k]) => !k.startsWith('daily:') || k === key))
+      const nb = { ...kept, [key]: game.score }
       try {
         localStorage.setItem(BEST, JSON.stringify(nb))
       } catch {
@@ -57,7 +68,7 @@ export function App() {
       }
       return nb
     })
-  }, [game?.phase, game?.mode, game?.score])
+  }, [game?.phase, key, game?.score])
 
   return (
     <div className="app">
@@ -75,16 +86,30 @@ export function App() {
         ) : !engine ? (
           <p className="center muted">Loading engine</p>
         ) : !game ? (
-          <Menu mode={mode} setMode={setMode} best={best} onPlay={() => play(mode)} />
+          <Menu mode={mode} setMode={setMode} best={best} daily={best[`daily:${today()}`]} onPlay={() => play(mode)} onDaily={playDaily} />
         ) : (
-          <Board key={`${game.seed}-${game.index}`} game={game} setGame={setGame} onNext={next} onAgain={() => play(game.mode)} onMenu={() => setGame(null)} best={before} />
+          <Board key={`${game.seed}-${game.index}`} game={game} setGame={setGame} onNext={next} onAgain={() => (game.daily ? playDaily() : play(game.mode))} onMenu={() => setGame(null)} best={before} />
         )}
       </main>
     </div>
   )
 }
 
-function Menu({ mode, setMode, best, onPlay }: { mode: Mode; setMode: (m: Mode) => void; best: Record<string, number>; onPlay: () => void }) {
+function Menu({
+  mode,
+  setMode,
+  best,
+  daily,
+  onPlay,
+  onDaily,
+}: {
+  mode: Mode
+  setMode: (m: Mode) => void
+  best: Record<string, number>
+  daily: number | undefined
+  onPlay: () => void
+  onDaily: () => void
+}) {
   return (
     <section className="menu" aria-labelledby="menu-title">
       <h1 id="menu-title">Muncher</h1>
@@ -96,9 +121,15 @@ function Menu({ mode, setMode, best, onPlay }: { mode: Mode; setMode: (m: Mode) 
           </button>
         ))}
       </div>
-      <button className="primary" onClick={onPlay} autoFocus>
-        Play
-      </button>
+      <div className="actions">
+        <button className="primary" onClick={onPlay} autoFocus>
+          Play
+        </button>
+        <button className="secondary daily" onClick={onDaily} aria-label={daily ? `Daily, best today ${daily}` : 'Daily'}>
+          Daily
+          {daily ? <small>{daily}</small> : null}
+        </button>
+      </div>
     </section>
   )
 }

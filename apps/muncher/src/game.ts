@@ -19,6 +19,8 @@ export interface Game {
   phase: 'playing' | 'cleared' | 'timeout' | 'over'
   mode: Mode
   seed: number
+  /** The UTC date of a daily game, which everyone plays with the same seed. */
+  daily: string | null
   index: number
   round: Round
   eaten: number[]
@@ -38,11 +40,22 @@ export const countOf = (level: number) => (level <= 2 ? 16 : level <= 4 ? 20 : 2
 export const limitOf = (level: number, tier: MuncherTier) => (tier === 'derivatives' ? 75 : 60) - 5 * (level - 1)
 export const multiplier = (streak: number) => 1 + Math.min(3, Math.floor(streak / 3))
 
-export function start(mode: Mode, seed: number, index: number, round: Round, carry?: Pick<Game, 'score' | 'lives' | 'streak'>): Game {
+/** Today's date in UTC, as YYYY-MM-DD. */
+export const today = (now = new Date()) => now.toISOString().slice(0, 10)
+
+/** The shared seed for a day: FNV-1a over the date, so every device agrees without a server. */
+export function dailySeed(day: string): number {
+  let h = 0x811c9dc5
+  for (let i = 0; i < day.length; i++) h = Math.imul(h ^ day.charCodeAt(i), 0x01000193) >>> 0
+  return h
+}
+
+export function start(mode: Mode, seed: number, index: number, round: Round, carry?: Partial<Pick<Game, 'score' | 'lives' | 'streak' | 'daily'>>): Game {
   return {
     phase: 'playing',
     mode,
     seed,
+    daily: carry?.daily ?? null,
     index,
     round,
     eaten: [],
