@@ -1,13 +1,13 @@
 # Handoff
 
-Updated 2026-11-25. This file holds the current state, the lasting decisions, what is unverified and what comes next. History is in Git and [CHANGELOG.md](CHANGELOG.md); the old app is at tag `legacy-v1`.
+Updated 2026-11-26. This file holds the current state, the lasting decisions, what is unverified and what comes next. History is in Git and [CHANGELOG.md](CHANGELOG.md); the old app is at tag `legacy-v1`.
 
 ## Where things stand
 
 - **Released 0.3.0** (tag `v0.3.0`): the engine with 34 operations, including symbolic `antiderivative` and `limit`, Everything (24 worlds with the film at the centre) and Muncher. The repository is private and licensed MIT OR Apache-2.0.
 - **Nothing is deployed.** The deploy workflows build and skip because no Cloudflare secrets are set. The GitHub environments are `everything` and `muncher`.
 - **New in 0.3.0:** canonical printing, `antiderivative` and `limit`, Muncher's daily game, Workbench centring and curve labels, an `analyze` fix for turning points on grid points, and two phone layout fixes. See CHANGELOG `## 0.3.0`.
-- **Unreleased:** the Workbench view is centred on the origin, and the Workbench has `∫A dx` and `lim A` cards (the `l` hash key holds the limit point; ±11 on its slider means ±∞).
+- **Unreleased:** the Workbench view is centred on the origin, and the Workbench has `∫A dx` and `lim A` cards (the `l` hash key holds the limit point; ±11 on its slider means ±∞). The `A at` point drives a tangent, the shaded area from 0, a dotted Taylor polynomial (the `n` hash key holds its order, 1–8) and `∫₀ˣ A` and Taylor cards; roots and turning points on screen are marked. `taylor` no longer prints float noise.
 - `npm run check` runs rustfmt, clippy `-D warnings`, the Rust tests, the wasm build, the engine's Node tests and the typecheck. `npm run build` builds both apps. Both pass.
 
 ### Notes per world
@@ -22,7 +22,7 @@ Things that aren't obvious from the code. Each world's file is in `apps/everythi
 - **`antiderivative`** (`antiderivative.rs`): rules, then `derivative(F)` is compared with the integrand by `equivalent`; anything but `identical` or numerical agreement is refused. Substitution uses the unparseable variable `#u`.
 - **`limit`** (`limit.rs`): x → a± becomes a ± t and x → ±∞ becomes ±1/t, with t → 0⁺. The sign of something tending to 0 comes from its first derivative with a nonzero limit. Roots of sums have their dominant power of t pulled out first (`pull`). Answers are cross-checked on samples at t = 10⁻²…10⁻⁹; all-NaN samples near the point mean the side is outside the domain. Not handled: squeeze (`x sin(1/x)`), oscillation, parameters.
 - **Muncher daily** (`game.ts`): `dailySeed` is FNV-1a over the UTC date `YYYY-MM-DD`, always in mixed mode. The best score is kept under `daily:<date>` in `omd.muncher.best`, and older days are dropped when a new one is saved. Checked in the browser: two starts on the same day give the same board.
-- **Workbench framing** (`frameFor` in `Workbench.tsx`): the examples keep hand-made windows. A typed equation is framed on its `analyze` roots and turning points in [−10, 10]. The y range comes from samples near them, with one sample per x-bucket and the top and bottom 3% trimmed, so poles don't dominate. The view refits on resize unless it has been panned or zoomed. Height is capped at four times the half-width, centred on the features. The fitted window is then made symmetric about (0, 0) in `centre()`, so the origin is always mid-plot. Labels (`labelCurve`) go at the visible sample nearest 70% across for A and 35% for B, clear of the axis labels and the world crossings, and never overlapping each other. Checked in the browser: `x^3 - 3x + 5`, `(x + 1)^2`, pan then Centre, and `1/x` at phone width.
+- **Workbench framing** (`frameFor` in `Workbench.tsx`): the examples keep hand-made windows. A typed equation is framed on its `analyze` roots and turning points in [−10, 10]. The y range comes from samples near them, with one sample per x-bucket and the top and bottom 3% trimmed, so poles don't dominate. The view refits on resize unless it has been panned or zoomed. Height is capped at four times the half-width, centred on the features. The fitted window is then made symmetric about (0, 0) in `centre()`, so the origin is always mid-plot. Mid-plot means the visible part: `useCover` measures how far `.doors` and an open `.guide` cover the plot's right edge (re-measured on DOM changes, resize and `transitionend`, because the guide scales in) and shifts the centre left by half of that. Labels (`labelCurve`) go at the visible sample nearest 70% across for A and 35% for B, clear of the axis labels and the world crossings, and never overlapping each other. Checked in the browser: `x^3 - 3x + 5`, `(x + 1)^2`, pan then Centre, `1/x` at phone width, and `sin(x)` at x = 1.5 with the guide open and closed and at phone width.
 - **Zoom**: the `zoom` op samples cell midpoints so the point itself is never evaluated.
 - **Shared pieces**: one clock (`lib/clock.ts`) drives every animation, so pause holds `t` and zeroes `dt`; real-time measures stay on `performance.now()`. The guide (`lib/guide.ts`, content in `src/guide/`) loads lazily; its few computed numbers are small arithmetic labelled `exact` or `numerical`, not engine ops.
 
@@ -55,7 +55,7 @@ Things that aren't obvious from the code. Each world's file is in `apps/everythi
 
 ## Known rough edges
 
-- On desktop the world-crossing icons still overlap the right edge of the Workbench plot, which is wide enough that nothing important sits there.
+- The Workbench plot still runs under the world-crossing icons and the guide; only the centring leaves them out.
 
 ## Next steps
 
