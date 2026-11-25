@@ -166,7 +166,9 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
   // Reads the size through a ref: a frame can arrive after the size it was asked at.
   const centre = (b = box.current) => {
     if (!b || !plot.current.w || !plot.current.h) return
-    fitted.current = fitView(plot.current, ...b)
+    // The origin sits in the middle, and the window grows to keep the whole frame in sight.
+    const [x, y] = [Math.max(Math.abs(b[0]), Math.abs(b[1])), Math.max(Math.abs(b[2]), Math.abs(b[3]))]
+    fitted.current = fitView(plot.current, -x, x, -y, y)
     setView(fitted.current)
   }
   useEffect(() => {

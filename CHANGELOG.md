@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Everything
+
+- The Workbench puts the origin in the middle of the plot, so the axes always cross at the centre. The window widens to keep each curve's roots and turning points in view.
+
 ## 0.3.0 (2026-11-25)
 
 The engine learns symbolic antiderivatives and exact limits, Muncher gets a daily game, and the Workbench frames and labels whatever you type.
