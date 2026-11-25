@@ -7,7 +7,7 @@ Updated 2026-11-25. This file holds the current state, the lasting decisions, wh
 - **Released 0.3.0** (tag `v0.3.0`): the engine with 34 operations, including symbolic `antiderivative` and `limit`, Everything (24 worlds with the film at the centre) and Muncher. The repository is private and licensed MIT OR Apache-2.0.
 - **Nothing is deployed.** The deploy workflows build and skip because no Cloudflare secrets are set. The GitHub environments are `everything` and `muncher`.
 - **New in 0.3.0:** canonical printing, `antiderivative` and `limit`, Muncher's daily game, Workbench centring and curve labels, an `analyze` fix for turning points on grid points, and two phone layout fixes. See CHANGELOG `## 0.3.0`.
-- **Unreleased:** the Workbench view is centred on the origin.
+- **Unreleased:** the Workbench view is centred on the origin, and the Workbench has `∫A dx` and `lim A` cards (the `l` hash key holds the limit point; ±11 on its slider means ±∞).
 - `npm run check` runs rustfmt, clippy `-D warnings`, the Rust tests, the wasm build, the engine's Node tests and the typecheck. `npm run build` builds both apps. Both pass.
 
 ### Notes per world
@@ -62,4 +62,4 @@ Things that aren't obvious from the code. Each world's file is in `apps/everythi
 1. Watch and listen to the film end to end with sound on, and tune the mix and pacing.
 2. Make the repository public, so the README's quick start works for others.
 3. Review on a real phone, then add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the `everything` and `muncher` environments and attach the two domains.
-4. Use `antiderivative` and `limit` in the apps (Workbench and Zoom are the natural homes).
+4. Use `antiderivative` and `limit` in Zoom; the Workbench has them now.

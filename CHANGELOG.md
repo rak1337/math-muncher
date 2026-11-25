@@ -5,6 +5,7 @@
 ### Everything
 
 - The Workbench puts the origin in the middle of the plot, so the axes always cross at the centre. The window widens to keep each curve's roots and turning points in view.
+- The Workbench has two new cards: `∫A dx`, the antiderivative checked by differentiating it back, and `lim A`, the limit as x approaches a point. The limit card's slider runs from −∞ to ∞ and gives both one-sided limits when they differ.
 
 ## 0.3.0 (2026-11-25)
 

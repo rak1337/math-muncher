@@ -2,7 +2,7 @@
 // question about the same expression, answered as you type. A second expression is
 // compared against it; when the engine proves them equal, the two curves fuse.
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import type { Curve, EngineErrorShape, Formatted, Verdict } from '@omd/math-core'
+import type { Curve, EngineErrorShape, Formatted, Limit, LimitValue, Verdict } from '@omd/math-core'
 import { ask } from '../lib/engine.ts'
 import { css } from '../lib/color.ts'
 import { fit, useDebounced, useFrame, useSize } from '../lib/hooks.ts'
@@ -121,6 +121,15 @@ async function frameFor(exprs: string[]): Promise<Box | null> {
   return [mid - reach, mid + reach, y0 - pad, y1 + pad]
 }
 
+// The limit slider's two ends stand for −∞ and ∞.
+const EDGE = 11
+const toward = (l: number) => (l >= EDGE ? 'inf' : l <= -EDGE ? '-inf' : l)
+const pointText = (l: number) => (l >= EDGE ? '∞' : l <= -EDGE ? '−∞' : fmt(l, 3))
+const limitText = (v: LimitValue) => (v.kind === 'infinite' ? (v.sign > 0 ? '∞' : '−∞') : v.value.text)
+
+type Answer<T> = { ok: true; result: T } | { ok: false; message: string }
+const answer = <T,>(r: { ok: true; result: T } | { ok: false; error: EngineErrorShape }): Answer<T> => (r.ok ? r : { ok: false, message: r.error.message })
+
 interface Cards {
   pretty: Formatted | null
   simplified: Formatted | null
@@ -128,11 +137,13 @@ interface Cards {
   derivative: { expr: Formatted; note: string | null } | null
   value: { value: number; exact?: Formatted; evidence: string } | null
   verdict: Verdict | null
+  integral: Answer<Formatted> | null
+  limit: Answer<Limit> | null
   prettyB: Formatted | null
   error: { source: 'a' | 'b'; error: EngineErrorShape } | null
 }
 
-const EMPTY: Cards = { pretty: null, simplified: null, expanded: null, derivative: null, value: null, verdict: null, prettyB: null, error: null }
+const EMPTY: Cards = { pretty: null, simplified: null, expanded: null, derivative: null, value: null, verdict: null, integral: null, limit: null, prettyB: null, error: null }
 
 export default function Workbench({ query }: { query: URLSearchParams }) {
   const inks = useInks()
@@ -142,12 +153,13 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
   const [b, setB] = useState<string>(() => qstr(query, 'b', EXAMPLES[0].b))
   const [order, setOrder] = useState(() => Math.round(qnum(query, 'd', 1, 1, 6)))
   const [x, setX] = useState(() => qnum(query, 'x', 2, -20, 20))
+  const [at, setAt] = useState(() => qnum(query, 'l', 0, -EDGE, EDGE))
   const [cards, setCards] = useState<Cards>(EMPTY)
   const [curves, setCurves] = useState<{ a: Curve | null; b: Curve | null }>({ a: null, b: null })
   const [view, setView] = useState<View>({ cx: 0, cy: 0, scale: 0 })
   const fuse = useRef(0)
 
-  useShare('workbench', { a, b, d: order === 1 ? null : order, x: x === 2 ? null : x })
+  useShare('workbench', { a, b, d: order === 1 ? null : order, x: x === 2 ? null : x, l: at === 0 ? null : at })
   useGuide('workbench', '_', { a, b, verdict: cards.verdict?.verdict ?? null })
 
   const half = useMemo(() => ({ w: size.w, h: Math.round(size.h * 0.5) }), [size.w, size.h])
@@ -200,11 +212,13 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
       if (!p.ok) return setCards({ ...EMPTY, error: { source: 'a', error: p.error } })
       const vars = p.result.variables
       const v = vars.includes('x') || !vars.length ? 'x' : vars[0]
-      const [s, e, d, q] = await Promise.all([
+      const [s, e, d, q, i, l] = await Promise.all([
         ask('simplify', { expr: da }),
         ask('expand', { expr: da }),
         ask('derive', { expr: da, order, var: v }),
         ask('evaluate', { expr: da, env: Object.fromEntries(vars.map((n) => [n, x])) }),
+        ask('antiderivative', { expr: da, var: v }),
+        ask('limit', { expr: da, var: v, at: toward(at) }),
       ])
       const pb = db.trim() ? await ask('parse', { expr: db }) : null
       const ver = pb?.ok ? await ask('equivalent', { a: da, b: db }) : null
@@ -216,6 +230,8 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
         derivative: d.ok ? { expr: d.result.derivative, note: d.result.note } : null,
         value: q.ok ? q.result : null,
         verdict: ver?.ok ? ver.result : null,
+        integral: i.ok ? { ok: true, result: i.result.antiderivative } : answer(i),
+        limit: answer(l),
         prettyB: pb?.ok ? pb.result.expr : null,
         error: pb && !pb.ok ? { source: 'b', error: pb.error } : null,
       })
@@ -224,7 +240,7 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
     return () => {
       live = false
     }
-  }, [da, db, order, x])
+  }, [da, db, order, x, at])
 
   const win = view.scale ? bounds(view, { w: size.w, h: size.h * 0.5 }) : null
   const dwin = useDebounced(win, 100)
@@ -284,6 +300,13 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
   })
 
   const v = cards.verdict
+  const lim = cards.limit
+  // Infinite limits, and the two sides when they differ, read as text.
+  const limText = !lim?.ok
+    ? undefined
+    : lim.result.limit
+      ? lim.result.limit.kind === 'infinite' ? limitText(lim.result.limit) : undefined
+      : lim.result.left && lim.result.right ? `${limitText(lim.result.left)} from the left, ${limitText(lim.result.right)} from the right` : undefined
   const verdictText =
     !v ? null : v.verdict === 'identical' ? 'Equal everywhere' : v.verdict === 'different' ? `Differ at ${Object.entries(v.at).map(([k, n]) => `${k} = ${fmt(n, 4)}`).join(', ')}: ${fmt(v.a, 6)} ≠ ${fmt(v.b, 6)}` : v.verdict === 'agrees' ? `Agree at ${v.points} points` : 'Could not decide'
 
@@ -329,8 +352,24 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
                 i={4}
                 extra={<Slider name="x" value={x} min={-10} max={10} step={0.5} onChange={setX} />}
               />
+              <Card
+                title="∫A dx"
+                kind={cards.integral?.ok ? 'exact' : null}
+                value={cards.integral?.ok ? cards.integral.result : null}
+                note={cards.integral ? (cards.integral.ok ? '+ C' : cards.integral.message) : null}
+                i={5}
+              />
+              <Card
+                title="lim A"
+                kind={lim?.ok ? 'exact' : null}
+                value={lim?.ok && lim.result.limit?.kind === 'finite' ? lim.result.limit.value : null}
+                text={limText}
+                note={lim && !lim.ok ? lim.message : null}
+                i={6}
+                extra={<Slider name="x →" value={at} min={-EDGE} max={EDGE} step={0.5} onChange={setAt} format={pointText} />}
+              />
               {cards.prettyB && (
-                <div className={`card verdict ${v?.verdict ?? ''}`} style={{ '--i': 5 } as CSSProperties}>
+                <div className={`card verdict ${v?.verdict ?? ''}`} style={{ '--i': 7 } as CSSProperties}>
                   <div className="card-head">
                     <span className="swatch warm" aria-hidden />
                     <span>A = B?</span>
@@ -350,13 +389,13 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
   )
 }
 
-function Card({ title, value, kind, swatch, note, extra, text, i }: { title: string; value: Formatted | null; kind: 'exact' | 'numerical'; swatch?: 'cool'; note?: string | null; extra?: ReactNode; text?: string; i: number }) {
+function Card({ title, value, kind, swatch, note, extra, text, i }: { title: string; value: Formatted | null; kind: 'exact' | 'numerical' | null; swatch?: 'cool'; note?: string | null; extra?: ReactNode; text?: string; i: number }) {
   return (
     <div className="card" style={{ '--i': i } as CSSProperties}>
       <div className="card-head">
         {swatch && <span className={`swatch ${swatch}`} aria-hidden />}
         <span>{title}</span>
-        <Evidence kind={kind} />
+        {kind && <Evidence kind={kind} />}
       </div>
       <div className="card-body">{value ? <MathView value={value} /> : text ? <span className="mono">{text}</span> : <span className="muted">—</span>}</div>
       {note && <div className="card-foot muted">{note}</div>}
