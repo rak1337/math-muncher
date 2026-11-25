@@ -4,9 +4,9 @@ Updated 2026-11-25. This file holds the current state, the lasting decisions, wh
 
 ## Where things stand
 
-- **Released 0.2.0** (tag `v0.2.0`): the engine with 32 operations, Everything (24 worlds with the film at the centre) and Muncher. The repository is private and licensed MIT OR Apache-2.0.
+- **Released 0.3.0** (tag `v0.3.0`): the engine with 34 operations, including symbolic `antiderivative` and `limit`, Everything (24 worlds with the film at the centre) and Muncher. The repository is private and licensed MIT OR Apache-2.0.
 - **Nothing is deployed.** The deploy workflows build and skip because no Cloudflare secrets are set. The GitHub environments are `everything` and `muncher`.
-- **On branch `engine-and-daily` (unreleased):** canonical printing, two new ops, `antiderivative` and `limit` (34 in all), Muncher's daily game, two phone layout fixes in Everything, Workbench centring and curve labels, and an `analyze` fix for turning points on grid points. See CHANGELOG `## Unreleased`.
+- **New in 0.3.0:** canonical printing, `antiderivative` and `limit`, Muncher's daily game, Workbench centring and curve labels, an `analyze` fix for turning points on grid points, and two phone layout fixes. See CHANGELOG `## 0.3.0`.
 - `npm run check` runs rustfmt, clippy `-D warnings`, the Rust tests, the wasm build, the engine's Node tests and the typecheck. `npm run build` builds both apps. Both pass.
 
 ### Notes per world

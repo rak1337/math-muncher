@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-11-25)
+
+The engine learns symbolic antiderivatives and exact limits, Muncher gets a daily game, and the Workbench frames and labels whatever you type.
 
 ### Engine
 
