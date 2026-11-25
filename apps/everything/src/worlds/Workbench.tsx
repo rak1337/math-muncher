@@ -14,8 +14,10 @@ import { Chip, Evidence, Field, Problem, Sep, Slider, Tools, useInks } from '../
 import { MathView } from '../lib/Math.tsx'
 import { bounds, fmt, type View } from '../lib/view.ts'
 
+type Box = [number, number, number, number]
+
 // Each example with the window that puts its curve in the middle of the plot.
-const EXAMPLES: { a: string; b: string; frame: [number, number, number, number] }[] = [
+const EXAMPLES: { a: string; b: string; frame: Box }[] = [
   { a: '(x + 1)^2', b: 'x^2 + 2x + 1', frame: [-4, 2, -1, 7] },
   { a: 'sin(x)^2 + cos(x)^2', b: '1', frame: [-6, 6, -2, 4] },
   { a: '(x^2 - 1)/(x - 1)', b: 'x + 1', frame: [-3, 5, -2, 6] },
@@ -25,7 +27,50 @@ const EXAMPLES: { a: string; b: string; frame: [number, number, number, number] 
   { a: '(x + 2)^3', b: 'x^3 + 6x^2 + 12x + 8', frame: [-5, 1, -9, 9] },
   { a: 'sin(2x)', b: '2 sin(x) cos(x)', frame: [-5, 5, -3, 3] },
 ]
-const OPEN: [number, number, number, number] = [-6, 6, -6, 6]
+
+/**
+ * A window around a curve's roots and turning points. The plot keeps one scale on both axes,
+ * so the height comes from the values just around those points, not the whole width.
+ */
+async function frameFor(exprs: string[]): Promise<Box | null> {
+  if (!exprs.length) return null
+  const found = await Promise.all(exprs.map((expr) => ask('analyze', { expr, from: -10, to: 10 })))
+  if (!found.some((f) => f.ok)) return null
+  const points = found.flatMap((f) => (f.ok ? [...f.result.roots, ...f.result.extrema] : []))
+  const xs = points.map((p) => p.x)
+  const lo = xs.length ? Math.min(...xs) : -3
+  const hi = xs.length ? Math.max(...xs) : 3
+  const mid = (lo + hi) / 2
+  const reach = Math.min(10, Math.max(3, (hi - lo) / 2 + 2))
+  const near = Math.max(0.5, (hi - lo) / 8)
+  const curves = await Promise.all(exprs.map((expr) => ask('sample', { expr, from: lo - near, to: hi + near, samples: 400 })))
+  // The sampler crowds points near poles, so keep one per x-bucket before trimming.
+  const [from, width] = [lo - near, (hi - lo + 2 * near) / 200]
+  const bucket = new Map<string, number>()
+  for (const [n, c] of curves.entries()) {
+    if (!c.ok) continue
+    for (const s of c.result.segments) {
+      for (let i = 0; i + 1 < s.length; i += 2) {
+        const key = `${n}:${Math.floor((s[i] - from) / width)}`
+        if (Number.isFinite(s[i + 1]) && !bucket.has(key)) bucket.set(key, s[i + 1])
+      }
+    }
+  }
+  const ys = [...points.map((p) => p.y), ...bucket.values()].filter(Number.isFinite)
+  if (!ys.length) return [mid - reach, mid + reach, -6, 6]
+  ys.sort((p, q) => p - q)
+  // Ignore the tallest few percent, so a pole doesn't flatten everything else,
+  let y0 = ys[Math.floor(ys.length * 0.03)]
+  let y1 = ys[Math.ceil(ys.length * 0.97) - 1]
+  // but never the roots and turning points themselves.
+  for (const p of points) if (Number.isFinite(p.y)) [y0, y1] = [Math.min(y0, p.y), Math.max(y1, p.y)]
+  if (y1 - y0 < reach) [y0, y1] = [(y0 + y1 - reach) / 2, (y0 + y1 + reach) / 2]
+  // Keep the x-axis in sight when it is close.
+  if (y0 > 0 && y0 < y1 - y0) y0 = 0
+  if (y1 < 0 && -y1 < y1 - y0) y1 = 0
+  const pad = (y1 - y0) * 0.1
+  return [mid - reach, mid + reach, y0 - pad, y1 + pad]
+}
 
 interface Cards {
   pretty: Formatted | null
@@ -56,20 +101,45 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
   useShare('workbench', { a, b, d: order === 1 ? null : order, x: x === 2 ? null : x })
   useGuide('workbench', '_', { a, b, verdict: cards.verdict?.verdict ?? null })
 
+  const half = useMemo(() => ({ w: size.w, h: Math.round(size.h * 0.5) }), [size.w, size.h])
   const da = useDebounced(a, 140)
   const db = useDebounced(b, 140)
 
-  // Frame the curve when an example is chosen, in step with the debounced expressions.
-  const framed = useRef<string | null>(null)
+  // Frame every new pair of curves: the examples have hand-made windows, anything typed is
+  // framed around its roots and turning points. A longer pause than the cards, so typing
+  // doesn't make the plot jump.
+  const fa = useDebounced(a, 500)
+  const fb = useDebounced(b, 500)
+  const box = useRef<Box | null>(null)
+  const fitted = useRef<View | null>(null)
+  const plot = useRef(half)
+  plot.current = half
+  // Reads the size through a ref: a frame can arrive after the size it was asked at.
+  const centre = (b = box.current) => {
+    if (!b || !plot.current.w || !plot.current.h) return
+    fitted.current = fitView(plot.current, ...b)
+    setView(fitted.current)
+  }
   useEffect(() => {
-    if (!size.w || !size.h) return
-    const pair = `${da}\n${db}`
-    if (framed.current === pair) return
-    const example = EXAMPLES.find((e) => e.a === da && e.b === db)
-    if (framed.current !== null && !example) return
-    framed.current = pair
-    setView(fitView({ w: size.w, h: Math.round(size.h * 0.5) }, ...(example?.frame ?? OPEN)))
-  }, [da, db, size.w, size.h])
+    const example = EXAMPLES.find((e) => e.a === fa && e.b === fb)
+    if (example) {
+      box.current = example.frame
+      return centre()
+    }
+    let live = true
+    void frameFor([fa, fb].filter((s) => s.trim())).then((b) => {
+      if (!live || !b) return
+      box.current = b
+      centre()
+    })
+    return () => {
+      live = false
+    }
+  }, [fa, fb]) // eslint-disable-line react-hooks/exhaustive-deps
+  // A new plot size keeps the curve centred, unless it has been panned or zoomed.
+  useEffect(() => {
+    if (!fitted.current || view === fitted.current) centre()
+  }, [half.w, half.h]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let live = true
@@ -121,7 +191,6 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
     }
   }, [da, db, dwin?.x0, dwin?.x1, dwin?.y0, dwin?.y1]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const half = useMemo(() => ({ w: size.w, h: Math.round(size.h * 0.5) }), [size.w, size.h])
   usePlane(canvas, { view, size: half, setView })
 
   const same = cards.verdict?.verdict === 'identical'
@@ -168,6 +237,10 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
         {EXAMPLES.map((e) => (
           <Chip key={e.a} on={a === e.a && b === e.b} onClick={() => { setA(e.a); setB(e.b) }}>{e.a}</Chip>
         ))}
+        <Sep />
+        <Chip onClick={() => centre()} disabled={view === fitted.current}>
+          Centre
+        </Chip>
       </Tools>
       <div className="stage bench" ref={stageRef}>
         <canvas ref={canvas} className="bench-plot" tabIndex={0} aria-label="A and B plotted; drag to pan" style={{ height: half.h }} />
