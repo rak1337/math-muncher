@@ -25,8 +25,7 @@ function place(w: number, h: number): Placed[] {
   const ay = (field / 2 - r * 2.2) * 0.96
   const out = WORLDS.map((n) => {
     const [u, v] = portrait ? [n.y, n.x] : [n.x, n.y]
-    // Everything is the centre of the map, and a little larger than the rest.
-    return { x: w / 2 + u * ax, y: field / 2 + v * ay, r: n.id === 'everything' ? r * 1.4 : r }
+    return { x: w / 2 + u * ax, y: field / 2 + v * ay, r }
   })
   // Narrow screens squeeze the map, so nudge apart any two nodes whose circles or labels touch.
   const box = (i: number) => {

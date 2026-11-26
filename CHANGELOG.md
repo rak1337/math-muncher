@@ -12,6 +12,7 @@
 ### Engine
 
 - `taylor` rounds the polynomial's coefficients again after simplifying, so expansions away from 0 no longer print float noise such as `0.8913891869999999`.
+- The Everything node in the atlas is the same size as the other worlds; it still sits at the centre.
 
 ## 0.3.0 (2026-11-25)
 
