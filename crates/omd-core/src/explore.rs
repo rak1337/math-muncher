@@ -421,6 +421,18 @@ pub(crate) fn rational_of(v: f64) -> Option<Q> {
     Q::parse_decimal(&format!("{v}"))
 }
 
+/// Every float in `e` rounded to 8 significant digits.
+fn trimmed(e: Expr) -> Expr {
+    match e {
+        Expr::Float(x) => Expr::Float(round_sig(x, 8)),
+        Expr::Add(v) => Expr::Add(v.into_iter().map(trimmed).collect()),
+        Expr::Mul(v) => Expr::Mul(v.into_iter().map(trimmed).collect()),
+        Expr::Pow(a, b) => Expr::Pow(Box::new(trimmed(*a)), Box::new(trimmed(*b))),
+        Expr::Func(f, a) => Expr::Func(f, Box::new(trimmed(*a))),
+        e => e,
+    }
+}
+
 /// `taylor`: Taylor polynomial of f about `at`, optionally with sampled partial sums.
 pub fn taylor(req: &Json) -> Result<Json> {
     let e = simplify(&expr(req, "expr")?);
@@ -463,11 +475,13 @@ pub fn taylor(req: &Json) -> Result<Json> {
             Expr::Mul(vec![c, Expr::pow(shift.clone(), Expr::int(k as i128))])
         })
         .collect();
-    let polynomial = simplify(&if terms.is_empty() {
+    // Simplifying multiplies out the linear term and adds float constants together, which brings
+    // back digits the coefficients were rounded to drop.
+    let polynomial = trimmed(simplify(&if terms.is_empty() {
         Expr::zero()
     } else {
         Expr::Add(terms)
-    });
+    }));
     let values: Vec<f64> = t.coeffs.iter().map(Coeff::value).collect();
     let mut out = Json::obj()
         .set(
@@ -1894,6 +1908,19 @@ mod tests {
         let r = handle(req);
         assert!(r.starts_with("{\"ok\":true"), "{req} → {r}");
         r
+    }
+
+    #[test]
+    fn taylor_polynomial_prints_rounded_coefficients() {
+        let r = ok(r#"{"op":"taylor","expr":"sin x","at":1.5,"order":3}"#);
+        let text = r
+            .split("\"text\":\"")
+            .nth(1)
+            .unwrap()
+            .split('"')
+            .next()
+            .unwrap();
+        assert!(!text.contains("99999") && !text.contains("00000"), "{text}");
     }
 
     #[test]
