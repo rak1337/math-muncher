@@ -8,11 +8,11 @@
 - The Workbench has two new cards: `∫A dx`, the antiderivative checked by differentiating it back, and `lim A`, the limit as x approaches a point. The limit card's slider runs from −∞ to ∞ and gives both one-sided limits when they differ.
 - The Workbench centres the origin in the part of the plot you can see, leaving out the world-crossing icons and, on wide screens, the open guide.
 - The `A at` point now draws the tangent to A, shades the area from 0 to x, and draws the Taylor polynomial around x as a dotted curve. New cards give `∫₀ˣ A` and the Taylor polynomial, with a slider for its order. Roots and turning points on screen are marked.
+- The Everything node in the atlas is the same size as the other worlds; it still sits at the centre.
 
 ### Engine
 
 - `taylor` rounds the polynomial's coefficients again after simplifying, so expansions away from 0 no longer print float noise such as `0.8913891869999999`.
-- The Everything node in the atlas is the same size as the other worlds; it still sits at the centre.
 
 ## 0.3.0 (2026-11-25)
 
