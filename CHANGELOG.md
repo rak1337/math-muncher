@@ -8,6 +8,7 @@
 - The Workbench has two new cards: `∫A dx`, the antiderivative checked by differentiating it back, and `lim A`, the limit as x approaches a point. The limit card's slider runs from −∞ to ∞ and gives both one-sided limits when they differ.
 - The Workbench centres the origin in the part of the plot you can see, leaving out the world-crossing icons and, on wide screens, the open guide.
 - The `A at` point now draws the tangent to A, shades the area from 0 to x, and draws the Taylor polynomial around x as a dotted curve. New cards give `∫₀ˣ A` and the Taylor polynomial, with a slider for its order. Roots and turning points on screen are marked.
+- Zoom's L'Hôpital and Squeeze scenes add a `direct` line: the exact limit from the engine, with both one-sided limits when they differ, or the reason it has none. Chain adds `∫ (f∘g)′`, which integrates the chain-rule derivative back to f(g(x)).
 
 ### Engine
 

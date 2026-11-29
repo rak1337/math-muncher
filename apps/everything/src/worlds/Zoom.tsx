@@ -4,8 +4,8 @@
 // product of two stretches; until Newton's tangent lands on the root. The engine samples
 // every window, so the picture at each depth is computed there, not drawn by hand.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { EngineErrorShape, ZoomChain, ZoomNewton, ZoomRatio, ZoomRequest, ZoomSqueeze, ZoomStraight, ZoomValue } from '@omd/math-core'
-import { channel } from '../lib/engine.ts'
+import type { EngineErrorShape, Formatted, Limit, LimitValue, ZoomChain, ZoomNewton, ZoomRatio, ZoomRequest, ZoomSqueeze, ZoomStraight, ZoomValue } from '@omd/math-core'
+import { ask, channel } from '../lib/engine.ts'
 import { css, type Inks } from '../lib/color.ts'
 import { fit, useDebounced, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
@@ -533,13 +533,78 @@ function drawNewton(fr: Frame, r: ZoomNewton, range: [number, number], step: num
 
 // ---------- readouts ----------
 
+/** The symbolic answers beside the zoom: a direct limit, or the antiderivative that undoes the chain rule. */
+type Exact =
+  | { kind: 'limit'; ok: true; result: Limit }
+  | { kind: 'antiderivative'; ok: true; result: Formatted }
+  | { kind: 'limit' | 'antiderivative'; ok: false; message: string }
+
+function exactFor(scene: Scene, i: Inputs, r: Result | null): [string, () => Promise<Exact>] | null {
+  if (!r || r.scene !== scene) return null
+  const at = Number(i.at)
+  const limit = (expr: string): Promise<Exact> =>
+    ask('limit', { expr, at }).then((o) => (o.ok ? { kind: 'limit', ok: true, result: o.result } : { kind: 'limit', ok: false, message: o.error.message }))
+  if (r.scene === 'ratio') return [`ratio ${i.f} ${i.g} ${at}`, () => limit(`(${i.f})/(${i.g})`)]
+  if (r.scene === 'squeeze') return [`squeeze ${i.f} ${at}`, () => limit(i.f)]
+  if (r.scene === 'chain') {
+    const expr = r.r.composite.derivative.text
+    return [
+      `chain ${expr}`,
+      () =>
+        ask('antiderivative', { expr }).then((o) =>
+          o.ok ? { kind: 'antiderivative', ok: true, result: o.result.antiderivative } : { kind: 'antiderivative', ok: false, message: o.error.message },
+        ),
+    ]
+  }
+  return null
+}
+
+const One = ({ v }: { v: LimitValue }) => (v.kind === 'finite' ? <MathView value={v.value} /> : <span className="mono">{v.sign > 0 ? '+∞' : '−∞'}</span>)
+
+function DirectLine({ x }: { x: Exact | null }) {
+  if (!x || x.kind !== 'limit') return null
+  return (
+    <Line label="direct">
+      {!x.ok ? (
+        <span className="mono">{x.message}</span>
+      ) : x.result.limit ? (
+        <>
+          <One v={x.result.limit} />
+          <Evidence kind="exact" />
+        </>
+      ) : x.result.left && x.result.right ? (
+        <>
+          <One v={x.result.left} /> <span className="zoom-over">from the left,</span> <One v={x.result.right} /> <span className="zoom-over">from the right</span>
+          <Evidence kind="exact" />
+        </>
+      ) : null}
+    </Line>
+  )
+}
+
+function UndoLine({ x }: { x: Exact | null }) {
+  if (!x || x.kind !== 'antiderivative') return null
+  return (
+    <Line label="∫ (f∘g)′">
+      {x.ok ? (
+        <>
+          <MathView value={x.result} /> <span className="zoom-over">+ C</span>
+          <Evidence kind="exact" />
+        </>
+      ) : (
+        <span className="mono">{x.message}</span>
+      )}
+    </Line>
+  )
+}
+
 function V({ v, sig = 10 }: { v: ZoomValue; sig?: number }) {
   return v.exact ? <MathView value={v.exact} /> : <span className="mono">{fmt(v.value, sig)}</span>
 }
 
 const PRIMES = ['', '′', '″', '‴', '⁽⁴⁾', '⁽⁵⁾', '⁽⁶⁾']
 
-function RatioReadout({ r }: { r: ZoomRatio }) {
+function RatioReadout({ r, x }: { r: ZoomRatio; x: Exact | null }) {
   const last = r.steps[r.steps.length - 1]
   return (
     <>
@@ -563,6 +628,7 @@ function RatioReadout({ r }: { r: ZoomRatio }) {
         )}
         <Evidence kind={r.limit.evidence} title={r.order ? `${r.order} round${r.order > 1 ? 's' : ''} of L’Hôpital` : undefined} />
       </Line>
+      <DirectLine x={x} />
     </>
   )
 }
@@ -598,7 +664,7 @@ function StraightReadout({ r }: { r: ZoomStraight }) {
   )
 }
 
-function SqueezeReadout({ r }: { r: ZoomSqueeze }) {
+function SqueezeReadout({ r, x }: { r: ZoomSqueeze; x: Exact | null }) {
   return (
     <>
       <Line label="bounds" swatch="mid">
@@ -621,11 +687,12 @@ function SqueezeReadout({ r }: { r: ZoomSqueeze }) {
           <span className="bad">f left the bounds at {r.outside} samples</span>
         </Line>
       )}
+      <DirectLine x={x} />
     </>
   )
 }
 
-function ChainReadout({ r }: { r: ZoomChain }) {
+function ChainReadout({ r, x }: { r: ZoomChain; x: Exact | null }) {
   return (
     <>
       <Line label="g′(x)" swatch="warm">
@@ -638,6 +705,7 @@ function ChainReadout({ r }: { r: ZoomChain }) {
         <V v={r.product} />
         <Evidence kind={r.evidence} title={r.agree ? 'Matches the derivative of the composite' : 'Does not match the composite'} />
       </Line>
+      <UndoLine x={x} />
     </>
   )
 }
@@ -765,6 +833,19 @@ export default function Zoom({ query }: { query: URLSearchParams }) {
   const edit = (patch: Partial<Inputs>) => setInputs((i) => ({ ...i, ...patch }))
 
   const live = result && result.scene === scene ? result : null
+
+  // Ask for the symbolic answer once the zoom has answered, and drop it the moment the inputs move on.
+  const [exact, setExact] = useState<{ key: string; x: Exact } | null>(null)
+  const job = useMemo(() => exactFor(scene, debounced, live), [scene, debounced, live])
+  useEffect(() => {
+    if (!job) return
+    let stale = false
+    job[1]().then((x) => !stale && setExact({ key: job[0], x }))
+    return () => {
+      stale = true
+    }
+  }, [job])
+  const x = job && exact?.key === job[0] ? exact.x : null
   const newton = live?.scene === 'newton' ? live.r : null
   const steps = newton ? newton.x.length - 1 : 0
 
@@ -948,13 +1029,13 @@ export default function Zoom({ query }: { query: URLSearchParams }) {
           ) : (
             live &&
             (live.scene === 'ratio' ? (
-              <RatioReadout r={live.r} />
+              <RatioReadout r={live.r} x={x} />
             ) : live.scene === 'straight' ? (
               <StraightReadout r={live.r} />
             ) : live.scene === 'squeeze' ? (
-              <SqueezeReadout r={live.r} />
+              <SqueezeReadout r={live.r} x={x} />
             ) : live.scene === 'chain' ? (
-              <ChainReadout r={live.r} />
+              <ChainReadout r={live.r} x={x} />
             ) : (
               <NewtonReadout r={live.r} step={step} />
             ))

@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 2026-11-26. This file holds the current state, the lasting decisions, what is unverified and what comes next. History is in Git and [CHANGELOG.md](CHANGELOG.md); the old app is at tag `legacy-v1`.
+Updated 2026-11-29. This file holds the current state, the lasting decisions, what is unverified and what comes next. History is in Git and [CHANGELOG.md](CHANGELOG.md); the old app is at tag `legacy-v1`.
 
 ## Where things stand
 
@@ -23,7 +23,7 @@ Things that aren't obvious from the code. Each world's file is in `apps/everythi
 - **`limit`** (`limit.rs`): x → a± becomes a ± t and x → ±∞ becomes ±1/t, with t → 0⁺. The sign of something tending to 0 comes from its first derivative with a nonzero limit. Roots of sums have their dominant power of t pulled out first (`pull`). Answers are cross-checked on samples at t = 10⁻²…10⁻⁹; all-NaN samples near the point mean the side is outside the domain. Not handled: squeeze (`x sin(1/x)`), oscillation, parameters.
 - **Muncher daily** (`game.ts`): `dailySeed` is FNV-1a over the UTC date `YYYY-MM-DD`, always in mixed mode. The best score is kept under `daily:<date>` in `omd.muncher.best`, and older days are dropped when a new one is saved. Checked in the browser: two starts on the same day give the same board.
 - **Workbench framing** (`frameFor` in `Workbench.tsx`): the examples keep hand-made windows. A typed equation is framed on its `analyze` roots and turning points in [−10, 10]. The y range comes from samples near them, with one sample per x-bucket and the top and bottom 3% trimmed, so poles don't dominate. The view refits on resize unless it has been panned or zoomed. Height is capped at four times the half-width, centred on the features. The fitted window is then made symmetric about (0, 0) in `centre()`, so the origin is always mid-plot. Mid-plot means the visible part: `useCover` measures how far `.doors` and an open `.guide` cover the plot's right edge (re-measured on DOM changes, resize and `transitionend`, because the guide scales in) and shifts the centre left by half of that. Labels (`labelCurve`) go at the visible sample nearest 70% across for A and 35% for B, clear of the axis labels and the world crossings, and never overlapping each other. Checked in the browser: `x^3 - 3x + 5`, `(x + 1)^2`, pan then Centre, `1/x` at phone width, and `sin(x)` at x = 1.5 with the guide open and closed and at phone width.
-- **Zoom**: the `zoom` op samples cell midpoints so the point itself is never evaluated.
+- **Zoom**: the `zoom` op samples cell midpoints so the point itself is never evaluated. L'Hôpital and Squeeze also ask the `limit` op for the same limit and show it as `direct`, labelled exact; when the op declines (x sin(1/x) oscillates), its message shows instead, which is the case Squeeze exists for. Chain sends the composite's derivative to `antiderivative`, which gives back f(g(x)) for every preset. The answers are keyed to the inputs, so a stale reply never shows. Checked in the browser at desktop and phone width on each preset of the three scenes.
 - **Shared pieces**: one clock (`lib/clock.ts`) drives every animation, so pause holds `t` and zeroes `dt`; real-time measures stay on `performance.now()`. The guide (`lib/guide.ts`, content in `src/guide/`) loads lazily; its few computed numbers are small arithmetic labelled `exact` or `numerical`, not engine ops.
 
 ## Decisions and why
@@ -62,4 +62,3 @@ Things that aren't obvious from the code. Each world's file is in `apps/everythi
 1. Watch and listen to the film end to end with sound on, and tune the mix and pacing.
 2. Make the repository public, so the README's quick start works for others.
 3. Review on a real phone, then add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the `everything` and `muncher` environments and attach the two domains.
-4. Use `antiderivative` and `limit` in Zoom; the Workbench has them now.
