@@ -1,13 +1,12 @@
 # Handoff
 
-Updated 2026-11-29. This file holds the current state, the lasting decisions, what is unverified and what comes next. History is in Git and [CHANGELOG.md](CHANGELOG.md); the old app is at tag `legacy-v1`.
+Updated 2026-12-02. This file holds the current state, the lasting decisions, what is unverified and what comes next. History is in Git and [CHANGELOG.md](CHANGELOG.md); the old app is at tag `legacy-v1`.
 
 ## Where things stand
 
-- **Released 0.3.0** (tag `v0.3.0`): the engine with 34 operations, including symbolic `antiderivative` and `limit`, Everything (24 worlds with the film at the centre) and Muncher. The repository is private and licensed MIT OR Apache-2.0.
+- **Released 0.4.0** (tag `v0.4.0`): the engine with 34 operations, including symbolic `antiderivative` and `limit`, Everything (24 worlds with the film at the centre) and Muncher. The repository is private and licensed MIT OR Apache-2.0.
 - **Nothing is deployed.** The deploy workflows build and skip because no Cloudflare secrets are set. The GitHub environments are `everything` and `muncher`.
-- **New in 0.3.0:** canonical printing, `antiderivative` and `limit`, Muncher's daily game, Workbench centring and curve labels, an `analyze` fix for turning points on grid points, and two phone layout fixes. See CHANGELOG `## 0.3.0`.
-- **Unreleased:** the Workbench view is centred on the origin, and the Workbench has `∫A dx` and `lim A` cards (the `l` hash key holds the limit point; ±11 on its slider means ±∞). The `A at` point drives a tangent, the shaded area from 0, a dotted Taylor polynomial (the `n` hash key holds its order, 1–8) and `∫₀ˣ A` and Taylor cards; roots and turning points on screen are marked. `taylor` no longer prints float noise.
+- **New in 0.4.0:** the Workbench view is centred on the origin, and the Workbench has `∫A dx` and `lim A` cards (the `l` hash key holds the limit point; ±11 on its slider means ±∞). The `A at` point drives a tangent, the shaded area from 0, a dotted Taylor polynomial (the `n` hash key holds its order, 1–8) and `∫₀ˣ A` and Taylor cards; roots and turning points on screen are marked. `taylor` no longer prints float noise. Zoom shows the exact limit beside L'Hôpital and Squeeze and undoes the chain rule with `antiderivative`. See CHANGELOG `## 0.4.0`.
 - `npm run check` runs rustfmt, clippy `-D warnings`, the Rust tests, the wasm build, the engine's Node tests and the typecheck. `npm run build` builds both apps. Both pass.
 
 ### Notes per world

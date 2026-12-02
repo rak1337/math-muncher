@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-02)
+
+The Workbench draws tangents, areas and Taylor polynomials around a point and gains antiderivative and limit cards, and Zoom checks its pictures against exact answers.
 
 ### Everything
 
