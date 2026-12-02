@@ -200,7 +200,7 @@ To deploy by hand, run `npm run build`, then `npx wrangler deploy` from the app'
 
 ## Status
 
-The latest release is [0.3.0](CHANGELOG.md#030-2026-11-25), and the project is under active development. [HANDOFF.md](HANDOFF.md) holds the current state, what hasn't been verified (real phones, Safari and Firefox, production deploys) and what's next. [CHANGELOG.md](CHANGELOG.md) records user-visible changes. The previous version of the project (OCR, a Python kernel and research workspaces) is kept at the Git tag `legacy-v1`.
+The latest release is [0.4.0](CHANGELOG.md#040-2026-12-02), and the project is under active development. [HANDOFF.md](HANDOFF.md) holds the current state, what hasn't been verified (real phones, Safari and Firefox, production deploys) and what's next. [CHANGELOG.md](CHANGELOG.md) records user-visible changes. The previous version of the project (OCR, a Python kernel and research workspaces) is kept at the Git tag `legacy-v1`.
 
 ## Licence
 
