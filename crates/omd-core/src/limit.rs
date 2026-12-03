@@ -1,7 +1,8 @@
 //! Symbolic limits. Every limit is reduced to a one-sided limit at 0⁺: x → a⁺ becomes
 //! x = a + t, x → a⁻ becomes x = a − t, and x → ±∞ becomes x = ±1/t. Sums, products,
 //! powers and functions are taken apart by continuity; 0/0 and ∞/∞ go to L'Hôpital;
-//! 0·∞ and ∞ − ∞ are rewritten as quotients first.
+//! 0·∞ and ∞ − ∞ are rewritten as quotients first. What those rules cannot settle goes to
+//! Gruntz's algorithm ([`crate::gruntz`]).
 //!
 //! The answer is exact. It is then compared with the function sampled near the point; a
 //! disagreement refuses the answer rather than returning it, and a function with no
@@ -11,6 +12,7 @@ use crate::calculus::derivative;
 use crate::error::{Error, ErrorKind, Result};
 use crate::eval::Program;
 use crate::expr::{Expr, Func};
+use crate::gruntz;
 use crate::print::to_text;
 use crate::rational::Q;
 use crate::simplify::simplify;
@@ -94,12 +96,27 @@ pub fn limit(e: &Expr, v: &str, at: &Point, side: Side) -> Result<Limit> {
         };
         let g = simplify(&pull(&simplify(&e.substitute(v, &x))));
         let mut ctx = Ctx { steps: 0, depth: 0 };
-        let found = ctx.lim(&g).map_err(|err| match err.kind {
-            ErrorKind::Undefined => {
-                Error::undefined(format!("The expression is undefined {}", place(at, s)))
+        let found = match ctx.lim(&g) {
+            Ok(l) => l,
+            Err(err) if err.kind == ErrorKind::Undefined => {
+                return Err(Error::undefined(format!(
+                    "The expression is undefined {}",
+                    place(at, s)
+                )));
             }
-            _ => err,
-        })?;
+            // The rules gave up: t = 1/x turns this into a limit at +∞ for Gruntz.
+            Err(err) => {
+                let big = Expr::var(gruntz::X);
+                let x = match at {
+                    Point::Finite(a) => Expr::Add(vec![
+                        a.clone(),
+                        Expr::Mul(vec![Expr::int(s), Expr::recip(big)]),
+                    ]),
+                    _ => Expr::Mul(vec![Expr::int(s), big]),
+                };
+                gruntz::limit(&e.substitute(v, &x)).ok_or(err)?
+            }
+        };
         let check = cross_check(&g, &found, at, s)?;
         Ok((found, check))
     };
@@ -654,12 +671,57 @@ fn at_infinity(f: Func, pos: bool) -> Result<Lim> {
     }
 }
 
+/// The value of `e` at t, or `None` when some part of it is outside its real domain, like
+/// the logarithm of a negative number. An overflow is `Some(NaN)`.
+fn leaves_domain(e: &Expr, t: f64) -> Option<f64> {
+    let all = |xs: &[Expr]| {
+        xs.iter()
+            .map(|x| leaves_domain(x, t))
+            .collect::<Option<Vec<f64>>>()
+    };
+    Some(match e {
+        Expr::Add(xs) => all(xs)?.iter().sum(),
+        Expr::Mul(xs) => all(xs)?.iter().product(),
+        Expr::Pow(b, k) => {
+            let x = leaves_domain(b, t)?;
+            leaves_domain(k, t)?;
+            let y = at(e, t);
+            if x < 0.0 && y.is_nan() && !k.depends_on(T) {
+                return None;
+            }
+            y
+        }
+        Expr::Func(f, a) => {
+            let x = leaves_domain(a, t)?;
+            let outside = match f {
+                Func::Ln => x < 0.0,
+                Func::Asin | Func::Acos => x.abs() > 1.0,
+                _ => false,
+            };
+            if outside {
+                return None;
+            }
+            f.apply(x)
+        }
+        other => at(other, t),
+    })
+}
+
+fn at(e: &Expr, t: f64) -> f64 {
+    Program::compile(e, &[T.to_string()])
+        .map(|p| p.eval(&[t]))
+        .unwrap_or(f64::NAN)
+}
+
 /// Samples the function as t → 0⁺ and compares them with the answer.
 fn cross_check(g: &Expr, l: &Lim, at: &Point, s: i128) -> Result<Check> {
     let program = Program::compile(g, &[T.to_string()])?;
     let ys: Vec<f64> = (2..=9).map(|k| program.eval(&[10f64.powi(-k)])).collect();
     // Undefined at every sample close to the point: the side is outside the domain.
-    if ys[2..].iter().all(|y| y.is_nan()) {
+    // NaN alone is not enough, because ∞ − ∞ and ∞/∞ from overflow are NaN too.
+    if ys[2..].iter().all(|y| y.is_nan())
+        && (4..=9).any(|k| leaves_domain(g, 10f64.powi(-k)).is_none())
+    {
         return Err(Error::undefined(format!(
             "The expression is undefined {}",
             place(at, s)
@@ -746,6 +808,25 @@ mod tests {
             ("sqrt(x^2 + x) - x", "inf", "1/2"),
         ] {
             assert_eq!(value(s, at), want, "lim {s} at {at}");
+        }
+    }
+
+    /// Left to Gruntz by the rules. The last three overflow f64 near infinity, which must
+    /// not be mistaken for leaving the domain.
+    #[test]
+    fn exponentials_and_overflow() {
+        for (s, want) in [
+            ("x - ln(e^x + 1)", "0"),
+            ("e^(x + e^(-x)) - e^x", "1"),
+            (
+                "(e^(x e^(-x)/(e^(-x) + e^(-2x^2/(x + 1)))) - e^x)/x",
+                "-e^2",
+            ),
+            ("e^x/x^100", "inf"),
+            ("(x + 1)^100/x^100", "1"),
+            ("(x + 1)^x/x^x", "e"),
+        ] {
+            assert_eq!(value(s, "inf"), want, "{s}");
         }
     }
 
