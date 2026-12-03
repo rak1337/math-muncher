@@ -206,7 +206,7 @@ To deploy by hand, run `npm run build`, then `npx wrangler deploy` from the app'
 
 ## Status
 
-The latest release is [0.4.0](CHANGELOG.md#040-2026-12-02), live at [maths.rakshak.dev](https://maths.rakshak.dev) and [muncher.rakshak.dev](https://muncher.rakshak.dev), and the project is under active development. [HANDOFF.md](HANDOFF.md) holds the current state, what hasn't been verified (real phones, Safari and Firefox) and what's next. [CHANGELOG.md](CHANGELOG.md) records user-visible changes. The previous version of the project (OCR, a Python kernel and research workspaces) is kept at the Git tag `legacy-v1`.
+The latest release is [0.4.1](CHANGELOG.md#041-2026-12-03), live at [maths.rakshak.dev](https://maths.rakshak.dev) and [muncher.rakshak.dev](https://muncher.rakshak.dev), and the project is under active development. [HANDOFF.md](HANDOFF.md) holds the current state, what hasn't been verified (real phones, Safari and Firefox) and what's next. [CHANGELOG.md](CHANGELOG.md) records user-visible changes. The previous version of the project (OCR, a Python kernel and research workspaces) is kept at the Git tag `legacy-v1`.
 
 ## Licence
 

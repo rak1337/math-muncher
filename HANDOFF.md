@@ -1,11 +1,12 @@
 # Handoff
 
-Updated 2026-12-02. This file holds the current state, the lasting decisions, what is unverified and what comes next. History is in Git and [CHANGELOG.md](CHANGELOG.md); the old app is at tag `legacy-v1`.
+Updated 2026-12-03. This file holds the current state, the lasting decisions, what is unverified and what comes next. History is in Git and [CHANGELOG.md](CHANGELOG.md); the old app is at tag `legacy-v1`.
 
 ## Where things stand
 
-- **Released 0.4.0** (tag `v0.4.0`): the engine with 34 operations, including symbolic `antiderivative` and `limit`, Everything (24 worlds with the film at the centre) and Muncher. The repository is private and licensed MIT OR Apache-2.0.
+- **Released 0.4.1** (tag `v0.4.1`): the engine with 34 operations, including symbolic `antiderivative` and `limit`, Everything (24 worlds with the film at the centre) and Muncher. The repository is public and licensed MIT OR Apache-2.0.
 - **Deploys run on Cloudflare Workers Builds** (since 3 Dec 2026): one Worker per app (`omd-everything` at maths.rakshak.dev, `omd-muncher` at muncher.rakshak.dev), built by `scripts/cloudflare-build.sh`, which installs the pinned Rust toolchain in Cloudflare's image. No API token lives in GitHub. The repository is public.
+- **New in 0.4.1:** the film's breath layer is low, warm noise (two lowpasses at 340 Hz, a 50 Hz highpass, a slow 0.03 Hz level drift) scaled by `BREATH_LEVEL` in `score.ts`, replacing the swept 700 Hz band that read as harsh wind. Not yet listened to on real speakers or phones.
 - **New in 0.4.0:** the Workbench view is centred on the origin, and the Workbench has `∫A dx` and `lim A` cards (the `l` hash key holds the limit point; ±11 on its slider means ±∞). The `A at` point drives a tangent, the shaded area from 0, a dotted Taylor polynomial (the `n` hash key holds its order, 1–8) and `∫₀ˣ A` and Taylor cards; roots and turning points on screen are marked. `taylor` no longer prints float noise. Zoom shows the exact limit beside L'Hôpital and Squeeze and undoes the chain rule with `antiderivative`. See CHANGELOG `## 0.4.0`.
 - `npm run check` runs rustfmt, clippy `-D warnings`, the Rust tests, the wasm build, the engine's Node tests and the typecheck. `npm run build` builds both apps. Both pass.
 
