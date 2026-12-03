@@ -1,4 +1,4 @@
-# Static Worker for everything.rakshak.dev. Deployed by .github/workflows/deploy-everything.yml.
+# Static Worker for maths.rakshak.dev. Deployed by Cloudflare Workers Builds: `./scripts/cloudflare-build.sh everything`, then `npx wrangler deploy -c apps/everything/wrangler.toml`.
 name = "omd-everything"
 compatibility_date = "2026-11-01"
 
@@ -7,5 +7,5 @@ directory = "./dist"
 not_found_handling = "single-page-application"
 
 [[routes]]
-pattern = "everything.rakshak.dev"
+pattern = "maths.rakshak.dev"
 custom_domain = true

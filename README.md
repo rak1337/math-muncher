@@ -8,12 +8,11 @@
 
 Parse everyday notation, simplify exactly, differentiate symbolically and compute bounded numerical results. Every answer tells you whether it is *exact*, *numerical* or *sampled*.
 
-[Everything](https://everything.rakshak.dev) · [Muncher](https://muncher.rakshak.dev) · [Protocol](PROTOCOL.md) · [Contributing](CONTRIBUTING.md)
+[Everything](https://maths.rakshak.dev) · [Muncher](https://muncher.rakshak.dev) · [Protocol](PROTOCOL.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
 > [!NOTE]
-> Neither app is deployed yet and the repository is still private, so the two links above don't work. Locally, everything below works today.
 
 <!-- TODO: add a screenshot or short GIF of the Everything atlas and one of Muncher, e.g. docs/atlas.png and docs/muncher.gif -->
 
@@ -182,8 +181,8 @@ Each app builds to static files in `apps/<app>/dist`, which any static host can 
 The repository is set up for Cloudflare Workers with static assets:
 
 1. In `apps/<app>/wrangler.toml`, change `name` and the `[[routes]]` pattern to your own domain, or delete `[[routes]]` to use a `workers.dev` address.
-2. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as secrets on the GitHub environment the workflow names (`everything` or `muncher`).
-3. Push to `main`. Each app's workflow in [`.github/workflows`](.github/workflows) runs only when that app, the engine or a shared package changes. Without the secrets, it builds and skips the deploy.
+2. In Cloudflare, create one Worker per app from this repository (Workers Builds). Build command: `./scripts/cloudflare-build.sh <app>`. Deploy command: `npx wrangler deploy -c apps/<app>/wrangler.toml`. Build watch paths: `apps/<app>/**`, `packages/**`, `crates/**`, `Cargo.*`, `rust-toolchain.toml`, `package-lock.json`, `scripts/**`.
+3. Push to `main`. Cloudflare builds only the app whose paths changed and needs no API token in GitHub. Other branches get a preview URL.
 
 To deploy by hand, run `npm run build`, then `npx wrangler deploy` from the app's folder.
 
