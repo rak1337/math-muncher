@@ -1,4 +1,4 @@
-# Static Worker for muncher.rakshak.dev. Deployed by .github/workflows/deploy-muncher.yml.
+# Static Worker for muncher.rakshak.dev. Deployed by Cloudflare Workers Builds: `./scripts/cloudflare-build.sh muncher`, then `npx wrangler deploy -c apps/muncher/wrangler.toml`.
 name = "omd-muncher"
 compatibility_date = "2026-11-01"
 
