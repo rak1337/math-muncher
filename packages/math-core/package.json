@@ -1,6 +1,6 @@
 {
   "name": "@omd/math-core",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "The Math Muncher mathematics engine (Rust, compiled to WebAssembly) with a typed JSON protocol.",
   "type": "module",
