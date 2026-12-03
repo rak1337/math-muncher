@@ -1,6 +1,6 @@
 {
   "name": "@omd/appearance",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "The four Math Muncher palettes, two atmospheres, base tokens and the shared Appearance menu.",
   "type": "module",

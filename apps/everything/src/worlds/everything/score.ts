@@ -20,6 +20,9 @@ interface Setting {
 // Midi notes. A minor colours the foundations, F and C open up as the numbers do, D minor
 // turns inward for the fractal, E suspended never resolves while numbers climb, and the
 // return lands on A major.
+// The hush sits well under the music: scene levels below are scaled by this.
+const BREATH_LEVEL = 1
+
 const MOODS: Record<Mood, Setting> = {
   nothing: { chord: [], drone: 0.05, cutoff: 160, breath: 0.12, pad: 0 },
   one: { chord: [33, 40], drone: 0.12, cutoff: 260, breath: 0.05, pad: 0.04 },
@@ -115,23 +118,33 @@ export class Score {
     lfo.connect(depth).connect(this.droneFilter.frequency)
     lfo.start()
 
-    // Breath: filtered noise, the sound of the empty room.
+    // Breath: a low, soft hush, the sound of the empty room. Noise is kept under ~350 Hz by two
+    // gentle lowpasses (no bright band, no fast sweep), and only its level drifts, very slowly.
     const noise = ctx.createBufferSource()
-    noise.buffer = noiseBuffer(ctx, 4)
+    noise.buffer = noiseBuffer(ctx, 8)
     noise.loop = true
-    const band = ctx.createBiquadFilter()
-    band.type = 'bandpass'
-    band.frequency.value = 700
-    band.Q.value = 0.6
-    const sweep = ctx.createOscillator()
-    sweep.frequency.value = 0.07
-    const sweepDepth = ctx.createGain()
-    sweepDepth.gain.value = 420
-    sweep.connect(sweepDepth).connect(band.frequency)
-    sweep.start()
+    const low1 = ctx.createBiquadFilter()
+    low1.type = 'lowpass'
+    low1.frequency.value = 340
+    low1.Q.value = 0.4
+    const low2 = ctx.createBiquadFilter()
+    low2.type = 'lowpass'
+    low2.frequency.value = 340
+    low2.Q.value = 0.4
+    const floor = ctx.createBiquadFilter()
+    floor.type = 'highpass'
+    floor.frequency.value = 50
+    const drift = ctx.createGain()
+    drift.gain.value = 1
+    const driftLfo = ctx.createOscillator()
+    driftLfo.frequency.value = 0.03
+    const driftDepth = ctx.createGain()
+    driftDepth.gain.value = 0.25
+    driftLfo.connect(driftDepth).connect(drift.gain)
+    driftLfo.start()
     this.breathGain = ctx.createGain()
     this.breathGain.gain.value = 0
-    noise.connect(band).connect(this.breathGain).connect(this.bus)
+    noise.connect(low1).connect(low2).connect(floor).connect(drift).connect(this.breathGain).connect(this.bus)
     noise.start()
 
     // Shepard–Risset: nine octaves of one tone, each faded by a bell curve over pitch.
@@ -184,7 +197,7 @@ export class Score {
     const now = this.ctx.currentTime
     this.droneGain.gain.setTargetAtTime(s.drone, now, 2.5)
     this.droneFilter.frequency.setTargetAtTime(s.cutoff, now, 3)
-    this.breathGain.gain.setTargetAtTime(s.breath, now, 3)
+    this.breathGain.gain.setTargetAtTime(s.breath * BREATH_LEVEL, now, 4)
     this.shepardLevel = s.shepard ?? 0
     this.shepardGain.gain.setTargetAtTime(this.shepardLevel, now, 3)
     for (const v of this.pads) v.stop(now)
@@ -366,9 +379,22 @@ export class Score {
 }
 
 function noiseBuffer(ctx: BaseAudioContext, seconds: number) {
-  const b = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate)
-  const d = b.getChannelData(0)
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+  // Brown-leaning noise (a leaky integral of white): warm and low rather than hissy.
+  const n = Math.floor(ctx.sampleRate * seconds)
+  const fade = Math.floor(ctx.sampleRate * 0.5)
+  const raw = new Float32Array(n + fade)
+  let last = 0
+  for (let i = 0; i < raw.length; i++) {
+    last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02
+    raw[i] = last * 3.5
+  }
+  // Fold the extra tail into the head so the loop has no seam.
+  for (let i = 0; i < fade; i++) {
+    const t = i / fade
+    raw[i] = raw[i] * t + raw[n + i] * (1 - t)
+  }
+  const b = ctx.createBuffer(1, n, ctx.sampleRate)
+  b.getChannelData(0).set(raw.subarray(0, n))
   return b
 }
 
