@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Engine
+
+- `antiderivative` integrates rational functions up to denominator degree 12 instead of 2, whenever the answer can be written with rational numbers and square roots. A few, such as `1/(x^4 + 1)`, are still refused.
+- `limit` settles forms where exponentials and logarithms compete, such as `e^(x + e^(-x)) - e^x` at infinity, with Gruntz's algorithm.
+- `limit` no longer calls an expression undefined when floating point overflows near the point, as it did for `(x + 1)^100/x^100`.
+- The wasm grows by about 77 KB, to 726 KB.
+
 ## 0.4.0 (2026-12-02)
 
 The Workbench draws tangents, areas and Taylor polynomials around a point and gains antiderivative and limit cards, and Zoom checks its pictures against exact answers.

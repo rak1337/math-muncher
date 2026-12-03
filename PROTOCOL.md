@@ -99,9 +99,9 @@ Call `capabilities` to read the current limits:
 
 Improper integrals are out of scope: any non-finite sample is an `undefined` error.
 
-`antiderivative` uses linearity, a table of elementary forms, substitution, integration by parts and rational functions with denominators of degree at most 2, within 4,000 steps. Every answer is differentiated back and compared with the integrand; an answer that fails, or a form outside the rules (such as `e^(x^2)`), is an `unsupported` error.
+`antiderivative` uses linearity, a table of elementary forms, substitution, integration by parts and rational functions with denominators of degree at most 2, within 4,000 steps. Other rational functions with rational coefficients and a denominator of degree at most 12 use Hermite reduction, partial fractions and Rothstein–Trager. They are `unsupported` when no answer is found with rational numbers and square roots (such as `1/(x^3 - 2)`), and `budget` when the degree or 128-bit exact arithmetic runs out. Every answer is differentiated back and compared with the integrand; an answer that fails, or a form outside the rules (such as `e^(x^2)`), is an `unsupported` error.
 
-`limit` reduces every limit to a one-sided limit at 0⁺ and uses continuity, L'Hôpital's rule (8 rounds), and rewrites of 0·∞, ∞ − ∞ and 1^∞, within 3,000 steps. A side where the expression is undefined is an `undefined` error, and an oscillating form such as `sin(1/x)` is `unsupported`. The exact answer is withheld if samples near the point contradict it.
+`limit` reduces every limit to a one-sided limit at 0⁺ and uses continuity, L'Hôpital's rule (8 rounds), and rewrites of 0·∞, ∞ − ∞ and 1^∞, within 3,000 steps. What those leave unsettled goes to Gruntz's algorithm. A side where the expression is undefined is an `undefined` error, and an oscillating form such as `sin(1/x)` is `unsupported`. The exact answer is withheld if samples near the point contradict it.
 
 ## Versioning
 

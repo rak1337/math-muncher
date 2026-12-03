@@ -1,6 +1,7 @@
 //! Symbolic antiderivatives by a small set of rules: linearity, a table of elementary
 //! forms, substitution (∫ f(g)·g′), integration by parts for polynomial × exp / trig /
 //! log / inverse trig, and rational functions whose denominator has degree at most 2.
+//! Other rational functions go to [`crate::ratint`], which is complete up to its limits.
 //!
 //! Every answer is checked by differentiating it back. An answer that fails the check is
 //! never returned; a form the rules do not cover is an `unsupported` error.
@@ -9,6 +10,7 @@ use crate::calculus::derivative;
 use crate::equiv::{Verdict, equivalent};
 use crate::error::{Error, ErrorKind, Result};
 use crate::expr::{Constant, Expr, Func};
+use crate::ratint::{self, Refusal};
 use crate::rational::Q;
 use crate::simplify::{expand, simplify};
 
@@ -44,8 +46,26 @@ pub fn antiderivative(e: &Expr, v: &str) -> Result<Antiderivative> {
         ));
     }
     let mut ctx = Ctx { steps: 0, depth: 0 };
-    let found = ctx.integ(&e, v);
-    if ctx.steps > MAX_STEPS {
+    let mut found = ctx.integ(&e, v);
+    let over_budget = ctx.steps > MAX_STEPS;
+    // Rational functions have a complete algorithm; use it when the rules give up.
+    if (found.is_none() || over_budget)
+        && let Some((num, den)) = ratint::parts(&e, v)
+    {
+        found = Some(ratint::integrate(&num, &den, v).map_err(|r| match r {
+            Refusal::TooLarge => Error::budget(format!(
+                "Rational functions are integrated up to denominator degree {}",
+                ratint::MAX_DEGREE
+            )),
+            Refusal::Overflow => {
+                Error::budget("The exact arithmetic outgrew 128-bit rationals".to_string())
+            }
+            Refusal::NotFound => unsupported(
+                "No antiderivative found with rational numbers and square roots alone; \
+                 it may need roots of a cubic or higher",
+            ),
+        })?);
+    } else if over_budget {
         return Err(Error::budget(format!(
             "The search for an antiderivative passed {MAX_STEPS} steps"
         )));
@@ -657,7 +677,7 @@ fn divide(n: &[Q], d: &[Q]) -> Option<(Vec<Q>, Vec<Q>)> {
 }
 
 /// ∫ (r₁ x + r₀)/(d) for linear or quadratic d with rational coefficients.
-fn over_small(r: &[Q], d: &[Q], x: &Expr) -> Option<Expr> {
+pub(crate) fn over_small(r: &[Q], d: &[Q], x: &Expr) -> Option<Expr> {
     let r0 = r.first().copied().unwrap_or(Q::ZERO);
     let r1 = r.get(1).copied().unwrap_or(Q::ZERO);
     let dx = from_coeffs(d, x);
@@ -788,6 +808,40 @@ mod tests {
         for s in ["e^(x^2)", "sin(x)/x", "x^x", "floor(x)", "sqrt(1 + x^3)"] {
             let e = anti(s).unwrap_err();
             assert_eq!(e.kind, ErrorKind::Unsupported, "{s}");
+        }
+    }
+
+    /// Rational functions past the small-denominator rule go to `ratint`; Ok means the
+    /// answer differentiated back to the integrand.
+    #[test]
+    fn integrates_rational_functions_completely() {
+        for s in [
+            "1/(x^3 + 1)",
+            "x/(x^3 - 1)",
+            "1/(x^2 - 1)^2",
+            "1/(x (x + 1) (x + 2))",
+            "1/(x^2 + 2x + 5)^2",
+            "(x^4 + 3)/(x^3 - x)",
+            "1/((x - 1)^3 (x + 2))",
+            "1/(x^6 - 1)",
+            "x^2/(x^4 - 5x^2 + 4)",
+            "1/(x^2 + 1)^3",
+            "(3x^2 + 1)/((x^3 + x + 1)(x^3 + x + 2))",
+            "(x^6 + 1)/(x^3 (x^2 + 4)^2)",
+            "4/((x^2 + 2)(x^3 - 2x)^2)",
+            "1/((x^2 + 2)(x^2 + 3)(x^2 + 5)(x^2 + 7)(x^2 + 11)(x^2 + 13))",
+            "(x^3 + 2x^2 + 2x + 4)/((x^2 + 4)(x^2 + x + 5)(x - 3)^2)",
+            "(-1 - x - 2x^2)/((x^2 + 2x - 1)(x^3 - x))",
+        ] {
+            anti(s).unwrap_or_else(|e| panic!("{s}: {e:?}"));
+        }
+    }
+
+    /// The answer would need roots of an irreducible cubic or quartic: refused, not guessed.
+    #[test]
+    fn refuses_rational_functions_needing_algebraic_numbers() {
+        for s in ["1/(x^3 - 2)", "1/(x^3 + x + 1)", "1/(x^4 + 1)"] {
+            assert_eq!(anti(s).unwrap_err().kind, ErrorKind::Unsupported, "{s}");
         }
     }
 
