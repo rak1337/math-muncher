@@ -8,7 +8,7 @@
 
 Parse everyday notation, simplify exactly, differentiate symbolically and compute bounded numerical results. Every answer tells you whether it is *exact*, *numerical* or *sampled*.
 
-[Everything](https://everything.rakshak.dev) · [Muncher](https://muncher.rakshak.dev) · [Protocol](PROTOCOL.md) · [Contributing](CONTRIBUTING.md)
+[Everything](https://maths.rakshak.dev) · [Muncher](https://muncher.rakshak.dev) · [Protocol](PROTOCOL.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 

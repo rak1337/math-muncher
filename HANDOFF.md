@@ -60,4 +60,4 @@ Things that aren't obvious from the code. Each world's file is in `apps/everythi
 
 1. Watch and listen to the film end to end with sound on, and tune the mix and pacing.
 2. Make the repository public, so the README's quick start works for others.
-3. Review on a real phone, then add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the `everything` and `muncher` environments and attach the two domains.
+3. Review on a real phone, then add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the `everything` and `muncher` environments. rakshak.dev DNS moved to Cloudflare on 3 Dec 2026, so the custom domains attach on the first deploy: Everything at `maths.rakshak.dev` (`dimensions.rakshak.dev` is reserved for a separate project), Muncher at `muncher.rakshak.dev`. Each build writes `dist/version.json`; `public/update-notice.js` shows a Reload bar when a newer build is live.
