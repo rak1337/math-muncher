@@ -5,7 +5,7 @@ Updated 2026-12-02. This file holds the current state, the lasting decisions, wh
 ## Where things stand
 
 - **Released 0.4.0** (tag `v0.4.0`): the engine with 34 operations, including symbolic `antiderivative` and `limit`, Everything (24 worlds with the film at the centre) and Muncher. The repository is private and licensed MIT OR Apache-2.0.
-- **Nothing is deployed.** The deploy workflows build and skip because no Cloudflare secrets are set. The GitHub environments are `everything` and `muncher`.
+- **Deploys run on Cloudflare Workers Builds** (since 3 Dec 2026): one Worker per app (`omd-everything` at maths.rakshak.dev, `omd-muncher` at muncher.rakshak.dev), built by `scripts/cloudflare-build.sh`, which installs the pinned Rust toolchain in Cloudflare's image. No API token lives in GitHub. The repository is public.
 - **New in 0.4.0:** the Workbench view is centred on the origin, and the Workbench has `∫A dx` and `lim A` cards (the `l` hash key holds the limit point; ±11 on its slider means ±∞). The `A at` point drives a tangent, the shaded area from 0, a dotted Taylor polynomial (the `n` hash key holds its order, 1–8) and `∫₀ˣ A` and Taylor cards; roots and turning points on screen are marked. `taylor` no longer prints float noise. Zoom shows the exact limit beside L'Hôpital and Squeeze and undoes the chain rule with `antiderivative`. See CHANGELOG `## 0.4.0`.
 - `npm run check` runs rustfmt, clippy `-D warnings`, the Rust tests, the wasm build, the engine's Node tests and the typecheck. `npm run build` builds both apps. Both pass.
 
@@ -27,7 +27,7 @@ Things that aren't obvious from the code. Each world's file is in `apps/everythi
 
 ## Decisions and why
 
-1. **One monorepo, three deployables.** One engine change reaches both apps in one commit. Each app has its own `wrangler.toml` and a path-filtered deploy workflow on a one-level subdomain, so the universal certificate covers it.
+1. **One monorepo, three deployables.** One engine change reaches both apps in one commit. Each app has its own `wrangler.toml` and its own Workers Builds project, filtered by build watch paths, on a one-level subdomain, so the universal certificate covers it.
 2. **The engine is Rust with no dependencies.** It has its own JSON, rationals and PRNG, so builds are hermetic and easy to audit; `omd.wasm` is about 630 KiB before compression. The symbolic layer is small (simplify, expand, differentiate, equivalence); it is not a CAS. Pyodide/SymPy stays an optional future add-on.
 3. **One JSON protocol, not bindgen.** The same `handle()` serves Rust, the CLI, the browser and Node ([PROTOCOL.md](PROTOCOL.md)). Errors are envelopes with spans, never panics.
 4. **Evidence labels everywhere.** Every result is exact, numerical or sampled, and they are never confused.
@@ -59,5 +59,4 @@ Things that aren't obvious from the code. Each world's file is in `apps/everythi
 ## Next steps
 
 1. Watch and listen to the film end to end with sound on, and tune the mix and pacing.
-2. Make the repository public, so the README's quick start works for others.
-3. Review on a real phone, then add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the `everything` and `muncher` environments and attach the two domains.
+2. Review both live apps on a real phone. Each build writes `dist/version.json`; `public/update-notice.js` shows a Reload bar when a newer build is live. `dimensions.rakshak.dev` is reserved for a separate project.

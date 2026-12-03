@@ -8,7 +8,7 @@ Read README.md, PROTOCOL.md and HANDOFF.md. Check Git and the source before trus
 - The product is the Rust engine (`crates/omd-core`). Everything and Muncher are its consumers.
   - New mathematics goes into the engine behind the JSON protocol, never into an app.
   - Keep the engine free of dependencies, and keep renderers and React out of it.
-- Each app is a static site on its own one-level subdomain, with its own `wrangler.toml` and its own path-filtered deploy workflow. Do not merge them or add a backend.
+- Each app is a static site on its own one-level subdomain, with its own `wrangler.toml` and its own Cloudflare Workers Builds project, filtered by build watch paths. Do not merge them or add a backend.
 - Everything runs in the browser. Pyodide/SymPy is an optional future add-on for one app, never a requirement of the engine.
 
 ## Mathematics
