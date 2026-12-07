@@ -9,6 +9,14 @@
 - `limit` no longer calls an expression undefined when floating point overflows near the point, as it did for `(x + 1)^100/x^100`.
 - The wasm grows by about 77 KB, to 726 KB.
 
+## 0.4.1 (2026-12-03)
+
+The film's background hush is calmer.
+
+### Everything
+
+- The film's "breath" layer no longer sounds like harsh wind. It was white noise through a band around 700 Hz swept by an LFO; it is now warm, low noise kept under about 350 Hz with no sweep, its level drifting slowly. It sits about 13 dB (A-weighted) below the old layer.
+
 ## 0.4.0 (2026-12-02)
 
 The Workbench draws tangents, areas and Taylor polynomials around a point and gains antiderivative and limit cards, and Zoom checks its pictures against exact answers.

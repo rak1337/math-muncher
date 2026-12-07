@@ -8,13 +8,20 @@
 
 Parse everyday notation, simplify exactly, differentiate symbolically and compute bounded numerical results. Every answer tells you whether it is *exact*, *numerical* or *sampled*.
 
-[Everything](https://maths.rakshak.dev) · [Muncher](https://muncher.rakshak.dev) · [Protocol](PROTOCOL.md) · [Contributing](CONTRIBUTING.md)
+[Everything](https://maths.rakshak.dev) · [Muncher](https://muncher.rakshak.dev) · [Protocol](PROTOCOL.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
-> [!NOTE]
-
-<!-- TODO: add a screenshot or short GIF of the Everything atlas and one of Muncher, e.g. docs/atlas.png and docs/muncher.gif -->
+<table>
+<tr>
+<td width="50%"><a href="https://maths.rakshak.dev"><img src="docs/atlas.png" alt="Everything: an atlas of 24 mathematical worlds, from Ramanujan and Numbers to Fractals, Attractors and Topology"></a></td>
+<td width="50%"><a href="https://muncher.rakshak.dev"><img src="docs/muncher.png" alt="Muncher: a 4 by 4 grid of sums; eat every tile equal to 11"></a></td>
+</tr>
+<tr>
+<td align="center"><b>Everything</b> · <a href="https://maths.rakshak.dev">maths.rakshak.dev</a></td>
+<td align="center"><b>Muncher</b> · <a href="https://muncher.rakshak.dev">muncher.rakshak.dev</a></td>
+</tr>
+</table>
 
 ```console
 $ echo '{"op":"equivalent","a":"sqrt(x^2)","b":"x"}' | cargo run -q -p omd-cli
@@ -199,10 +206,14 @@ To deploy by hand, run `npm run build`, then `npx wrangler deploy` from the app'
 
 ## Status
 
-The latest release is [0.4.0](CHANGELOG.md#040-2026-12-02), and the project is under active development. [HANDOFF.md](HANDOFF.md) holds the current state, what hasn't been verified (real phones, Safari and Firefox, production deploys) and what's next. [CHANGELOG.md](CHANGELOG.md) records user-visible changes. The previous version of the project (OCR, a Python kernel and research workspaces) is kept at the Git tag `legacy-v1`.
+The latest release is [0.4.1](CHANGELOG.md#041-2026-12-03), live at [maths.rakshak.dev](https://maths.rakshak.dev) and [muncher.rakshak.dev](https://muncher.rakshak.dev), and the project is under active development. [HANDOFF.md](HANDOFF.md) holds the current state, what hasn't been verified (real phones, Safari and Firefox) and what's next. [CHANGELOG.md](CHANGELOG.md) records user-visible changes. The previous version of the project (OCR, a Python kernel and research workspaces) is kept at the Git tag `legacy-v1`.
 
 ## Licence
 
 Licensed under either of [Apache License 2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your option.
 
 Unless you say otherwise, any contribution you intentionally submit for inclusion in this project, as defined in the Apache-2.0 licence, is dual-licensed as above with no extra terms or conditions.
+
+---
+
+Built by [Rakshak D S](https://rakshak.dev). If you reuse this work, keep its copyright and license notices ([MIT](LICENSE-MIT), or [Apache-2.0](LICENSE-APACHE) with [NOTICE](NOTICE)).
