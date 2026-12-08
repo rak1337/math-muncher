@@ -77,7 +77,7 @@ export function App() {
           <img src="/mark.svg" alt="" width="26" height="26" />
           <span>Muncher</span>
         </button>
-        {game ? <Hud game={game} /> : <span />}
+        {game ? <Hud game={game} /> : <a className="home-link" href="https://rakshak.dev" title="Rakshak D S: more projects">rakshak.dev</a>}
         <AppearanceMenu value={appearance} onChange={setAppearance} />
       </header>
       <main className="main">
