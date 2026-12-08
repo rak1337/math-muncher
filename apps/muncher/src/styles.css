@@ -90,3 +90,6 @@
   .tile{min-height:72px;padding:8px 4px}
   .tile .math{font-size:16px}
 }
+
+.home-link{justify-self:end;color:var(--muted);font-size:15px;text-decoration:none}
+.home-link:hover{text-decoration:underline}

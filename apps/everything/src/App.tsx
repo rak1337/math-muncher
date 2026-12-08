@@ -79,6 +79,7 @@ export function App() {
             </div>
             <div className="tool-slot" ref={setSlot} />
             <div className="bar-end">
+              {!world && <a className="home-link" href="https://rakshak.dev" title="Rakshak D S: more projects">rakshak.dev</a>}
               {world && <PauseToggle />}
               {world && <Guide world={world} />}
               <AppearanceMenu value={appearance} onChange={setAppearance} />

@@ -397,3 +397,7 @@ button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent
 .everything :focus-visible{outline:2px solid var(--dp-mid);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.everything-title,.everything-gate h2,.everything-begin,.everything-gate.is-end{animation-name:everything-fade}}
 @keyframes everything-fade{from{opacity:0}}
+
+.home-link{color:var(--muted);font-size:16px;padding:0 8px;text-decoration:underline transparent 2px;text-underline-offset:7px;transition:color 150ms ease,text-decoration-color 150ms ease}
+.home-link:hover{color:var(--ink,inherit);text-decoration-color:currentColor}
+@media (max-width:640px){.home-link{display:none}}
