@@ -1,16 +1,10 @@
-<div align="center">
-
-<img src="apps/muncher/public/mark.svg" width="88" alt="Math Muncher: a tile with an equals sign and a bite taken out of it">
-
 # Math Muncher
 
-**A dependency-free Rust mathematics engine that runs in your browser, plus two apps built on it.**
+A dependency-free Rust mathematics engine that runs in your browser, plus two apps built on it. Every answer says whether
+it is *exact*, *numerical* or *sampled*.
 
-Parse everyday notation, simplify exactly, differentiate symbolically and compute bounded numerical results. Every answer tells you whether it is *exact*, *numerical* or *sampled*.
-
-[Everything](https://maths.rakshak.dev) · [Muncher](https://muncher.rakshak.dev) · [Protocol](PROTOCOL.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
-
-</div>
+**Live:** [maths.rakshak.dev](https://maths.rakshak.dev) (Everything, an atlas of 24 mathematical worlds) and
+[muncher.rakshak.dev](https://muncher.rakshak.dev) (Muncher, a timed tile game)
 
 <table>
 <tr>
@@ -30,11 +24,24 @@ $ echo '{"op":"equivalent","a":"sqrt(x^2)","b":"x"}' | cargo run -q -p omd-cli
 
 The engine won't let you treat `sqrt(x^2)` and `x` as the same thing: it gives you the point where they differ.
 
-## What's in the box
+## Quick start
+
+**You need** [Node.js 24+](https://nodejs.org) and [Rust via rustup](https://rustup.rs). `rust-toolchain.toml` pins Rust 1.94.0, rustfmt, clippy and the `wasm32-unknown-unknown` target, and rustup installs all of them the first time you run `cargo`.
+
+```bash
+git clone https://github.com/rak1337/math-muncher.git
+cd math-muncher
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:5180 and you should see the atlas. The first run also compiles the engine to WebAssembly, so it takes a moment.
+
+## Features
 
 | | Folder | What it is |
 | --- | --- | --- |
-| **Engine** | [`crates/omd-core`](crates/omd-core) | About 12k lines of Rust with no dependencies, 34 operations behind one JSON protocol, and a 633 KiB WebAssembly build. |
+| **Engine** | [`crates/omd-core`](crates/omd-core) | About 12k lines of Rust with no dependencies, 34 operations behind one JSON protocol, and a WebAssembly build of about 726 KB. |
 | <img src="apps/everything/public/mark.svg" width="20" alt=""> **Everything** | [`apps/everything`](apps/everything) | An atlas of interactive worlds with a scored film, *Everything*, at the centre. |
 | <img src="apps/muncher/public/mark.svg" width="20" alt=""> **Muncher** | [`apps/muncher`](apps/muncher) | A timed tile game: eat every tile equal to the target before the clock runs out. |
 
@@ -56,28 +63,37 @@ Each world keeps its state in the URL hash, so you can share any view as a link.
 
 </details>
 
-## Quick start
+### What the engine covers
 
-**You need** [Node.js 24+](https://nodejs.org) and [Rust via rustup](https://rustup.rs). `rust-toolchain.toml` pins Rust 1.94.0, rustfmt, clippy and the `wasm32-unknown-unknown` target, and rustup installs all of them the first time you run `cargo`.
 
-```bash
-git clone https://github.com/rak1337/math-muncher.git
-cd math-muncher
-npm ci
-npm run dev
+| Area | Operations |
+| --- | --- |
+| Core | `parse`, `simplify`, `expand`, `derive` (up to order 8), `evaluate`, `equivalent`, `capabilities` |
+| Calculus | `antiderivative` (symbolic, checked by differentiating back), `limit` (exact, one- and two-sided), `integrate` (adaptive quadrature), `analyze` (roots and extrema), `study`, `taylor`, `riemann`, `ladder`, `zoom` (L'Hôpital, tangents, squeeze, chain rule, Newton) |
+| Plotting and fields | `sample`, `grid`, `contour`, `parametric`, `ode` (RK4), `iterate` (orbits, bifurcation, Lyapunov) |
+| Complex and Fourier | `complex.grid`, `complex.contour` (residues by winding), `fourier` (series and epicycles), `fractal` |
+| Algebra and number | `matrix` (exact det, inverse, characteristic polynomial), `number` (gcd, CRT, factoring, partitions, taxicab numbers, Ramanujan's π), `zeta` (Riemann zeros and the explicit formula) |
+| Geometry and simulation | `polytope` (n-cubes, simplices, cross-polytopes), `morse` (surfaces and Euler characteristic), `chance`, `wave` |
+| Games | `muncher.round`, a pure function of `(seed, tier, level, count)` |
+
+### Honest results
+
+
+Each result says how it was obtained:
+
+- **exact**: symbolic or rational arithmetic.
+- **numerical**: floating point with an error estimate.
+- **sampled**: finitely many samples, so something between two samples can be missed. A plot is never presented as proof.
+
+When something fails you get an error envelope, never a panic:
+
+```json
+{"ok":false,"error":{"kind":"parse","message":"Expression ended early","span":[4,4]}}
 ```
 
-Open http://127.0.0.1:5180 and you should see the atlas. The first run also compiles the engine to WebAssembly, so it takes a moment.
+The error kinds are `parse`, `invalid`, `unsupported`, `budget` and `undefined`. Every request is bounded: requests are capped at 64 KB, and expression length, samples, quadrature evaluations and derivative order all have limits. `capabilities` reports the current ones.
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Builds the engine and starts Everything on port 5180. |
-| `npm run dev:muncher` | Builds the engine and starts Muncher on port 5181. |
-| `npm run build` | Builds the engine and both apps into `apps/*/dist`. |
-| `npm test` | Runs the Rust tests, rebuilds the wasm and runs the engine's Node tests. |
-| `npm run check` | Runs rustfmt, clippy with warnings as errors, `npm test` and the TypeScript typecheck. CI runs this as well as `npm run build`. |
-
-## Use the engine
+## Usage
 
 There is one public surface: a JSON request goes in and a JSON envelope comes out. [PROTOCOL.md](PROTOCOL.md) documents every operation, its fields, its evidence label and its limits.
 
@@ -110,35 +126,7 @@ let reply = omd_core::protocol::handle(r#"{"op":"equivalent","a":"(x+1)^2","b":"
 // {"ok":true,"result":{"verdict":"identical","evidence":"exact"}}
 ```
 
-### What the engine covers
-
-| Area | Operations |
-| --- | --- |
-| Core | `parse`, `simplify`, `expand`, `derive` (up to order 8), `evaluate`, `equivalent`, `capabilities` |
-| Calculus | `antiderivative` (symbolic, checked by differentiating back), `limit` (exact, one- and two-sided), `integrate` (adaptive quadrature), `analyze` (roots and extrema), `study`, `taylor`, `riemann`, `ladder`, `zoom` (L'Hôpital, tangents, squeeze, chain rule, Newton) |
-| Plotting and fields | `sample`, `grid`, `contour`, `parametric`, `ode` (RK4), `iterate` (orbits, bifurcation, Lyapunov) |
-| Complex and Fourier | `complex.grid`, `complex.contour` (residues by winding), `fourier` (series and epicycles), `fractal` |
-| Algebra and number | `matrix` (exact det, inverse, characteristic polynomial), `number` (gcd, CRT, factoring, partitions, taxicab numbers, Ramanujan's π), `zeta` (Riemann zeros and the explicit formula) |
-| Geometry and simulation | `polytope` (n-cubes, simplices, cross-polytopes), `morse` (surfaces and Euler characteristic), `chance`, `wave` |
-| Games | `muncher.round`, a pure function of `(seed, tier, level, count)` |
-
-### Honest results
-
-Each result says how it was obtained:
-
-- **exact**: symbolic or rational arithmetic.
-- **numerical**: floating point with an error estimate.
-- **sampled**: finitely many samples, so something between two samples can be missed. A plot is never presented as proof.
-
-When something fails you get an error envelope, never a panic:
-
-```json
-{"ok":false,"error":{"kind":"parse","message":"Expression ended early","span":[4,4]}}
-```
-
-The error kinds are `parse`, `invalid`, `unsupported`, `budget` and `undefined`. Every request is bounded: requests are capped at 64 KB, and expression length, samples, quadrature evaluations and derivative order all have limits. `capabilities` reports the current ones.
-
-## How it fits together
+## How it works
 
 ```mermaid
 flowchart LR
@@ -172,16 +160,36 @@ apps/
   muncher/src/         App.tsx for the screens, game.ts for the rules
 ```
 
-## Contributing
+## Troubleshooting
 
-Run `npm run check` before every commit, and `npm run build` too when you change an app. [CONTRIBUTING.md](CONTRIBUTING.md) covers the details. In short:
+- **`can't find crate for core` / missing `wasm32-unknown-unknown`:** you're probably running a Rust that isn't managed by rustup (Homebrew, for example). Install rustup so it can read `rust-toolchain.toml`, then run `rustup show` in the repository to install the pinned toolchain.
+- **`Cannot find module '…/omd.wasm'` in Node or tests:** run `npm run build:wasm`. The wasm is a build output and isn't committed.
+- **Port 5180 or 5181 already in use:** the dev servers use `--strictPort`, so stop the other process instead of expecting a new port.
+- **Engine fails to load after deploying elsewhere:** serve `.wasm` as `application/wasm`, and make sure your CSP's `script-src` includes `'wasm-unsafe-eval'`.
+- **Node errors on `.ts` imports:** you need Node 24+, which runs the TypeScript tests natively.
 
-- **Add an engine operation:** write it in `omd-core` and bound its work, wire it into `protocol.rs` and `capabilities`, document it in `PROTOCOL.md`, and add its types to `packages/math-core/src/protocol.ts`. New fields are additive, and a breaking change bumps the protocol version.
-- **Add a world:** write `apps/everything/src/worlds/MyWorld.tsx` with a default export that takes `{ query }`. Add it to `WORLDS`, `EDGE_LIST` and `IMPORTERS` in `worlds/registry.ts`, and give it a glyph in `atlas/glyphs.ts`. [`Circle.tsx`](apps/everything/src/worlds/Circle.tsx) is a short example to copy.
-- **Tests** cover mathematical invariants, protocol boundaries and real regressions, checked against known identities or independent results.
-- **Bug reports:** include the expression, the operation, what you expected and what you got.
+## Development
 
-## Deploy your own copy
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Builds the engine and starts Everything on port 5180. |
+| `npm run dev:muncher` | Builds the engine and starts Muncher on port 5181. |
+| `npm run build` | Builds the engine and both apps into `apps/*/dist`. |
+| `npm test` | Runs the Rust tests, rebuilds the wasm and runs the engine's Node tests. |
+| `npm run check` | Runs rustfmt, clippy with warnings as errors, `npm test` and the TypeScript typecheck. CI runs this as well as `npm run build`. |
+
+[HANDOFF.md](HANDOFF.md) holds the current state, what hasn't been verified (real phones, Safari and Firefox) and
+what's next.
+
+## Releases and deployment
+
+- The version is in `Cargo.toml` and the `package.json` files, and releases are tagged `vX.Y.Z`. Each is described in
+  [CHANGELOG.md](CHANGELOG.md). The previous version of the project (OCR, a Python kernel and research workspaces) is
+  kept at the Git tag `legacy-v1`.
+- maths.rakshak.dev and muncher.rakshak.dev are Cloudflare Workers, one per app, deployed by Cloudflare Workers Builds
+  on every push to `main`.
+
+### Deploy your own copy
 
 Each app builds to static files in `apps/<app>/dist`, which any static host can serve. Route unknown paths to `index.html`. Everything keeps its state in the URL hash, so this only matters for direct links. `public/_headers` sets a strict CSP that allows `'wasm-unsafe-eval'`; keep that if you change hosts.
 
@@ -193,22 +201,16 @@ The repository is set up for Cloudflare Workers with static assets:
 
 To deploy by hand, run `npm run build`, then `npx wrangler deploy` from the app's folder.
 
-<details>
-<summary><b>Troubleshooting</b></summary>
+## Contributing
 
-- **`can't find crate for core` / missing `wasm32-unknown-unknown`:** you're probably running a Rust that isn't managed by rustup (Homebrew, for example). Install rustup so it can read `rust-toolchain.toml`, then run `rustup show` in the repository to install the pinned toolchain.
-- **`Cannot find module '…/omd.wasm'` in Node or tests:** run `npm run build:wasm`. The wasm is a build output and isn't committed.
-- **Port 5180 or 5181 already in use:** the dev servers use `--strictPort`, so stop the other process instead of expecting a new port.
-- **Engine fails to load after deploying elsewhere:** serve `.wasm` as `application/wasm`, and make sure your CSP's `script-src` includes `'wasm-unsafe-eval'`.
-- **Node errors on `.ts` imports:** you need Node 24+, which runs the TypeScript tests natively.
+Run `npm run check` before every commit, and `npm run build` too when you change an app. [CONTRIBUTING.md](CONTRIBUTING.md) covers the details. In short:
 
-</details>
+- **Add an engine operation:** write it in `omd-core` and bound its work, wire it into `protocol.rs` and `capabilities`, document it in `PROTOCOL.md`, and add its types to `packages/math-core/src/protocol.ts`. New fields are additive, and a breaking change bumps the protocol version.
+- **Add a world:** write `apps/everything/src/worlds/MyWorld.tsx` with a default export that takes `{ query }`. Add it to `WORLDS`, `EDGE_LIST` and `IMPORTERS` in `worlds/registry.ts`, and give it a glyph in `atlas/glyphs.ts`. [`Circle.tsx`](apps/everything/src/worlds/Circle.tsx) is a short example to copy.
+- **Tests** cover mathematical invariants, protocol boundaries and real regressions, checked against known identities or independent results.
+- **Bug reports:** include the expression, the operation, what you expected and what you got.
 
-## Status
-
-The latest release is [0.4.1](CHANGELOG.md#041-2026-12-03), live at [maths.rakshak.dev](https://maths.rakshak.dev) and [muncher.rakshak.dev](https://muncher.rakshak.dev), and the project is under active development. [HANDOFF.md](HANDOFF.md) holds the current state, what hasn't been verified (real phones, Safari and Firefox) and what's next. [CHANGELOG.md](CHANGELOG.md) records user-visible changes. The previous version of the project (OCR, a Python kernel and research workspaces) is kept at the Git tag `legacy-v1`.
-
-## Licence
+## License
 
 Licensed under either of [Apache License 2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your option.
 
