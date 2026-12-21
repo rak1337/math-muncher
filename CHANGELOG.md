@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.5.0 (2026-12-21)
+
+### Docs
+
+- README reorganised into the standard layout shared by all rakshak.dev projects. The repository's website link now
+  points at maths.rakshak.dev.
+
 ### Engine
 
 - `antiderivative` integrates rational functions up to denominator degree 12 instead of 2, whenever the answer can be written with rational numbers and square roots. A few, such as `1/(x^4 + 1)`, are still refused.
