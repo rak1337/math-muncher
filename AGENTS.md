@@ -26,7 +26,7 @@ Read README.md, PROTOCOL.md and HANDOFF.md. Check Git and the source before trus
 
 ## Workflow
 
-- Run `npm run check` before committing; run `npm run build` for app changes.
+- While editing, `npm run check:quick` skips the WebAssembly build and the TypeScript tests. Run `npm run check` before committing; run `npm run build` for app changes.
 - Add tests only for mathematical invariants, protocol boundaries or real regressions.
 - Keep scratch files outside the checkout. Use real commit dates. Never force-push. Never add AI attribution lines to commits or PRs.
 - Keep HANDOFF.md current: what changed, what passed, what was not checked, and the next step.
