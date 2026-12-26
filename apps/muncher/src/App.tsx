@@ -63,7 +63,7 @@ export function App() {
     setBest((b) => {
       if ((b[key] ?? 0) >= game.score) return b
       // Only today's daily best is worth keeping.
-      const kept = Object.fromEntries(Object.entries(b).filter(([k]) => !k.startsWith('daily:') || k === key))
+      const kept = Object.fromEntries(Object.entries(b).filter(([k]) => !k.startsWith('daily:') || k === key || k === `daily:${today()}`))
       const nb = { ...kept, [key]: game.score }
       try {
         localStorage.setItem(BEST, JSON.stringify(nb))
