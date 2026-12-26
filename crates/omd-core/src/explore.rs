@@ -950,7 +950,7 @@ pub fn matrix(req: &Json) -> Result<Json> {
             let vectors = if im == 0.0
                 && !seen
                     .iter()
-                    .any(|s| (s - re).abs() < 1e-9 * (1.0 + re.abs()))
+                    .any(|s| (s - re).abs() <= 1e-9 * s.abs().max(re.abs()))
             {
                 seen.push(re);
                 Json::Arr(
