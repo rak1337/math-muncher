@@ -918,7 +918,7 @@ const navier: Scene = {
   eq: row(mi('ρ'), row(mo('('), frac(mo('∂') + mi('v'), mo('∂') + mi('t')), mo('+'), mi('v'), mo('·'), mo('∇'), mi('v'), mo(')')), mo('='), mo('−'), mo('∇'), mi('p'), mo('+'), mo('∇'), mo('·'), mi('T'), mo('+'), mi('f')),
   away: {
     note: 'The fluid solver is its own project, a lattice Boltzmann engine in Rust.',
-    path: '~/Projects/navier-stokes',
+    link: 'github.com/rak1337/navier-stokes',
     run: ['nsim run cylinder --live', 'nsim validate --full'],
   },
   media: [{ id: 'away', label: 'Elsewhere' }],

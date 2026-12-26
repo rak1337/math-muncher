@@ -88,7 +88,7 @@ export interface Scene {
   load?: (p: P, m: string) => Promise<unknown>
   draw: (c: Ctx) => void
   /** Only a pointer to another project; nothing is drawn. */
-  away?: { note: string; path: string; run: string[] }
+  away?: { note: string; link: string; run: string[] }
   /** Partials to play, as [frequency in Hz, amplitude], when the reader asks to listen. */
   sound?: (p: P, m: string) => [number, number][]
   /** The scene runs from a starting state the reader may want to see again. */

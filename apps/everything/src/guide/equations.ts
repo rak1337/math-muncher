@@ -207,7 +207,7 @@ export const EQUATIONS: Record<string, Entry> = {
       navier: {
         name: 'The Navier–Stokes equation',
         eq: ['ρ(∂v/∂t + v·∇v) = −∇p + ∇·T + f'],
-        how: ['Newton’s second law for a fluid: each parcel accelerates under pressure, viscous friction and outside forces.', 'Whether smooth solutions always exist in three dimensions is one of the seven Millennium Prize problems.', 'The simulation for this one lives in its own project: a lattice Boltzmann solver in Rust at ~/Projects/navier-stokes.'],
+        how: ['Newton’s second law for a fluid: each parcel accelerates under pressure, viscous friction and outside forces.', 'Whether smooth solutions always exist in three dimensions is one of the seven Millennium Prize problems.', 'The simulation for this one lives in its own project: a lattice Boltzmann solver in Rust, at github.com/rak1337/navier-stokes.'],
         real: ['Aircraft and car design, weather forecasting, blood flow, ocean currents.'],
       },
     },
