@@ -348,7 +348,9 @@ export function Gallery({ world, query, scenes: SCENES, nav, notice }: Props) {
           {scene.away && (
             <div className="elsewhere">
               <p>{scene.away.note}</p>
-              <code>{scene.away.path}</code>
+              <code>
+                <a href={`https://${scene.away.link}`}>{scene.away.link}</a>
+              </code>
               <pre>{scene.away.run.join('\n')}</pre>
             </div>
           )}

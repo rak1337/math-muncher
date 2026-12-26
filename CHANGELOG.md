@@ -11,6 +11,27 @@
 - Results below about 10⁻³⁰⁰ are no longer lost as `null`, `0E400` is 0, and a broken surrogate pair in a request no longer swallows the next character.
 - The wasm builds in a folder whose name has a space.
 
+### Everything
+
+- Seventeen: the normal density has the right factor in front, 1/(σ√(2π)) instead of 1/√(2πσ), and the measured share is counted again when you move the line.
+- Seventeen: the Moon and the space station show the period and launch speed of the orbit you set, not always those of a circle. At 1.3× the Moon takes 158 days, not 27.3. The comet's period is labelled as Halley's.
+- Seventeen: the molecule and dye sliders change the number of particles, and Schrödinger's detections start again when the level changes.
+- Seventeen: Navier–Stokes links to its project on GitHub instead of naming a folder on the author's computer.
+- Fractals: the readout counts orbit steps as the guide does, and the orbit is cleared when the power changes.
+- Ladders: a ladder keeps its own names and formulas until the next one is ready.
+- Physics: the ghost pendulum keeps the same time as the real one at every speed, and goes away when the run restarts.
+- Flows: a shared link opens in the window of its own system.
+- Curves: play stops when you switch to another function, instead of sweeping the old range.
+- Topology: with reduced motion the plane rests at the top until you press play.
+- Hyperspace: a link with an impossible spin plane no longer blanks the shape.
+- A touch that the system cancels no longer counts as a tap.
+- The film no longer gets louder each time you go back over chapter One.
+
+### Muncher
+
+- Playing the Daily again starts with a full clock.
+- A new best in another topic no longer erases today's Daily best.
+
 ## 0.5.0 (2026-12-21)
 
 ### Docs

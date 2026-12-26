@@ -33,7 +33,7 @@ export default function Hyperspace({ query }: { query: URLSearchParams }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [family, setFamily] = useState<Family>(() => qstr(query, 'p', 'cube', ['cube', 'simplex', 'cross']))
   const [dim, setDim] = useState(() => Math.round(qnum(query, 'd', 4, 2, 8)))
-  const [spinning, setSpinning] = useState<Set<string>>(() => new Set((query.get('spin') ?? 'xw,zw').split(',').filter((p) => /^[xyzwvuts]{2}$/.test(p))))
+  const [spinning, setSpinning] = useState<Set<string>>(() => new Set((query.get('spin') ?? 'xw,zw').split(',').filter((p) => /^[xyzwvuts]{2}$/.test(p) && AXES.indexOf(p[0]) < AXES.indexOf(p[1]))))
   const [play, setPlay] = useState(!reducedMotion())
   const [slicing, setSlicing] = useState(query.get('cut') !== null)
   const [cut, setCut] = useState(() => qnum(query, 'cut', 0, -1, 1))

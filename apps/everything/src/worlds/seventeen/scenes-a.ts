@@ -648,20 +648,21 @@ const gravity_: Scene = {
   ],
   facts: (p, m) => {
     const B = BODIES[m] ?? BODIES.moon
-    const env = { G: G_, M: B.env.M, m: B.env.m, d: B.env.d }
+    // A launch at v times the circular speed gives an orbit of semi-major axis d/(2 − v²).
+    const env = { G: G_, M: B.env.M, m: B.env.m, d: B.env.d, v: p.v }
     const ecc = { label: 'eccentricity', expr: 'abs(v^2-1)', env: { v: p.v }, digits: 3, swatch: 'mid' as const }
     if (m === 'comet')
       return [
-        { label: 'pull at perihelion', expr: 'G*M*m/d^2', env, unit: 'N', digits: 3, swatch: 'warm' },
-        { label: 'period', expr: '2*pi*sqrt(a^3/(G*M))/31557600', env: { G: G_, M: B.env.M, a: B.env.a }, unit: 'years', digits: 3, swatch: 'cool' },
+        { label: p.v < 1 ? 'pull at aphelion' : 'pull at perihelion', expr: 'G*M*m/d^2', env, unit: 'N', digits: 3, swatch: 'warm' },
+        { label: 'Halley’s period', expr: '2*pi*sqrt(a^3/(G*M))/31557600', env: { G: G_, M: B.env.M, a: B.env.a }, unit: 'years', digits: 3, swatch: 'cool' },
         ecc,
       ]
     return [
       { label: 'pull', expr: 'G*M*m/d^2', env, unit: 'N', digits: 3, swatch: 'warm' },
       m === 'iss'
-        ? { label: 'period', expr: '2*pi*sqrt(d^3/(G*M))/60', env, unit: 'minutes', digits: 3, swatch: 'cool' }
-        : { label: 'period', expr: '2*pi*sqrt(d^3/(G*(M+m)))/86400', env, unit: 'days', digits: 3, swatch: 'cool' },
-      { label: 'speed', expr: 'sqrt(G*M/d)/1000', env, unit: 'km/s', digits: 3, swatch: 'cool' },
+        ? { label: 'period', expr: '2*pi*sqrt((d/(2-v^2))^3/(G*M))/60', env, unit: 'minutes', digits: 3, swatch: 'cool' }
+        : { label: 'period', expr: '2*pi*sqrt((d/(2-v^2))^3/(G*(M+m)))/86400', env, unit: 'days', digits: 3, swatch: 'cool' },
+      { label: 'speed at launch', expr: 'v*sqrt(G*M/d)/1000', env, unit: 'km/s', digits: 3, swatch: 'cool' },
       ecc,
     ]
   },
@@ -994,7 +995,9 @@ const SPREADS: Record<string, Spread> = {
 
 interface Galton {
   bins: number[]
-  n: number
+  seen: number[]
+  /** The line `over` was counted against. */
+  x: number
   over: number
   fall: { v: number; y: number; x: number }[]
   r: () => number
@@ -1004,17 +1007,19 @@ function normal(c: Ctx) {
   const { g, box, k, p, m, mem, dt, still } = c
   const S = SPREADS[m] ?? SPREADS.height
   const NB = 48
-  const st = keep<Galton>(mem, 'g', () => ({ bins: new Array(NB).fill(0), n: 0, over: 0, fall: [], r: rng(42) }))
+  const st = keep<Galton>(mem, 'g', () => ({ bins: new Array(NB).fill(0), seen: [], x: p.x, over: 0, fall: [], r: rng(42) }))
   const x = p.x
   const outside = (v: number) => (S.two ? Math.abs(v - S.mu) > x : v > x)
+  if (st.x !== x) Object.assign(st, { x, over: st.seen.filter(outside).length })
   const gb: Box = { x: box.x + 16, y: box.y + box.h * 0.12, w: box.w - 32, h: box.h * 0.86 }
   const { X, Y } = frame(gb, S.lo, S.hi, 0, 1)
   const binW = (S.hi - S.lo) / NB
   // New samples, falling into place.
   if (!still) {
-    const rate = st.n < 200 ? 30 : st.n < 2000 ? 90 : 160
+    const n = st.seen.length
+    const rate = n < 200 ? 30 : n < 2000 ? 90 : 160
     let add = rate * dt + ((mem.carry as number) ?? 0)
-    while (add >= 1 && st.n + st.fall.length < 20000) {
+    while (add >= 1 && n + st.fall.length < 20000) {
       const v = S.mu + S.sd * gauss(st.r)
       st.fall.push({ v, y: gb.y - 10, x: X(v) })
       add -= 1
@@ -1026,7 +1031,7 @@ function normal(c: Ctx) {
     if (f.y < gb.y + gb.h * 0.6) return true
     const b = Math.floor((f.v - S.lo) / binW)
     if (b >= 0 && b < NB) st.bins[b]++
-    st.n++
+    st.seen.push(f.v)
     if (outside(f.v)) st.over++
     return false
   })
@@ -1047,7 +1052,7 @@ function normal(c: Ctx) {
   } else shade(x, S.hi)
   // Histogram as a density, so the bars rise to meet the bell. Below 150 samples the scale is held
   // at 150's, and the first few bars start short instead of towering.
-  const unit = 0.92 / ((Math.max(st.n, 150) * binW) / (S.sd * Math.sqrt(TAU)))
+  const unit = 0.92 / ((Math.max(st.seen.length, 150) * binW) / (S.sd * Math.sqrt(TAU)))
   for (let b = 0; b < NB; b++) {
     const v = S.lo + (b + 0.5) * binW
     const h = Math.min(1.05, st.bins[b] * unit)
@@ -1083,7 +1088,7 @@ const normal_: Scene = {
   name: 'The normal distribution',
   who: 'Carl Friedrich Gauss',
   year: 1810,
-  eq: row(mi('Φ'), mo('('), mi('x'), mo(')'), mo('='), frac(mn('1'), `<msqrt><mn>2</mn><mi>π</mi><mi>σ</mi></msqrt>`), sup(mi('e'), row(mo('−'), frac(sup(row(mo('('), mi('x'), mo('−'), mi('μ'), mo(')')), mn('2')), row(mn('2'), sup(mi('σ'), mn('2'))))))),
+  eq: row(mi('Φ'), mo('('), mi('x'), mo(')'), mo('='), frac(mn('1'), `<mi>σ</mi><msqrt><mn>2</mn><mi>π</mi></msqrt>`), sup(mi('e'), row(mo('−'), frac(sup(row(mo('('), mi('x'), mo('−'), mi('μ'), mo(')')), mn('2')), row(mn('2'), sup(mi('σ'), mn('2'))))))),
   media: [
     { id: 'height', label: 'Heights', params: [side('x', 'taller than', 190, 150, 200, 0.5, ' cm')] },
     { id: 'scores', label: 'Exam scores', params: [side('x', 'above', 90, 30, 100, 1)] },
@@ -1101,8 +1106,9 @@ const normal_: Scene = {
   },
   live: (mem) => {
     const st = mem.g as Galton | undefined
-    if (!st || st.n === 0) return []
-    return [{ label: 'measured', value: `${((100 * st.over) / st.n).toFixed(2)} % of ${st.n.toLocaleString('en-US').replace(/,/g, ' ')}`, kind: 'sampled', swatch: 'warm' }]
+    const n = st?.seen.length
+    if (!st || !n) return []
+    return [{ label: 'measured', value: `${((100 * st.over) / n).toFixed(2)} % of ${n.toLocaleString('en-US').replace(/,/g, ' ')}`, kind: 'sampled', swatch: 'warm' }]
   },
   draw: normal,
 }

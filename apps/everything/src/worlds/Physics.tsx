@@ -124,6 +124,7 @@ export default function Physics({ query }: { query: URLSearchParams }) {
     b.head = 0
     b.t = 0
     trail.current = []
+    ghost.current = []
     setStats((s) => ({ ...s, energy0: energy(kind, from, m.env) }))
     request(from, 0)
   }
@@ -238,8 +239,10 @@ export default function Physics({ query }: { query: URLSearchParams }) {
       ]
     }
     for (const s of ghost.current) {
-      const h = 1 / 480
-      for (let t = 0; t < dt; t += h) {
+      // Whole steps of at most 1/480 s that add up to exactly dt.
+      const steps = Math.ceil(dt * 480)
+      const h = dt / steps
+      for (let n = 0; n < steps; n++) {
         const k1 = f(s)
         const k2 = f(s.map((v, i) => v + (h / 2) * k1[i]))
         const k3 = f(s.map((v, i) => v + (h / 2) * k2[i]))
@@ -393,7 +396,7 @@ export default function Physics({ query }: { query: URLSearchParams }) {
       stageRef={stageRef}
       tools={
         <>
-          <Segmented value={kind} options={KINDS} onChange={(k) => { ghost.current = []; setKind(k) }} label="System" />
+          <Segmented value={kind} options={KINDS} onChange={setKind} label="System" />
           {kind !== 'orbit' && <Slider name="damping" value={damp} min={0} max={1} step={0.01} onChange={setDamp} />}
           <Slider name="speed" value={speed} min={0.1} max={3} step={0.05} onChange={setSpeed} format={(v) => `${fmt(v, 2)}×`} />
         </>

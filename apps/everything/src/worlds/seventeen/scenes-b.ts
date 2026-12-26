@@ -259,7 +259,11 @@ function gas(n: number, m: string): Gas {
 function thermo(c: Ctx) {
   const { g, box, k, p, m, mem, dt, still } = c
   const n = Math.round(p.n)
-  const S = keep(mem, 'gas', () => gas(n, m))
+  let S = keep(mem, 'gas', () => gas(n, m))
+  if (S.n !== n) {
+    mem.gas = S = gas(n, m)
+    mem.hist = []
+  }
   const r = keep(mem, 'r', () => rng(99))
   const portrait = box.h > box.w
   const side_ = Math.min(box.w * (portrait ? 0.94 : 0.62), box.h * (portrait ? 0.62 : 0.94))
@@ -476,6 +480,8 @@ const QE = 1.602176634e-19
 const HP = 6.62607015e-34
 
 interface Box1 {
+  /** The level the hits were drawn for. */
+  n: number
   hits: number[]
   r: () => number
   last: number
@@ -497,7 +503,8 @@ function schrodinger(c: Ctx) {
     return [re, im]
   }
   const NB = 60
-  const st = keep<Box1>(mem, 'b', () => ({ hits: new Array(NB).fill(0), r: rng(12), last: 0 }))
+  const st = keep<Box1>(mem, 'b', () => ({ n: n2, hits: new Array(NB).fill(0), r: rng(12), last: 0 }))
+  if (st.n !== n2) Object.assign(st, { n: n2, hits: new Array(NB).fill(0) })
   const gb: Box = { x: box.x + 30, y: box.y + 10, w: box.w - 60, h: box.h * 0.6 }
   const { X, Y } = frame(gb, 0, 1, -2.4, 4.2)
   // Walls.
@@ -795,7 +802,7 @@ const chaos_: Scene = {
       let best = 0
       for (let i = 0; i < s.params.length; i++) if (Math.abs(s.params[i] - p.k) < Math.abs(s.params[best] - p.k)) best = i
       const l = s.lyapunov[best]
-      if (l !== null) out.push({ label: 'Lyapunov exponent', value: `${l.toFixed(3)} ${l > 0 ? ', chaotic' : ', settles'}`, kind: 'numerical', swatch: 'cool' })
+      if (l !== null) out.push({ label: 'Lyapunov exponent', value: `${l.toFixed(3)}${l > 0 ? ', chaotic' : ', settles'}`, kind: 'numerical', swatch: 'cool' })
     }
     const o = d?.r?.orbits
     if (o && o[0]) {
@@ -911,7 +918,7 @@ const navier: Scene = {
   eq: row(mi('ρ'), row(mo('('), frac(mo('∂') + mi('v'), mo('∂') + mi('t')), mo('+'), mi('v'), mo('·'), mo('∇'), mi('v'), mo(')')), mo('='), mo('−'), mo('∇'), mi('p'), mo('+'), mo('∇'), mo('·'), mi('T'), mo('+'), mi('f')),
   away: {
     note: 'The fluid solver is its own project, a lattice Boltzmann engine in Rust.',
-    path: '~/Projects/navier-stokes',
+    link: 'github.com/rak1337/navier-stokes',
     run: ['nsim run cylinder --live', 'nsim validate --full'],
   },
   media: [{ id: 'away', label: 'Elsewhere' }],

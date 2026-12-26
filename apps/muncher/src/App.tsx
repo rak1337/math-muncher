@@ -22,6 +22,8 @@ export function App() {
   const [best, setBest] = useState(readBest)
   // The best score as it stood when this game began, so the end card can say "New best".
   const [before, setBefore] = useState(0)
+  // Counts games, so that replaying the same daily seed still gets a fresh board and clock.
+  const [run, setRun] = useState(0)
 
   useEffect(() => {
     loadEngine().then(setEngine, (e) => setFailed(String(e?.message ?? e)))
@@ -38,6 +40,7 @@ export function App() {
   const play = (m: Mode) => {
     const seed = Math.floor(Math.random() * 2 ** 31)
     setBefore(best[m] ?? 0)
+    setRun((r) => r + 1)
     setGame(start(m, seed, 0, roundFor(m, seed, 0)))
   }
   // Everyone gets the same mixed board on the same UTC day.
@@ -45,6 +48,7 @@ export function App() {
     const day = today()
     const seed = dailySeed(day)
     setBefore(best[`daily:${day}`] ?? 0)
+    setRun((r) => r + 1)
     setGame(start('mixed', seed, 0, roundFor('mixed', seed, 0), { daily: day }))
   }
   const bestKey = (g: Game) => (g.daily ? `daily:${g.daily}` : g.mode)
@@ -59,7 +63,7 @@ export function App() {
     setBest((b) => {
       if ((b[key] ?? 0) >= game.score) return b
       // Only today's daily best is worth keeping.
-      const kept = Object.fromEntries(Object.entries(b).filter(([k]) => !k.startsWith('daily:') || k === key))
+      const kept = Object.fromEntries(Object.entries(b).filter(([k]) => !k.startsWith('daily:') || k === key || k === `daily:${today()}`))
       const nb = { ...kept, [key]: game.score }
       try {
         localStorage.setItem(BEST, JSON.stringify(nb))
@@ -88,7 +92,7 @@ export function App() {
         ) : !game ? (
           <Menu mode={mode} setMode={setMode} best={best} daily={best[`daily:${today()}`]} onPlay={() => play(mode)} onDaily={playDaily} />
         ) : (
-          <Board key={`${game.seed}-${game.index}`} game={game} setGame={setGame} onNext={next} onAgain={() => (game.daily ? playDaily() : play(game.mode))} onMenu={() => setGame(null)} best={before} />
+          <Board key={`${run}-${game.index}`} game={game} setGame={setGame} onNext={next} onAgain={() => (game.daily ? playDaily() : play(game.mode))} onMenu={() => setGame(null)} best={before} />
         )}
       </main>
     </div>
