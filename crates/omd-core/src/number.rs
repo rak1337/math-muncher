@@ -138,10 +138,8 @@ fn gcd(mut a: u64, mut b: u64) -> u64 {
     a
 }
 
+/// A proper factor of an odd composite `n`.
 fn rho(n: u64) -> u64 {
-    if n.is_multiple_of(2) {
-        return 2;
-    }
     let n128 = n as u128;
     let mut c = 1u64;
     loop {

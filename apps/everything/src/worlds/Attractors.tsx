@@ -72,7 +72,7 @@ export default function Attractors({ query }: { query: URLSearchParams }) {
 
   const runChannel = useMemo(
     () =>
-      channel('ode', (out, args) => {
+      channel('ode', (out) => {
         if (!out.ok) {
           setError(out.error)
           return
@@ -93,7 +93,6 @@ export default function Attractors({ query }: { query: URLSearchParams }) {
         let r = 0
         for (let i = 0; i < n; i++) r = Math.max(r, Math.hypot(a[i * 3] - cx, a[i * 3 + 1] - cy, a[i * 3 + 2] - cz))
         setRun({ a, b: rb ? rb.states : null, times: ra.times, centre: [cx, cy, cz], radius: r || 1, born: clock() / 1000, stop: ra.stop })
-        void args
       }),
     [],
   )
@@ -151,7 +150,7 @@ export default function Attractors({ query }: { query: URLSearchParams }) {
     if (parted > 0) discover('attractors.butterfly')
   }, [parted])
 
-  useFrame((t, dt) => {
+  useFrame((_, dt) => {
     const cv = canvas.current
     if (!cv || !size.w) return
     const g = fit(cv, size.w, size.h)
@@ -240,7 +239,6 @@ export default function Attractors({ query }: { query: URLSearchParams }) {
       const cur = separation[Math.max(0, m - 1)]
       g.fillText(`|Δ| = 10^${cur.toFixed(1)}`, x0, y0 + H + 4)
     }
-    void t
   })
 
   const t1 = run ? run.times[run.times.length - 1] : 0

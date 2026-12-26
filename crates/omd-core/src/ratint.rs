@@ -481,9 +481,6 @@ fn small_factors(d: &P) -> Vec<P> {
 fn log_part(a: &P, d: &P, x: &Expr) -> Result<Expr, Refusal> {
     let ov = Refusal::Overflow;
     let d = QF.monic(d).ok_or(ov)?;
-    let a = QF
-        .pscale(a, QF.inv(K::q(QF_lead(&d))).ok_or(ov)?)
-        .ok_or(ov)?;
     let dp = QF.deriv(&d).ok_or(ov)?;
     let n = d.len() - 1;
     let fa: Vec<f64> = a.iter().map(|k| k.a.to_f64()).collect();
@@ -506,7 +503,7 @@ fn log_part(a: &P, d: &P, x: &Expr) -> Result<Expr, Refusal> {
         }
         // A candidate whose arithmetic overflows is just not the residue.
         let hit = convergents(re).into_iter().find_map(|c| {
-            let h = QF.psub(&a, &QF.pscale(&dp, K::q(c))?)?;
+            let h = QF.psub(a, &QF.pscale(&dp, K::q(c))?)?;
             let g = QF.gcd(&d, &h)?;
             (g.len() - 1 == cluster(i)).then_some((c, g))
         });
@@ -546,7 +543,7 @@ fn log_part(a: &P, d: &P, x: &Expr) -> Result<Expr, Refusal> {
             let hit = convergents(-s_re).into_iter().find_map(|p| {
                 convergents(p_re)
                     .into_iter()
-                    .find_map(|q| quadratic_pair(&a, &d, &dp, p, q, x).map(|e| (e, p, q)))
+                    .find_map(|q| quadratic_pair(a, &d, &dp, p, q, x).map(|e| (e, p, q)))
                     .filter(|((_, deg), _, _)| *deg == cluster(i) && *deg == cluster(j))
             });
             if let Some(((term, deg), _, _)) = hit {
@@ -565,11 +562,6 @@ fn log_part(a: &P, d: &P, x: &Expr) -> Result<Expr, Refusal> {
         return Err(Refusal::NotFound);
     }
     Ok(Expr::Add(out))
-}
-
-#[allow(non_snake_case)]
-fn QF_lead(p: &P) -> Q {
-    p.last().map_or(Q::ONE, |k| k.a)
 }
 
 fn ceval(c: &[f64], z: (f64, f64)) -> (f64, f64) {
@@ -595,9 +587,8 @@ fn quadratic_pair(a: &P, d: &P, dp: &P, p: Q, q: Q, x: &Expr) -> Option<(Expr, u
     let half = Q::new(1, 2)?;
     let u = p.neg().mul(half)?;
     let alpha = K { a: u, b: half };
-    let embed = |p: &P| p.clone();
-    let h = f.psub(&embed(a), &f.pscale(&embed(dp), alpha)?)?;
-    let g = f.gcd(&embed(d), &h)?;
+    let h = f.psub(a, &f.pscale(dp, alpha)?)?;
+    let g = f.gcd(d, &h)?;
     if g.len() < 2 {
         return None;
     }

@@ -47,7 +47,7 @@ function fourier(c: Ctx) {
     g.beginPath()
     g.arc(x, y, r, 0, TAU)
     g.stroke()
-    const ang = h * w * (m === 'chord' ? 1 : 1) + (a < 0 ? Math.PI : 0)
+    const ang = h * w + (a < 0 ? Math.PI : 0)
     const nx = x + Math.cos(ang) * r, ny = y - Math.sin(ang) * r
     line(g, [[x, y], [nx, ny]], css(k.text, 0.6), 1.2)
     x = nx
@@ -119,7 +119,7 @@ const fourier_: Scene = {
     return [
       { label: 'fundamental', value: '110 Hz', swatch: 'cool' },
       { label: 'highest partial', expr: '110*k', env: { k: top }, unit: 'Hz', swatch: 'warm' },
-      { label: m === 'square' ? 'amplitude kᵗʰ' : 'amplitude kᵗʰ', expr: m === 'square' ? '4/(pi*k)' : '2/(pi*k)', env: { k: top }, digits: 4, swatch: 'warm' },
+      { label: 'amplitude kᵗʰ', expr: m === 'square' ? '4/(pi*k)' : '2/(pi*k)', env: { k: top }, digits: 4, swatch: 'warm' },
     ]
   },
   draw: fourier,
@@ -151,7 +151,7 @@ const BANDS: [number, number, string][] = [
 ]
 
 function maxwell(c: Ctx) {
-  const { g, box, k, p, t, m, still } = c
+  const { g, box, k, p, t, still } = c
   const f = 10 ** p.f
   const nm = 299792458 / f * 1e9
   const visible = nm >= 380 && nm <= 780
@@ -172,7 +172,7 @@ function maxwell(c: Ctx) {
     const s = Math.sin(u * waves * TAU - ph)
     const x = ox + u * len
     E.push([x, oy - s * A])
-    B.push([x + s * A * dx * 0.8, oy + s * A * dy * 0.8 * -1 * -1])
+    B.push([x + s * A * dx * 0.8, oy + s * A * dy * 0.8])
     if (i % 6 === 0) {
       line(g, [[x, oy], [x, oy - s * A]], css(Ecol, 0.25), 1)
       line(g, [[x, oy], [x + s * A * dx * 0.8, oy + s * A * dy * 0.8]], css(k.cool, 0.2), 1)
@@ -198,7 +198,6 @@ function maxwell(c: Ctx) {
   }
   const mx = X(p.f)
   poly(g, [[mx, bar.y - 2], [mx - 6, bar.y - 12], [mx + 6, bar.y - 12]], css(k.text))
-  void m
 }
 
 const MAXWELL_ENV = { c: 299792458, h: 6.62607015e-34, q: 1.602176634e-19 }
@@ -407,7 +406,7 @@ function relativity(c: Ctx) {
     const nx = lerp(scene.x + 20, cx - R, Math.min(1, cyc / 0.25))
     if (cyc < 0.25) dot(g, nx, cy, 5, css(k.cool))
     const parts = [[-1, -0.4], [1, 0.5]]
-    for (const [sx, sy] of parts) dot(g, cx + sx * f * R * 1.4, cy + sy * f * R * 1.2, R * (f > 0 ? 0.72 : 1) * (f > 0 ? 1 : 1), css(k.warm, 0.85))
+    for (const [sx, sy] of parts) dot(g, cx + sx * f * R * 1.4, cy + sy * f * R * 1.2, R * (f > 0 ? 0.72 : 1), css(k.warm, 0.85))
     if (f === 0) dot(g, cx, cy, R, css(k.warm, 0.85))
     if (f > 0) {
       glow(g, cx, cy, R * 2 * f, k.text, 0.6 * (1 - f))
@@ -474,7 +473,6 @@ const relativity_: Scene = {
 
 // ---------------------------------------------------------------- Schrödinger
 
-const HBAR = 1.054571817e-34
 const ME = 9.1093837015e-31
 const QE = 1.602176634e-19
 const HP = 6.62607015e-34
@@ -575,7 +573,6 @@ const schrodinger_: Scene = {
   live: (mem) => (typeof mem.count === 'number' && mem.count > 0 ? [{ label: 'detections', value: String(mem.count), kind: 'sampled' }] : []),
   draw: schrodinger,
 }
-void HBAR
 
 // ---------------------------------------------------------------- Information
 
@@ -704,9 +701,6 @@ function chaos(c: Ctx) {
           if (v !== null) g.fillRect(x, Y(v), 1, 1)
         }
       }
-      // The Lyapunov exponent beneath: above zero, nearby starts fly apart.
-      const lb = { y0: gb.y + gb.h, h: 28 }
-      void lb
     }
     line(g, [[X(kk), gb.y], [X(kk), gb.y + gb.h]], css(k.warm, 0.8), 1.5)
     text(g, `k = ${kk.toFixed(3)}`, X(kk) + 6, gb.y + 4, css(k.warm), 13, 'left', 'top', 500)
@@ -926,5 +920,4 @@ const navier: Scene = {
   draw: () => {},
 }
 
-void poly
 export const SCENES_B: Scene[] = [fourier_, navier, maxwell_, thermo_, relativity_, schrodinger_, information_, chaos_, bs]

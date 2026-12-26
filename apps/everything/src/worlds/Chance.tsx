@@ -115,7 +115,7 @@ function sourceIndex(at: Point, v: ReturnType<typeof bellView>, r: ChanceResult)
     if (Math.abs(x - value) < Math.abs(xs[best] - value)) best = i
   })
   if (r.discrete && Math.abs(xs[best] - value) > 0.5) return null
-  return { value: r.discrete ? xs[best] : value, p: r.parent!.p[r.parent!.x.length === 2 && !r.discrete ? 0 : best] }
+  return { value: r.discrete ? xs[best] : value, p: r.parent!.p[best] }
 }
 
 function niceTicks(lo: number, hi: number, want: number) {

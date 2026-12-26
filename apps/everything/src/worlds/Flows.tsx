@@ -61,7 +61,7 @@ export default function Flows({ query }: { query: URLSearchParams }) {
   const [view, setView] = useState<View>({ cx: 0, cy: 0, scale: 0 })
   const [nullclines, setNullclines] = useState(false)
   const [drift, setDrift] = useState(!reducedMotion())
-  const [error, setError] = useState<{ source: string; error: EngineErrorShape } | null>(null)
+  const [error, setError] = useState<EngineErrorShape | null>(null)
   const [paths, setPaths] = useState<Path[]>([])
   const [clines, setClines] = useState<{ x: number[][]; y: number[][] } | null>(null)
   const [hover, setHover] = useState<[number, number, number, number] | null>(null)
@@ -92,7 +92,7 @@ export default function Flows({ query }: { query: URLSearchParams }) {
     () =>
       channel('grid', (out, args) => {
         if (!out.ok) {
-          setError({ source: `${(args as { exprs: string[] }).exprs.join(', ')}`, error: out.error })
+          setError(out.error)
           field.current = null
           return
         }
@@ -238,7 +238,7 @@ export default function Flows({ query }: { query: URLSearchParams }) {
     }
     g.fillStyle = css(inks.base)
     g.fillRect(0, 0, size.w, size.h)
-    drawGrid(g, view, size, inks, true, 0.7)
+    drawGrid(g, view, size, inks, 0.7)
     // Arrow lattice, faint, when not drifting.
     if (f && !drift) {
       const step = 34
@@ -350,7 +350,7 @@ export default function Flows({ query }: { query: URLSearchParams }) {
       }
       readout={
         error ? (
-          <Problem error={error.error} />
+          <Problem error={error} />
         ) : (
           <>
             <Line label="→">

@@ -198,7 +198,7 @@ const GRID: usize = 1200;
 const MAX_FEATURES: usize = 200;
 
 fn bisect(f: &mut dyn FnMut(f64) -> f64, mut a: f64, mut b: f64, fa: f64) -> f64 {
-    let mut sa = fa.signum();
+    let sa = fa.signum();
     for _ in 0..80 {
         let m = 0.5 * (a + b);
         if m <= a || m >= b {
@@ -210,7 +210,6 @@ fn bisect(f: &mut dyn FnMut(f64) -> f64, mut a: f64, mut b: f64, fa: f64) -> f64
         }
         if fm.signum() == sa {
             a = m;
-            sa = fm.signum();
         } else {
             b = m;
         }

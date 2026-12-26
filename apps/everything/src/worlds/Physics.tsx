@@ -215,11 +215,9 @@ export default function Physics({ query }: { query: URLSearchParams }) {
         restart(s)
       }
     },
-    tap: (wx, wy) => {
+    tap: () => {
       if (kind !== 'double') return
       // A tap anywhere releases a ghost twin a hair away to show sensitivity.
-      void wx
-      void wy
       const s = state()
       ghost.current = [[s[0] + 1e-3, s[1], s[2], s[3]]]
     },

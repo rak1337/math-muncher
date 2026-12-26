@@ -37,8 +37,6 @@ export interface Fact {
   math?: Formatted
   unit?: string
   digits?: number
-  /** Multiplies the engine's value before printing, for unit changes. */
-  scale?: number
   kind?: Kind
   swatch?: 'cool' | 'mid' | 'warm'
 }
@@ -54,8 +52,6 @@ export interface Ctx {
   g: CanvasRenderingContext2D
   /** The free part of the stage, clear of the plate and the readout. */
   box: Box
-  W: number
-  H: number
   /** Seconds since the scene or medium was opened, on the shared clock. */
   t: number
   dt: number
@@ -251,5 +247,3 @@ export function fitSquare(b: Box, margin = 0.08) {
   const s = Math.min(b.w, b.h) * (1 - margin * 2)
   return { x: b.x + (b.w - s) / 2, y: b.y + (b.h - s) / 2, s }
 }
-
-export const ink = (k: Inks, name: 'cool' | 'mid' | 'warm' | 'text', a = 1) => css(k[name], a)

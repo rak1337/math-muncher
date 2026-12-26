@@ -149,7 +149,7 @@ export default function Implicit({ query }: { query: URLSearchParams }) {
     const g = fit(cv, size.w, size.h)
     g.fillStyle = css(inks.base)
     g.fillRect(0, 0, size.w, size.h)
-    drawGrid(g, view, size, inks, true, 0.6)
+    drawGrid(g, view, size, inks, 0.6)
     g.lineCap = 'round'
     const age = (clock() - born.current) / 600
     const ox = size.w / 2

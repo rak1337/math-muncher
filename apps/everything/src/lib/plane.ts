@@ -173,7 +173,7 @@ export function usePlane(el: RefObject<HTMLElement | null>, g: Gesture) {
 }
 
 /** Light grid with labelled axes. */
-export function drawGrid(g: CanvasRenderingContext2D, view: View, size: Size, k: Inks, labels = true, alpha = 1) {
+export function drawGrid(g: CanvasRenderingContext2D, view: View, size: Size, k: Inks, alpha = 1) {
   const b = bounds(view, size)
   const step = tickStep(view.scale)
   const px = (x: number, y: number) => toPx(view, size, x, y)
@@ -191,7 +191,7 @@ export function drawGrid(g: CanvasRenderingContext2D, view: View, size: Size, k:
     g.moveTo(Math.round(sx) + 0.5, 0)
     g.lineTo(Math.round(sx) + 0.5, size.h)
     g.stroke()
-    if (labels && !axis) {
+    if (!axis) {
       g.fillStyle = css(k.text, 0.62)
       g.textAlign = 'center'
       g.fillText(tickLabel(x, step), sx, labelY)
@@ -205,7 +205,7 @@ export function drawGrid(g: CanvasRenderingContext2D, view: View, size: Size, k:
     g.moveTo(0, Math.round(sy) + 0.5)
     g.lineTo(size.w, Math.round(sy) + 0.5)
     g.stroke()
-    if (labels && !axis) {
+    if (!axis) {
       g.fillStyle = css(k.text, 0.62)
       g.textAlign = 'left'
       g.fillText(tickLabel(y, step), labelX, sy - 8)

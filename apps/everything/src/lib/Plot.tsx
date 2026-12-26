@@ -318,7 +318,6 @@ export function Plot({ view, onView, size, study, showDerivative, area, onArea, 
         } else if (e.key === '+' || e.key === '=') onView(zoomAt(view, size, size.w / 2, size.h / 2, 0.8))
         else if (e.key === '-') onView(zoomAt(view, size, size.w / 2, size.h / 2, 1.25))
         else if (e.key === '0') onView(HOME)
-        else return
       }}
     >
       {study ? `Plot of ${study.expr.text}` : 'Plot'}

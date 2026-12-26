@@ -276,7 +276,7 @@ export default function Ladders({ query }: { query: URLSearchParams }) {
   }, [out])
 
   const [lo, hi, def] = ORDERS[scene]
-  const shown = out && out.scene === (scene === 'partials' ? 'partials' : out.scene) && (scene === 'partials') === (out.scene === 'partials') ? out : null
+  const shown = out && (scene === 'partials') === (out.scene === 'partials') ? out : null
 
   return (
     <div className="world ladders">
@@ -554,12 +554,11 @@ function Rungs({ out, inks, scene }: { out: Extract<Out, { rungs: Line[] }>; ink
 
       // Landmarks: ticks where the curve crosses zero, rings where it turns. They light as the
       // cursor passes, together with the matching zero on the card below.
-      const fresh = e < 1 ? e : 1
       const lit = (x: number) => alpha * Math.max(0, 1 - Math.abs(x - cx) / 14)
       for (const p of card.marks.zeros) {
         const x = X(p)
         const l = lit(x)
-        g.strokeStyle = css(mix(inks.text, ink, l), (0.35 + 0.65 * l) * fresh)
+        g.strokeStyle = css(mix(inks.text, ink, l), (0.35 + 0.65 * l) * e)
         g.lineWidth = 1.5
         g.beginPath()
         g.moveTo(x, zero - 4 - 2 * l)
@@ -571,8 +570,8 @@ function Rungs({ out, inks, scene }: { out: Extract<Out, { rungs: Line[] }>; ink
         const y = sampleAt(vs, p / (N - 1))
         if (!Number.isFinite(y)) continue
         const l = lit(x)
-        g.fillStyle = css(inks.base, fresh)
-        g.strokeStyle = css(ink, (0.5 + 0.5 * l) * fresh)
+        g.fillStyle = css(inks.base, e)
+        g.strokeStyle = css(ink, (0.5 + 0.5 * l) * e)
         g.lineWidth = 1.5
         g.beginPath()
         g.arc(x, Y(y), 3 + 2.5 * l, 0, Math.PI * 2)

@@ -26,8 +26,7 @@ async function settle(facts: Fact[], p: P): Promise<Shown[]> {
       if (!fact.expr) return { fact, text: fact.value, kind: fact.kind }
       const o = await ask('evaluate', { expr: fact.expr, env: fact.env ?? p })
       if (!o.ok) return { fact, text: '—' }
-      const v = o.result.value * (fact.scale ?? 1)
-      return { fact, text: `${sci(v, fact.digits ?? 4)}${fact.unit ? ` ${fact.unit}` : ''}`, kind: fact.kind ?? o.result.evidence }
+      return { fact, text: `${sci(o.result.value, fact.digits ?? 4)}${fact.unit ? ` ${fact.unit}` : ''}`, kind: fact.kind ?? o.result.evidence }
     }),
   )
 }
@@ -216,7 +215,7 @@ export function Gallery({ world, query, scenes: SCENES, nav, notice }: Props) {
     const pad = phone ? 12 : 28
     const box = { x: pad, y: top, w: size.w - pad * 2, h: Math.max(80, size.h - top - bottom - 8) }
     g.save()
-    d.scene.draw({ g, box, W: size.w, H: size.h, t: t - origin.current, dt, k: d.inks, p: d.p, m: d.medium, mem: mem.current, data: d.data, still })
+    d.scene.draw({ g, box, t: t - origin.current, dt, k: d.inks, p: d.p, m: d.medium, mem: mem.current, data: d.data, still })
     g.restore()
   })
 

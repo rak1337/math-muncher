@@ -218,7 +218,8 @@ export default function Workbench({ query }: { query: URLSearchParams }) {
   const covered = useRef(cover)
   covered.current = cover
   // Reads the size through a ref: a frame can arrive after the size it was asked at.
-  const centre = (b = box.current) => {
+  const centre = () => {
+    const b = box.current
     const s = plot.current
     if (!b || !s.w || !s.h) return
     // The origin sits in the middle, and the window grows to keep the whole frame in sight.

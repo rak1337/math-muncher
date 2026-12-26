@@ -272,7 +272,7 @@ export default function Numbers({ query }: { query: URLSearchParams }) {
     g.strokeStyle = css(inks.mid, 0.5)
     g.strokeRect(ox, oy, W * S, H * S)
     // Walk the rectangle: each step removes q squares of side b from an a × b block.
-    let x = ox, y = oy, w = W * S, h = H * S
+    let x = ox, y = oy
     let horiz = true
     let drawn = 0
     const per = still.current ? 0 : 0.35
@@ -303,14 +303,10 @@ export default function Numbers({ query }: { query: URLSearchParams }) {
       }
       if (horiz) {
         x += q * side
-        w -= q * side
       } else {
         y += q * side
-        h -= q * side
       }
       horiz = !horiz
-      void w
-      void h
     }
   }
 

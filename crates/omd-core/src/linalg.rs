@@ -91,9 +91,6 @@ pub fn roots(coeffs: &[f64]) -> Vec<(f64, f64)> {
                 let q = -0.5 * (b + s.copysign(b));
                 let r1 = if q != 0.0 { c / q } else { 0.0 };
                 let mut v = [q, r1];
-                if q == 0.0 {
-                    v = [0.0, -b];
-                }
                 v.sort_by(|x, y| y.total_cmp(x));
                 vec![(v[0], 0.0), (v[1], 0.0)]
             } else {

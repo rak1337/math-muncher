@@ -19,7 +19,7 @@ const MODES = [
   ['riemann', 'Riemann'],
 ] as const
 
-const TAYLOR = ['sin(x)', 'exp(x)', 'cos(x)', 'ln(1 + x)', '1/(1 - x)', 'atan(x)', 'sqrt(1 + x)']
+const TAYLOR = ['sin(x)', 'exp(x)', 'cos(x)', 'ln(1 + x)', '1/(1 - x)']
 const WAVES: { id: string; name: string; expr: string }[] = [
   { id: 'square', name: 'Square', expr: 'sign(x)' },
   { id: 'saw', name: 'Saw', expr: 'x' },
@@ -355,7 +355,7 @@ export default function Series({ query }: { query: URLSearchParams }) {
               <Field label="f(x)" name="f" value={texpr} onChange={setTexpr} invalid={fieldErr('f')} />
               <Slider name="order" value={order} min={0} max={12} step={1} onChange={(v) => { setPlay(false); setOrder(Math.round(v)) }} playing={play} onPlay={() => setPlay(!play)} format={(v) => String(Math.round(v))} />
               <Slider name="about" value={at} min={-4} max={4} step={0.05} onChange={setAt} />
-              {TAYLOR.slice(0, 5).map((f) => (
+              {TAYLOR.map((f) => (
                 <Chip key={f} on={texpr === f} onClick={() => setTexpr(f)}>{f}</Chip>
               ))}
             </>

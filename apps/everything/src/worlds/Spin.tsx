@@ -155,7 +155,7 @@ export default function Spin({ query }: { query: URLSearchParams }) {
       if (b.head + adv < b.n - 1) b.head += adv
       if (!b.pending && b.n - b.head < (CHUNK * 0.5) / rec) {
         const last = b.states.slice((b.n - 1) * VARS.length, b.n * VARS.length)
-        if (last.every(Number.isFinite)) request(last, (b.n - 1 + 0) * rec + b.t)
+        if (last.every(Number.isFinite)) request(last, (b.n - 1) * rec + b.t)
       }
       const drop = Math.floor(b.head) - 3000
       if (drop > 0) {
