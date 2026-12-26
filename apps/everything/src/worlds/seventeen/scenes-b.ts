@@ -259,7 +259,11 @@ function gas(n: number, m: string): Gas {
 function thermo(c: Ctx) {
   const { g, box, k, p, m, mem, dt, still } = c
   const n = Math.round(p.n)
-  const S = keep(mem, 'gas', () => gas(n, m))
+  let S = keep(mem, 'gas', () => gas(n, m))
+  if (S.n !== n) {
+    mem.gas = S = gas(n, m)
+    mem.hist = []
+  }
   const r = keep(mem, 'r', () => rng(99))
   const portrait = box.h > box.w
   const side_ = Math.min(box.w * (portrait ? 0.94 : 0.62), box.h * (portrait ? 0.62 : 0.94))
