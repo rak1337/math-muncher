@@ -480,6 +480,8 @@ const QE = 1.602176634e-19
 const HP = 6.62607015e-34
 
 interface Box1 {
+  /** The level the hits were drawn for. */
+  n: number
   hits: number[]
   r: () => number
   last: number
@@ -501,7 +503,8 @@ function schrodinger(c: Ctx) {
     return [re, im]
   }
   const NB = 60
-  const st = keep<Box1>(mem, 'b', () => ({ hits: new Array(NB).fill(0), r: rng(12), last: 0 }))
+  const st = keep<Box1>(mem, 'b', () => ({ n: n2, hits: new Array(NB).fill(0), r: rng(12), last: 0 }))
+  if (st.n !== n2) Object.assign(st, { n: n2, hits: new Array(NB).fill(0) })
   const gb: Box = { x: box.x + 30, y: box.y + 10, w: box.w - 60, h: box.h * 0.6 }
   const { X, Y } = frame(gb, 0, 1, -2.4, 4.2)
   // Walls.
