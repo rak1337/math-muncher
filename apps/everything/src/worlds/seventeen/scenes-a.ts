@@ -1083,7 +1083,7 @@ const normal_: Scene = {
   name: 'The normal distribution',
   who: 'Carl Friedrich Gauss',
   year: 1810,
-  eq: row(mi('Φ'), mo('('), mi('x'), mo(')'), mo('='), frac(mn('1'), `<msqrt><mn>2</mn><mi>π</mi><mi>σ</mi></msqrt>`), sup(mi('e'), row(mo('−'), frac(sup(row(mo('('), mi('x'), mo('−'), mi('μ'), mo(')')), mn('2')), row(mn('2'), sup(mi('σ'), mn('2'))))))),
+  eq: row(mi('Φ'), mo('('), mi('x'), mo(')'), mo('='), frac(mn('1'), `<mi>σ</mi><msqrt><mn>2</mn><mi>π</mi></msqrt>`), sup(mi('e'), row(mo('−'), frac(sup(row(mo('('), mi('x'), mo('−'), mi('μ'), mo(')')), mn('2')), row(mn('2'), sup(mi('σ'), mn('2'))))))),
   media: [
     { id: 'height', label: 'Heights', params: [side('x', 'taller than', 190, 150, 200, 0.5, ' cm')] },
     { id: 'scores', label: 'Exam scores', params: [side('x', 'above', 90, 30, 100, 1)] },
