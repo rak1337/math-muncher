@@ -994,7 +994,9 @@ const SPREADS: Record<string, Spread> = {
 
 interface Galton {
   bins: number[]
-  n: number
+  seen: number[]
+  /** The line `over` was counted against. */
+  x: number
   over: number
   fall: { v: number; y: number; x: number }[]
   r: () => number
@@ -1004,17 +1006,19 @@ function normal(c: Ctx) {
   const { g, box, k, p, m, mem, dt, still } = c
   const S = SPREADS[m] ?? SPREADS.height
   const NB = 48
-  const st = keep<Galton>(mem, 'g', () => ({ bins: new Array(NB).fill(0), n: 0, over: 0, fall: [], r: rng(42) }))
+  const st = keep<Galton>(mem, 'g', () => ({ bins: new Array(NB).fill(0), seen: [], x: p.x, over: 0, fall: [], r: rng(42) }))
   const x = p.x
   const outside = (v: number) => (S.two ? Math.abs(v - S.mu) > x : v > x)
+  if (st.x !== x) Object.assign(st, { x, over: st.seen.filter(outside).length })
   const gb: Box = { x: box.x + 16, y: box.y + box.h * 0.12, w: box.w - 32, h: box.h * 0.86 }
   const { X, Y } = frame(gb, S.lo, S.hi, 0, 1)
   const binW = (S.hi - S.lo) / NB
   // New samples, falling into place.
   if (!still) {
-    const rate = st.n < 200 ? 30 : st.n < 2000 ? 90 : 160
+    const n = st.seen.length
+    const rate = n < 200 ? 30 : n < 2000 ? 90 : 160
     let add = rate * dt + ((mem.carry as number) ?? 0)
-    while (add >= 1 && st.n + st.fall.length < 20000) {
+    while (add >= 1 && n + st.fall.length < 20000) {
       const v = S.mu + S.sd * gauss(st.r)
       st.fall.push({ v, y: gb.y - 10, x: X(v) })
       add -= 1
@@ -1026,7 +1030,7 @@ function normal(c: Ctx) {
     if (f.y < gb.y + gb.h * 0.6) return true
     const b = Math.floor((f.v - S.lo) / binW)
     if (b >= 0 && b < NB) st.bins[b]++
-    st.n++
+    st.seen.push(f.v)
     if (outside(f.v)) st.over++
     return false
   })
@@ -1047,7 +1051,7 @@ function normal(c: Ctx) {
   } else shade(x, S.hi)
   // Histogram as a density, so the bars rise to meet the bell. Below 150 samples the scale is held
   // at 150's, and the first few bars start short instead of towering.
-  const unit = 0.92 / ((Math.max(st.n, 150) * binW) / (S.sd * Math.sqrt(TAU)))
+  const unit = 0.92 / ((Math.max(st.seen.length, 150) * binW) / (S.sd * Math.sqrt(TAU)))
   for (let b = 0; b < NB; b++) {
     const v = S.lo + (b + 0.5) * binW
     const h = Math.min(1.05, st.bins[b] * unit)
@@ -1101,8 +1105,9 @@ const normal_: Scene = {
   },
   live: (mem) => {
     const st = mem.g as Galton | undefined
-    if (!st || st.n === 0) return []
-    return [{ label: 'measured', value: `${((100 * st.over) / st.n).toFixed(2)} % of ${st.n.toLocaleString('en-US').replace(/,/g, ' ')}`, kind: 'sampled', swatch: 'warm' }]
+    const n = st?.seen.length
+    if (!st || !n) return []
+    return [{ label: 'measured', value: `${((100 * st.over) / n).toFixed(2)} % of ${n.toLocaleString('en-US').replace(/,/g, ' ')}`, kind: 'sampled', swatch: 'warm' }]
   },
   draw: normal,
 }
