@@ -179,10 +179,9 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
       const W = Math.ceil(size.w * dpr)
       const H = Math.ceil(size.h * dpr)
       const s = view.scale / dpr
-      const th = TILE
       const cur: Frame = { raster: makeRaster(W, H, b.x0, b.x0 + s * W, b.y1 - s * H, b.y1), tiles: [], total: 0, done: false, content }
       const jobs: [number, number, number, number][] = []
-      for (let oy = 0; oy < H; oy += th) for (let ox = 0; ox < W; ox += TILE) jobs.push([ox, oy, Math.min(TILE, W - ox), Math.min(th, H - oy)])
+      for (let oy = 0; oy < H; oy += TILE) for (let ox = 0; ox < W; ox += TILE) jobs.push([ox, oy, Math.min(TILE, W - ox), Math.min(TILE, H - oy)])
       // Centre first: the eye goes there.
       jobs.sort((p, q) => Math.hypot(p[0] - W / 2, p[1] - H / 2) - Math.hypot(q[0] - W / 2, q[1] - H / 2))
       cur.total = jobs.length

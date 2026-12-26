@@ -9,7 +9,7 @@ import { PauseToggle } from './lib/Pause.tsx'
 import { setPaused } from './lib/clock.ts'
 import { Guide } from './lib/Guide.tsx'
 import { go, onSwap, parseHash, useRoute } from './lib/route.ts'
-import { InksContext, ToolSlot } from './lib/ui.tsx'
+import { InksContext, ToolSlot, useInks } from './lib/ui.tsx'
 import { byId, isWorld, load, neighbours, viewOf, WORLDS } from './worlds/registry.ts'
 
 const IN = 'cubic-bezier(.77,0,.175,1)'
@@ -154,7 +154,7 @@ function WorldView({ id, query }: { id: string; query: URLSearchParams }) {
 function Door({ id, name, index, onEnter }: { id: string; name: string; index: number; onEnter: (id: string, x: number, y: number) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [hot, setHot] = useState(false)
-  const k = readInksCached()
+  const k = useInks()
   useFrame((t) => {
     const c = canvas.current
     if (!c) return
@@ -183,13 +183,6 @@ function Door({ id, name, index, onEnter }: { id: string; name: string; index: n
       <span className="door-name">{name}</span>
     </button>
   )
-}
-
-let cached: { key: string; inks: Inks } | null = null
-function readInksCached(): Inks {
-  const key = document.documentElement.className
-  if (cached?.key !== key) cached = { key, inks: readInks() }
-  return cached.inks
 }
 
 function Toasts() {

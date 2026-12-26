@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Writes <outDir>/version.json and stamps <meta name="app-build"> into every HTML file in outDir,
-// so update-notice.js can tell a stale page from a fresh one.
+// Writes <outDir>/version.json, copies update-notice.js beside it, and stamps <meta name="app-build">
+// and the script into every HTML file in outDir, so an open page can tell that it is stale.
 // Usage: node write-version.mjs <outDir> [version]
 // Version comes from the argument, else package.json, else Cargo.toml, else "0.0.0".
-import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { join } from "node:path";
 
@@ -23,15 +23,16 @@ const info = { version, commit: commit.slice(0, 12), builtAt, build: `${version}
 
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "version.json"), JSON.stringify(info, null, 2) + "\n");
+copyFileSync(new URL("./update-notice.js", import.meta.url), join(out, "update-notice.js"));
 
-const tag = `<meta name="app-build" content="${info.build}">`;
+const tag = `<meta name="app-build" content="${info.build}">\n  <script defer src="/update-notice.js"></script>`;
 let stamped = 0;
 const walk = (dir) => {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p);
     else if (name.endsWith(".html")) {
-      let html = readFileSync(p, "utf8").replace(/<meta name="app-build"[^>]*>\s*/g, "");
+      let html = readFileSync(p, "utf8").replace(/<meta name="app-build"[^>]*>\s*(<script defer src="\/update-notice.js"><\/script>\s*)?/g, "");
       if (/<\/head>/i.test(html)) { html = html.replace(/<\/head>/i, `  ${tag}\n</head>`); writeFileSync(p, html); stamped++; }
     }
   }

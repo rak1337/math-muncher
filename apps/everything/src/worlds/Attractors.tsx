@@ -6,11 +6,11 @@ import { channel } from '../lib/engine.ts'
 import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
-import { usePlane } from '../lib/plane.ts'
+import { orbit, STILL, usePlane } from '../lib/plane.ts'
 import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import { fmt, type View } from '../lib/view.ts'
+import { fmt } from '../lib/view.ts'
 import { clock } from '../lib/clock.ts'
 
 interface System {
@@ -110,21 +110,7 @@ export default function Attractors({ query }: { query: URLSearchParams }) {
     setKnob(s.env[s.knob[0]])
   }
 
-  const fakeView: View = { cx: 0, cy: 0, scale: 1 }
-  usePlane(canvas, {
-    view: fakeView,
-    size,
-    grab: (_wx, _wy, px, py) => {
-      let lx = px
-      let ly = py
-      return (_x, _y, qx, qy) => {
-        angle.current.yaw += (qx - lx) * 0.008
-        angle.current.pitch = Math.max(-1.5, Math.min(1.5, angle.current.pitch + (qy - ly) * 0.008))
-        lx = qx
-        ly = qy
-      }
-    },
-  })
+  usePlane(canvas, { view: STILL, size, grab: orbit(angle, -1.5, 1.5) })
   // Wheel zooms the camera.
   useEffect(() => {
     const c = canvas.current

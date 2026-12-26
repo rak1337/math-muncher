@@ -286,16 +286,14 @@ impl Ctx {
             {
                 return Some(r);
             }
-            if is_log_like(t, v) && power_of(&p, v) {
+            let short_poly = poly(&p, v).is_some_and(|c| c.len() <= MAX_DEGREE + 1);
+            if is_log_like(t, v) && (short_poly || power_of(&p, v)) {
                 let pint = simplify(&self.integ(&p, v)?);
                 let tail = simplify(&mul(vec![pint.clone(), derivative(t, v)]));
                 let rest = self.integ(&tail, v)?;
                 return Some(add(vec![mul(vec![pint, t.clone()]), Expr::negated(rest)]));
             }
-            if poly(&p, v).is_none_or(|c| c.len() > MAX_DEGREE + 1) {
-                continue;
-            }
-            if cycles(t, v) {
+            if short_poly && cycles(t, v) {
                 // Σ (−1)^k P^(k) · T_(k+1), where T_(k+1) is T integrated k + 1 times.
                 let mut terms = Vec::new();
                 let mut pk = p.clone();
@@ -308,12 +306,6 @@ impl Ctx {
                     sign = -sign;
                 }
                 return Some(add(terms));
-            }
-            if is_log_like(t, v) {
-                let pint = simplify(&self.integ(&p, v)?);
-                let tail = simplify(&mul(vec![pint.clone(), derivative(t, v)]));
-                let rest = self.integ(&tail, v)?;
-                return Some(add(vec![mul(vec![pint, t.clone()]), Expr::negated(rest)]));
             }
         }
         None

@@ -24,7 +24,7 @@
 
 use crate::antiderivative::over_small;
 use crate::expr::{Expr, Func};
-use crate::rational::Q;
+use crate::rational::{Q, gcd};
 
 /// Largest denominator degree accepted, after cancelling common factors.
 pub const MAX_DEGREE: usize = 12;
@@ -193,7 +193,7 @@ impl F {
         let (mut den, mut num) = (1i128, 0i128);
         for c in p {
             den = lcm(den, c.a.denom())?;
-            num = igcd(num, c.a.numer());
+            num = gcd(num, c.a.numer());
         }
         let k = Q::new(den, num)?;
         Some(K::q(if l.a.is_negative() { k.neg() } else { k }))
@@ -251,16 +251,8 @@ impl F {
     }
 }
 
-fn igcd(mut a: i128, mut b: i128) -> i128 {
-    (a, b) = (a.abs(), b.abs());
-    while b != 0 {
-        (a, b) = (b, a % b);
-    }
-    a
-}
-
 fn lcm(a: i128, b: i128) -> Option<i128> {
-    (a / igcd(a, b).max(1)).checked_mul(b)
+    (a / gcd(a, b).max(1)).checked_mul(b)
 }
 
 fn trim(mut p: P) -> P {

@@ -172,6 +172,21 @@ export function usePlane(el: RefObject<HTMLElement | null>, g: Gesture) {
   }, [el, latest])
 }
 
+/** The view of a canvas that turns instead of panning. */
+export const STILL: View = { cx: 0, cy: 0, scale: 1 }
+
+/** A `grab` that turns a camera by the drag, with the pitch kept in [`lo`, `hi`]. */
+export function orbit(cam: RefObject<{ yaw: number; pitch: number }>, lo: number, hi: number, yaw = 0.008, pitch = 0.008): Gesture['grab'] {
+  return (_x, _y, px, py) => {
+    let [lx, ly] = [px, py]
+    return (_a, _b, qx, qy) => {
+      cam.current.yaw += (qx - lx) * yaw
+      cam.current.pitch = Math.max(lo, Math.min(hi, cam.current.pitch + (qy - ly) * pitch))
+      ;[lx, ly] = [qx, qy]
+    }
+  }
+}
+
 /** Light grid with labelled axes. */
 export function drawGrid(g: CanvasRenderingContext2D, view: View, size: Size, k: Inks, alpha = 1) {
   const b = bounds(view, size)

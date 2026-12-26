@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { EngineErrorShape, Integral, Study } from '@omd/math-core'
 import { channel } from '../lib/engine.ts'
+import { useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { useGuide, useLast } from '../lib/guide.ts'
-import { Chip, Evidence, Line, Problem, Reading, Sep, Tools, useInks } from '../lib/ui.tsx'
+import { Chip, Evidence, Field, Line, PauseIcon, PlayIcon, Problem, Reading, Sep, Tools, useInks } from '../lib/ui.tsx'
 import { MathView } from '../lib/Math.tsx'
 import { Plot, type Probe } from '../lib/Plot.tsx'
 import { type Param, range, readHash, writeHash } from '../lib/state.ts'
-import { bounds, fmt, HOME, type Size, toPx, type View } from '../lib/view.ts'
+import { bounds, fmt, HOME, toPx, type View } from '../lib/view.ts'
 import { clock } from '../lib/clock.ts'
 
 const PRESETS: [string, Record<string, number>][] = [
@@ -33,25 +34,13 @@ export default function Curves({ query }: { query: URLSearchParams }) {
   const [params, setParams] = useState<Record<string, Param>>(initial.params)
   const [area, setArea] = useState<[number, number] | null>(initial.area)
   const [view, setView] = useState<View>(initial.view)
-  const [size, setSize] = useState<Size>({ w: 0, h: 0 })
+  const [stage, size] = useSize<HTMLDivElement>()
   const [showDerivative, setShowDerivative] = useState(true)
   const [point, setPoint] = useState<{ x: number; y: number } | null>(null)
   const [probe, setProbe] = useState<Probe | null>(null)
   const [study, setStudy] = useState<Study | null>(null)
   const [error, setError] = useState<{ source: string; error: EngineErrorShape } | null>(null)
   const [playing, setPlaying] = useState<string | null>(null)
-  const stage = useRef<HTMLDivElement>(null)
-
-  // Fit the plot to its container.
-  useLayoutEffect(() => {
-    const el = stage.current!
-    const ro = new ResizeObserver(([entry]) => {
-      const r = entry.contentRect
-      setSize({ w: Math.floor(r.width), h: Math.floor(r.height) })
-    })
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
 
   // Parse first to learn the parameters, so every parameter has a slider before plotting.
   const [parsed, setParsed] = useState<string | null>(null)
@@ -234,19 +223,7 @@ export default function Curves({ query }: { query: URLSearchParams }) {
   return (
     <div className="world">
       <Tools>
-        <label className="field">
-          <span className="fx">f(x) =</span>
-          <input
-            value={source}
-            onChange={(e) => setSource(e.target.value)}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoComplete="off"
-            aria-label="Function of x"
-            aria-invalid={!!error && error.source === source}
-            maxLength={2000}
-          />
-        </label>
+        <Field label="f(x) =" name="Function of x" value={source} onChange={setSource} invalid={!!error && error.source === source} />
         <Chip onClick={surprise} label="Another function">
           ⟳
         </Chip>
@@ -390,14 +367,3 @@ function AreaLine({
     </Line>
   )
 }
-
-const PlayIcon = () => (
-  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden>
-    <path d="M4 2.5v11l9-5.5z" fill="currentColor" />
-  </svg>
-)
-const PauseIcon = () => (
-  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden>
-    <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor" />
-  </svg>
-)

@@ -7,11 +7,11 @@ import { ask, channel } from '../lib/engine.ts'
 import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
-import { usePlane } from '../lib/plane.ts'
+import { orbit, STILL, usePlane } from '../lib/plane.ts'
 import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Segmented, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import { fmt, type View } from '../lib/view.ts'
+import { fmt } from '../lib/view.ts'
 
 type Family = 'cube' | 'simplex' | 'cross'
 const FAMILIES = [
@@ -98,21 +98,7 @@ export default function Hyperspace({ query }: { query: URLSearchParams }) {
     else discover('hyperspace.slice')
   }, [slicing])
 
-  const fake: View = { cx: 0, cy: 0, scale: 1 }
-  usePlane(canvas, {
-    view: fake,
-    size,
-    grab: (_a, _b, px, py) => {
-      let lx = px
-      let ly = py
-      return (_x, _y, qx, qy) => {
-        cam.current.yaw += (qx - lx) * 0.008
-        cam.current.pitch = Math.max(-1.5, Math.min(1.5, cam.current.pitch + (qy - ly) * 0.008))
-        lx = qx
-        ly = qy
-      }
-    },
-  })
+  usePlane(canvas, { view: STILL, size, grab: orbit(cam, -1.5, 1.5) })
 
   useFrame((t, dt) => {
     const cv = canvas.current

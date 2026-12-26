@@ -6,11 +6,11 @@ import { channel } from '../lib/engine.ts'
 import { along, css, mix } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
-import { usePlane } from '../lib/plane.ts'
+import { orbit, STILL, usePlane } from '../lib/plane.ts'
 import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Field, Line, Problem, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import { fmt, type View } from '../lib/view.ts'
+import { fmt } from '../lib/view.ts'
 
 const PRESETS: [string, string, number][] = [
   ['Ripple', 'sin(3*sqrt(x^2 + y^2) - 2*t)/(1 + x^2 + y^2)', 3],
@@ -81,21 +81,7 @@ export default function Surfaces({ query }: { query: URLSearchParams }) {
     }
   })
 
-  const fake: View = { cx: 0, cy: 0, scale: 1 }
-  usePlane(canvas, {
-    view: fake,
-    size,
-    grab: (_a, _b, px, py) => {
-      let lx = px
-      let ly = py
-      return (_x, _y, qx, qy) => {
-        angle.current.yaw += (qx - lx) * 0.008
-        angle.current.pitch = Math.max(0.05, Math.min(1.5, angle.current.pitch + (qy - ly) * 0.006))
-        lx = qx
-        ly = qy
-      }
-    },
-  })
+  usePlane(canvas, { view: STILL, size, grab: orbit(angle, 0.05, 1.5, 0.008, 0.006) })
   useEffect(() => {
     const c = canvas.current
     if (!c) return
