@@ -298,7 +298,7 @@ export default function Ladders({ query }: { query: URLSearchParams }) {
             <Problem source={expr} error={error} />
           </div>
         )}
-        {shown?.scene === 'partials' ? <Partials out={shown} inks={inks} /> : shown ? <Rungs out={shown} inks={inks} scene={scene as 'derivatives' | 'integrals'} /> : null}
+        {shown?.scene === 'partials' ? <Partials out={shown} inks={inks} /> : shown ? <Rungs out={shown} inks={inks} scene={shown.scene} /> : null}
       </div>
     </div>
   )
