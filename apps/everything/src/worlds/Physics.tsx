@@ -124,6 +124,7 @@ export default function Physics({ query }: { query: URLSearchParams }) {
     b.head = 0
     b.t = 0
     trail.current = []
+    ghost.current = []
     setStats((s) => ({ ...s, energy0: energy(kind, from, m.env) }))
     request(from, 0)
   }
@@ -395,7 +396,7 @@ export default function Physics({ query }: { query: URLSearchParams }) {
       stageRef={stageRef}
       tools={
         <>
-          <Segmented value={kind} options={KINDS} onChange={(k) => { ghost.current = []; setKind(k) }} label="System" />
+          <Segmented value={kind} options={KINDS} onChange={setKind} label="System" />
           {kind !== 'orbit' && <Slider name="damping" value={damp} min={0} max={1} step={0.01} onChange={setDamp} />}
           <Slider name="speed" value={speed} min={0.1} max={3} step={0.05} onChange={setSpeed} format={(v) => `${fmt(v, 2)}×`} />
         </>
