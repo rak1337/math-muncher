@@ -97,6 +97,7 @@ fn lex(chars: &[char]) -> Result<Vec<Token>> {
                             .mul(p)
                             .map(Expr::Rat)
                             .unwrap_or(Expr::Float(q.to_f64() * 10f64.powi(exp))),
+                        (Expr::Rat(q), None) if *q == Q::ZERO => Expr::Rat(Q::ZERO),
                         (Expr::Rat(q), None) => Expr::Float(q.to_f64() * 10f64.powi(exp)),
                         (Expr::Float(v), _) => Expr::Float(v * 10f64.powi(exp)),
                         _ => unreachable!(),
@@ -482,5 +483,11 @@ mod tests {
         assert!(parse("y = x").is_err());
         assert!(parse(&"(".repeat(500)).is_err());
         assert!(parse("").is_err());
+    }
+
+    #[test]
+    fn zero_with_a_huge_exponent_is_zero() {
+        assert_eq!(s("0E400"), "0");
+        assert_eq!(s("0.0E999 + 1"), "1");
     }
 }
