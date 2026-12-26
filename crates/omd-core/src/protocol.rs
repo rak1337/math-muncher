@@ -470,11 +470,11 @@ fn evaluate(req: &Json) -> Result<Json> {
         .unwrap_or_else(|| "x".into());
     let b = bind(&e, &first, &env)?;
     let mut values = b.values.clone();
-    values[b.slot] = env
-        .iter()
-        .find(|(k, _)| *k == first)
-        .map(|(_, v)| *v)
-        .unwrap_or(0.0);
+    values[b.slot] = match env.iter().find(|(k, _)| *k == first) {
+        Some((_, v)) => *v,
+        None if e.variables().is_empty() => 0.0,
+        None => return Err(Error::invalid(format!("Give a value for {first}"))),
+    };
     let y = b.program.eval(&values);
     if !y.is_finite() {
         return Err(Error::undefined("Undefined at this point"));
@@ -895,5 +895,17 @@ mod tests {
         assert!((v - 0.8427007929497149).abs() < 1e-13);
         let r = ok(r#"{"op":"derive","expr":"erf(x)","var":"x"}"#);
         assert!(text(&r, "derivative").contains("e^"), "{r}");
+    }
+
+    #[test]
+    fn evaluate_names_a_variable_with_no_value() {
+        for (req, missing) in [
+            (r#"{"op":"evaluate","expr":"x+1"}"#, "x"),
+            (r#"{"op":"evaluate","expr":"a+b","env":{"b":1}}"#, "a"),
+            (r#"{"op":"evaluate","expr":"a+b","env":{"a":1}}"#, "b"),
+        ] {
+            let r = handle(req);
+            assert!(r.contains(&format!("Give a value for {missing}")), "{r}");
+        }
     }
 }
