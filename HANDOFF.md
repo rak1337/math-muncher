@@ -9,6 +9,7 @@ Updated 2026-12-03. This file holds the current state, the lasting decisions, wh
 - **New in 0.4.1:** the film's breath layer is low, warm noise (two lowpasses at 340 Hz, a 50 Hz highpass, a slow 0.03 Hz level drift) scaled by `BREATH_LEVEL` in `score.ts`, replacing the swept 700 Hz band that read as harsh wind. Not yet listened to on real speakers or phones.
 - **New in 0.4.0:** the Workbench view is centred on the origin, and the Workbench has `∫A dx` and `lim A` cards (the `l` hash key holds the limit point; ±11 on its slider means ±∞). The `A at` point drives a tangent, the shaded area from 0, a dotted Taylor polynomial (the `n` hash key holds its order, 1–8) and `∫₀ˣ A` and Taylor cards; roots and turning points on screen are marked. `taylor` no longer prints float noise. Zoom shows the exact limit beside L'Hôpital and Squeeze and undoes the chain rule with `antiderivative`. See CHANGELOG `## 0.4.0`.
 - **Unreleased:** rational-function integration (`ratint.rs`) behind `antiderivative`, and Gruntz's algorithm (`gruntz.rs`) behind `limit`. No protocol change. The wasm is 726 KB, up from 650 KB. See CHANGELOG `## Unreleased`.
+- **Fixed after 0.5.0, not released:** a round of app bugs, each its own commit; see CHANGELOG `## Unreleased`. They were reproduced and checked in headless Chrome at desktop and phone widths, not on real devices.
 - `npm run check` runs rustfmt, clippy `-D warnings`, the Rust tests, the wasm build, the engine's Node tests and the typecheck. `npm run build` builds both apps. Both pass.
 
 ### Notes per world
