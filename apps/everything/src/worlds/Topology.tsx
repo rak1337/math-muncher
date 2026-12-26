@@ -116,8 +116,9 @@ export default function Topology({ query }: { query: URLSearchParams }) {
     const f = query.get('s')
     return f && IDS.includes(f as MorseSurface) ? (f as MorseSurface) : null
   })
-  const [h, setH] = useState(-1.05)
-  const [play, setPlay] = useState(true)
+  // With reduced motion the plane rests at the top, where every count is complete.
+  const [h, setH] = useState(reducedMotion() ? 1.05 : -1.05)
+  const [play, setPlay] = useState(!reducedMotion())
   const [error, setError] = useState<EngineErrorShape | null>(null)
   const [pointer, setPointer] = useState<[number, number] | null>(null)
   const [shapes, setShapes] = useState<Partial<Record<MorseSurface, Shape>>>({})
