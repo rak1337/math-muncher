@@ -381,7 +381,7 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
           {orbit && (
             <Line label="⋯" swatch="warm">
               <span className="mono">
-                {orbit.length / 2 >= 400 ? `bounded for ${orbit.length / 2} steps` : `escapes after ${orbit.length / 2} steps`}
+                {escaped ? `escapes after ${steps} steps` : `bounded for ${steps} steps`}
               </span>
             </Line>
           )}
