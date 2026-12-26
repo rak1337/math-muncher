@@ -802,7 +802,7 @@ const chaos_: Scene = {
       let best = 0
       for (let i = 0; i < s.params.length; i++) if (Math.abs(s.params[i] - p.k) < Math.abs(s.params[best] - p.k)) best = i
       const l = s.lyapunov[best]
-      if (l !== null) out.push({ label: 'Lyapunov exponent', value: `${l.toFixed(3)} ${l > 0 ? ', chaotic' : ', settles'}`, kind: 'numerical', swatch: 'cool' })
+      if (l !== null) out.push({ label: 'Lyapunov exponent', value: `${l.toFixed(3)}${l > 0 ? ', chaotic' : ', settles'}`, kind: 'numerical', swatch: 'cool' })
     }
     const o = d?.r?.orbits
     if (o && o[0]) {
