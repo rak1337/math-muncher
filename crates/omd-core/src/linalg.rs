@@ -102,53 +102,110 @@ pub fn roots(coeffs: &[f64]) -> Vec<(f64, f64)> {
             }
         }
         4 => {
-            let (a, b, c) = (coeffs[1], coeffs[2], coeffs[3]);
-            // x = t − a/3: t³ + pt + q = 0.
-            let p = b - a * a / 3.0;
-            let q = 2.0 * a * a * a / 27.0 - a * b / 3.0 + c;
-            let shift = -a / 3.0;
-            let disc = (q / 2.0).powi(2) + (p / 3.0).powi(3);
-            let scale = 1.0 + p.abs() + q.abs();
-            let mut out = if disc.abs() <= 1e-14 * scale * scale {
-                let u = (-q / 2.0).cbrt();
-                vec![(2.0 * u + shift, 0.0), (-u + shift, 0.0), (-u + shift, 0.0)]
-            } else if disc < 0.0 {
-                let r = (-p / 3.0).sqrt();
-                let phi = (-q / (2.0 * r * r * r)).clamp(-1.0, 1.0).acos();
-                (0..3)
-                    .map(|k| {
-                        (
-                            2.0 * r * ((phi + 2.0 * std::f64::consts::PI * k as f64) / 3.0).cos()
-                                + shift,
-                            0.0,
-                        )
-                    })
-                    .collect()
-            } else {
-                let s = disc.sqrt();
-                let u = (-q / 2.0 + s).cbrt();
-                let v = (-q / 2.0 - s).cbrt();
-                let im = (u - v) * 3f64.sqrt() / 2.0;
-                vec![
-                    (u + v + shift, 0.0),
-                    (-(u + v) / 2.0 + shift, im.abs()),
-                    (-(u + v) / 2.0 + shift, -im.abs()),
-                ]
-            };
-            // One Newton step on each real root sharpens the closed form.
-            for r in out.iter_mut().filter(|r| r.1 == 0.0) {
-                let x = r.0;
-                let f = ((x + a) * x + b) * x + c;
-                let df = (3.0 * x + 2.0 * a) * x + b;
-                if df.abs() > 1e-12 {
-                    r.0 = x - f / df;
-                }
+            // Scale by a power of two so that no coefficient exceeds 1.
+            let size = coeffs[1]
+                .abs()
+                .max(coeffs[2].abs().sqrt())
+                .max(coeffs[3].abs().cbrt());
+            if size == 0.0 {
+                return vec![(0.0, 0.0); 3];
+            }
+            let unit = 2f64.powi(size.log2().ceil() as i32);
+            let (a, b, c) = (
+                coeffs[1] / unit,
+                coeffs[2] / unit / unit,
+                coeffs[3] / unit / unit / unit,
+            );
+            let mut out = unit_cubic(a, b, c);
+            for r in &mut out {
+                *r = (r.0 * unit, r.1 * unit);
             }
             out.sort_by(|x, y| y.0.total_cmp(&x.0).then(y.1.total_cmp(&x.1)));
             out
         }
         _ => Vec::new(),
     }
+}
+
+/// Roots of x³ + ax² + bx + c with coefficients of size at most 1. One real root is found
+/// first and divided out, so that roots of very different sizes keep their digits.
+fn unit_cubic(a: f64, b: f64, c: f64) -> Vec<(f64, f64)> {
+    const EPS: f64 = 16.0 * f64::EPSILON;
+    // x = t − a/3: t³ + pt + q = 0.
+    let p = b - a * a / 3.0;
+    let q = 2.0 * a * a * a / 27.0 - a * b / 3.0 + c;
+    let shift = -a / 3.0;
+    // The discriminant (positive for a complex pair) from p and q loses its digits when the
+    // roots differ in size, and from a, b and c when they are close. Keep the surer one.
+    let ep = EPS * (b.abs() + a * a / 3.0);
+    let eq = EPS * (2.0 * a.abs().powi(3) / 27.0 + (a * b).abs() / 3.0 + c.abs());
+    let near = (q / 2.0).powi(2) + (p / 3.0).powi(3);
+    let near_error = (q.abs() + eq) * eq / 2.0
+        + (p.abs() + ep).powi(2) * ep / 9.0
+        + EPS * ((q / 2.0).powi(2) + (p / 3.0).abs().powi(3));
+    let terms = [
+        4.0 * a * a * a * c,
+        -a * a * b * b,
+        -18.0 * a * b * c,
+        4.0 * b * b * b,
+        27.0 * c * c,
+    ];
+    let far = terms.iter().sum::<f64>() / 108.0;
+    let far_error = EPS * terms.iter().map(|x| x.abs()).sum::<f64>() / 108.0;
+    let (disc, error) = if near_error < far_error {
+        (near, near_error)
+    } else {
+        (far, far_error)
+    };
+    let polish = |mut x: f64| {
+        let mut last = f64::INFINITY;
+        for _ in 0..32 {
+            let step = (((x + a) * x + b) * x + c) / ((3.0 * x + 2.0 * a) * x + b);
+            if !step.is_finite() || step.abs() >= last {
+                break;
+            }
+            x -= step;
+            last = step.abs();
+        }
+        // Without a constant term this root, if it is not a large one, is exactly 0.
+        if c == 0.0 && x.abs() < EPS { 0.0 } else { x }
+    };
+    if disc.abs() <= error {
+        if p.abs() <= ep {
+            return vec![(shift, 0.0); 3];
+        }
+        let double = (9.0 * c - a * b) / (2.0 * (a * a - 3.0 * b));
+        return vec![
+            (polish(-a - 2.0 * double), 0.0),
+            (double, 0.0),
+            (double, 0.0),
+        ];
+    }
+    let real = if disc < 0.0 {
+        // Three real roots: take the one of largest size.
+        let r = (-p / 3.0).sqrt();
+        let phi = (-q / (2.0 * r * r * r)).clamp(-1.0, 1.0).acos();
+        (0..3)
+            .map(|k| 2.0 * r * ((phi + 2.0 * std::f64::consts::PI * k as f64) / 3.0).cos() + shift)
+            .max_by(|x, y| x.abs().total_cmp(&y.abs()))
+            .unwrap()
+    } else {
+        let u = (-q / 2.0 - disc.sqrt().copysign(q)).cbrt();
+        u - p / (3.0 * u) + shift
+    };
+    let x = polish(real);
+    // Divide from whichever end is stable for a root of this size.
+    let rest = if x.abs().powi(3) > c.abs() {
+        let k = -c / x;
+        [1.0, (k - b) / x, k]
+    } else {
+        [1.0, a + x, b + (a + x) * x]
+    };
+    let mut pair = roots(&rest);
+    if (pair[0].1 == 0.0) != (disc < 0.0) {
+        pair = vec![(-rest[1] / 2.0, 0.0); 2];
+    }
+    vec![(x, 0.0), pair[0], pair[1]]
 }
 
 fn normalise(v: Vec<f64>) -> Option<Vec<f64>> {
@@ -159,26 +216,24 @@ fn normalise(v: Vec<f64>) -> Option<Vec<f64>> {
 /// A basis of the null space of `a − λI` for a real eigenvalue λ.
 pub fn eigenvectors(a: &M, lambda: f64) -> Vec<Vec<f64>> {
     let n = a.len();
-    let scale = a.iter().flatten().fold(1.0f64, |m, x| m.max(x.abs()));
-    let tol = 1e-7 * scale;
-    let b: M = (0..n)
-        .map(|i| {
-            (0..n)
-                .map(|j| a[i][j] - if i == j { lambda } else { 0.0 })
-                .collect()
+    const TOL: f64 = 1e-7;
+    // Scaling a row leaves the null space alone, so each row is judged against its own size
+    // and the ones that are not zero become unit vectors.
+    let rows: M = (0..n)
+        .filter_map(|i| {
+            let size = a[i].iter().fold(lambda.abs(), |m, x| m.max(x.abs()));
+            let r: Vec<f64> = (0..n)
+                .map(|j| (a[i][j] - if i == j { lambda } else { 0.0 }) / size)
+                .collect();
+            (r.iter().any(|x| x.abs() > TOL)).then(|| normalise(r))?
         })
         .collect();
-    let big = |r: &Vec<f64>| r.iter().any(|x| x.abs() > tol);
-    let rows: Vec<&Vec<f64>> = b.iter().filter(|r| big(r)).collect();
     let unit = |k: usize| (0..n).map(|j| if j == k { 1.0 } else { 0.0 }).collect();
     if rows.is_empty() {
         return (0..n).map(unit).collect();
     }
     if n == 2 {
-        let r = rows
-            .iter()
-            .max_by(|x, y| x[0].hypot(x[1]).total_cmp(&y[0].hypot(y[1])))
-            .unwrap();
+        let r = &rows[0];
         return normalise(vec![-r[1], r[0]]).into_iter().collect();
     }
     let cross = |u: &Vec<f64>, v: &Vec<f64>| {
@@ -190,9 +245,9 @@ pub fn eigenvectors(a: &M, lambda: f64) -> Vec<Vec<f64>> {
     };
     let mut best: Option<Vec<f64>> = None;
     let mut best_n = 0.0;
-    for i in 0..3 {
-        for j in i + 1..3 {
-            let c = cross(&b[i], &b[j]);
+    for i in 0..rows.len() {
+        for j in i + 1..rows.len() {
+            let c = cross(&rows[i], &rows[j]);
             let m = c.iter().map(|x| x * x).sum::<f64>();
             if m > best_n {
                 best_n = m;
@@ -200,11 +255,11 @@ pub fn eigenvectors(a: &M, lambda: f64) -> Vec<Vec<f64>> {
             }
         }
     }
-    if best_n.sqrt() > tol * scale {
+    if best_n.sqrt() > TOL {
         return normalise(best.unwrap()).into_iter().collect();
     }
     // Rank one: the plane orthogonal to the one independent row.
-    let r = rows[0];
+    let r = &rows[0];
     let seed = if r[0].abs() < 0.9 * r.iter().fold(0.0f64, |m, x| m.max(x.abs())) {
         vec![1.0, 0.0, 0.0]
     } else {
@@ -258,5 +313,51 @@ mod tests {
             eigenvectors(&vec![vec![1.0, 0.0], vec![0.0, 1.0]], 1.0).len(),
             2
         );
+    }
+
+    /// The roots of (x − r)(x − s)(x − t), largest first.
+    fn from_roots(r: f64, s: f64, t: f64) -> Vec<f64> {
+        roots(&[1.0, -(r + s + t), r * s + r * t + s * t, -r * s * t])
+            .into_iter()
+            .map(|(re, im)| {
+                assert_eq!(im, 0.0, "{r}, {s}, {t}");
+                re
+            })
+            .collect()
+    }
+
+    #[test]
+    fn cubic_roots_of_very_different_sizes_stay_apart() {
+        for want in [
+            [1e8, 2.0, 1.0],
+            [1e8, 1e8, 1.0],
+            [1e8, 1.0, 1.0],
+            [1e10, 1e5, 1.0],
+            [3.0, -2.0, -1e8],
+            [3e-3, 2e-3, 1e-3],
+            [3e-9, 2e-9, 1e-9],
+            [1.002, 1.001, 1.0],
+            [7.0, 7.0, 7.0],
+            [5.0, 0.0, 0.0],
+        ] {
+            for (got, w) in from_roots(want[0], want[1], want[2]).iter().zip(want) {
+                assert!((got - w).abs() <= 1e-7 * w.abs(), "{want:?}: {got}");
+            }
+        }
+        // (x − 1)(x² − 2·10⁸x + 2·10¹⁶): a small real root beside a large complex pair.
+        let r = roots(&[1.0, -200000001.0, 2.00000002e16, -2e16]);
+        assert!(r.contains(&(1.0, 0.0)), "{r:?}");
+        assert!(r.iter().any(|z| (z.1 - 1e8).abs() < 1.0), "{r:?}");
+    }
+
+    #[test]
+    fn eigenvectors_of_rows_of_very_different_sizes() {
+        let diag = |a: f64, b: f64, c: f64| -> M {
+            vec![vec![a, 0.0, 0.0], vec![0.0, b, 0.0], vec![0.0, 0.0, c]]
+        };
+        let v = eigenvectors(&diag(1e8, 1.0, 2.0), 1.0);
+        assert_eq!((v.len(), v[0][1].abs()), (1, 1.0));
+        assert_eq!(eigenvectors(&diag(3e-9, 1e-9, 2e-9), 1e-9).len(), 1);
+        assert_eq!(eigenvectors(&diag(1e8, 1.0, 1.0), 1.0).len(), 2);
     }
 }

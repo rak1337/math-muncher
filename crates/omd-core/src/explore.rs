@@ -349,6 +349,8 @@ pub fn ode(req: &Json) -> Result<Json> {
         return Err(Error::invalid("Give one rate per variable"));
     }
     let time = match req.get("time") {
+        // A state may itself be called t; the time then needs no name.
+        None | Some(Json::Null) if vars.iter().any(|v| v == "t") => "#t".to_string(),
         None | Some(Json::Null) => "t".to_string(),
         Some(Json::Str(s)) if valid_var(s) && !vars.contains(s) => s.clone(),
         _ => return Err(Error::invalid("\"time\" must be a variable name")),
@@ -950,7 +952,7 @@ pub fn matrix(req: &Json) -> Result<Json> {
             let vectors = if im == 0.0
                 && !seen
                     .iter()
-                    .any(|s| (s - re).abs() < 1e-9 * (1.0 + re.abs()))
+                    .any(|s| (s - re).abs() <= 1e-9 * s.abs().max(re.abs()))
             {
                 seen.push(re);
                 Json::Arr(
@@ -2012,5 +2014,15 @@ mod tests {
         ] {
             assert!(handle(bad).starts_with("{\"ok\":false"), "{bad}");
         }
+    }
+
+    #[test]
+    fn ode_lets_a_state_be_called_t() {
+        let named = |v: &str| {
+            ok(&format!(
+                r#"{{"op":"ode","vars":["{v}","y"],"rates":["y","-{v}"],"initial":[1,0],"dt":0.1,"steps":10}}"#
+            ))
+        };
+        assert_eq!(named("t"), named("u"));
     }
 }

@@ -1,8 +1,9 @@
 // Compiles the Rust engine to WebAssembly and places it beside the TypeScript wrapper.
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, statSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
-const root = new URL('..', import.meta.url).pathname
+const root = fileURLToPath(new URL('..', import.meta.url))
 execFileSync(
   'cargo',
   ['build', '-p', 'omd-wasm', '--release', '--target', 'wasm32-unknown-unknown', '--locked'],

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Engine
+
+- `matrix` finds the eigenvalues of a 3×3 matrix when they differ greatly in size or are all very small. `diag(1, 2, 10⁸)` gave 3594268 twice instead of 1 and 2. Each eigenvalue also gets the right number of eigenvectors in those cases.
+- `evaluate` says which variable has no value. It used 0 for the first one, so `x + 1` without an `x` was 1.
+- `ode` accepts a state called `t`. It was mistaken for the time and gave a wrong path.
+- `wave` gives the same picture after scrubbing back in a damped tank as it does from a fresh start.
+- Results below about 10⁻³⁰⁰ are no longer lost as `null`, `0E400` is 0, and a broken surrogate pair in a request no longer swallows the next character.
+- The wasm builds in a folder whose name has a space.
+
 ### Everything
 
 - Seventeen: the normal density has the right factor in front, 1/(σ√(2π)) instead of 1/√(2πσ), and the measured share is counted again when you move the line.

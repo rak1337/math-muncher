@@ -182,7 +182,9 @@ impl Scene {
         let found = {
             let memo = MEMO.lock().unwrap_or_else(|e| e.into_inner());
             memo.iter()
-                .filter(|p| p.step <= from && p.step > fresh && p.key == self.before(p.step))
+                // A run that started after `fresh` is missing drops that can still be seen.
+                .filter(|p| p.start <= fresh && p.step <= from && p.step > fresh)
+                .filter(|p| p.key == self.before(p.step))
                 .max_by_key(|p| p.step)
                 .cloned()
         };
@@ -555,5 +557,24 @@ mod tests {
                 && (0..64).all(|d| digit(all.as_bytes()[d as usize]) == d)
         );
         assert!(!s.contains('"') && !s.contains('\\'));
+    }
+
+    #[test]
+    fn scrubbing_back_in_a_damped_tank_keeps_the_whole_forgetting_horizon() {
+        let mut s = tank(false, 0.08);
+        // A size of its own, so other tests' checkpoints are not mixed in.
+        s.width = 47;
+        s.tones = vec![Tone {
+            from: (4.0, 4.0),
+            to: (4.0, 30.0),
+            at: 0,
+            amp: 0.3,
+            period: 9.0,
+        }];
+        s.play(1200, 1, 1, usize::MAX).unwrap();
+        let back = s.play(1010, 1, 1, usize::MAX).unwrap();
+        let fresh = s.run(1010, 1, 1);
+        assert_eq!(back.start, fresh.start);
+        assert_eq!(back.frames, fresh.frames);
     }
 }

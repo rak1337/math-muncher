@@ -200,6 +200,10 @@ pub fn round_sig(x: f64, digits: i32) -> f64 {
         return x;
     }
     let p = 10f64.powi(digits - 1 - x.abs().log10().floor() as i32);
+    if !p.is_finite() {
+        // Below about 1e-300 the scale overflows; the number is kept as it is.
+        return x;
+    }
     (x * p).round() / p
 }
 
@@ -358,5 +362,12 @@ mod tests {
         assert!((integral("floor(x)", 0.0, 3.0).unwrap().value - 3.0).abs() < 1e-6);
         assert!(integral("1/x", -1.0, 1.0).is_err());
         assert!(integral("sqrt(x)", -1.0, 1.0).is_err());
+    }
+
+    #[test]
+    fn rounding_keeps_the_smallest_numbers() {
+        assert_eq!(round_sig(1e-304, 7), 1e-304);
+        assert_eq!(round_sig(-5e-324, 12), -5e-324);
+        assert!((round_sig(1.23456789e-200, 3) / 1.23e-200 - 1.0).abs() < 1e-14);
     }
 }
