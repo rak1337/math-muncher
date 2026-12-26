@@ -648,20 +648,21 @@ const gravity_: Scene = {
   ],
   facts: (p, m) => {
     const B = BODIES[m] ?? BODIES.moon
-    const env = { G: G_, M: B.env.M, m: B.env.m, d: B.env.d }
+    // A launch at v times the circular speed gives an orbit of semi-major axis d/(2 − v²).
+    const env = { G: G_, M: B.env.M, m: B.env.m, d: B.env.d, v: p.v }
     const ecc = { label: 'eccentricity', expr: 'abs(v^2-1)', env: { v: p.v }, digits: 3, swatch: 'mid' as const }
     if (m === 'comet')
       return [
-        { label: 'pull at perihelion', expr: 'G*M*m/d^2', env, unit: 'N', digits: 3, swatch: 'warm' },
-        { label: 'period', expr: '2*pi*sqrt(a^3/(G*M))/31557600', env: { G: G_, M: B.env.M, a: B.env.a }, unit: 'years', digits: 3, swatch: 'cool' },
+        { label: p.v < 1 ? 'pull at aphelion' : 'pull at perihelion', expr: 'G*M*m/d^2', env, unit: 'N', digits: 3, swatch: 'warm' },
+        { label: 'Halley’s period', expr: '2*pi*sqrt(a^3/(G*M))/31557600', env: { G: G_, M: B.env.M, a: B.env.a }, unit: 'years', digits: 3, swatch: 'cool' },
         ecc,
       ]
     return [
       { label: 'pull', expr: 'G*M*m/d^2', env, unit: 'N', digits: 3, swatch: 'warm' },
       m === 'iss'
-        ? { label: 'period', expr: '2*pi*sqrt(d^3/(G*M))/60', env, unit: 'minutes', digits: 3, swatch: 'cool' }
-        : { label: 'period', expr: '2*pi*sqrt(d^3/(G*(M+m)))/86400', env, unit: 'days', digits: 3, swatch: 'cool' },
-      { label: 'speed', expr: 'sqrt(G*M/d)/1000', env, unit: 'km/s', digits: 3, swatch: 'cool' },
+        ? { label: 'period', expr: '2*pi*sqrt((d/(2-v^2))^3/(G*M))/60', env, unit: 'minutes', digits: 3, swatch: 'cool' }
+        : { label: 'period', expr: '2*pi*sqrt((d/(2-v^2))^3/(G*(M+m)))/86400', env, unit: 'days', digits: 3, swatch: 'cool' },
+      { label: 'speed at launch', expr: 'v*sqrt(G*M/d)/1000', env, unit: 'km/s', digits: 3, swatch: 'cool' },
       ecc,
     ]
   },
