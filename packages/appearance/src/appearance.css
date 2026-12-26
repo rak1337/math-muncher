@@ -13,12 +13,9 @@
   --line:color-mix(in srgb,var(--dp-mid) 16%,transparent);
   --line-strong:color-mix(in srgb,var(--dp-mid) 32%,transparent);
   --surface:color-mix(in srgb,var(--dp-base) 82%,rgb(var(--dp-cloud)) 18%);
-  --raised:color-mix(in srgb,var(--dp-base) 70%,rgb(var(--dp-cloud)) 30%);
-  --good:var(--dp-cool);
   --bad:#f08a8a;
   --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  --radius:10px;
   --ease:cubic-bezier(.23,1,.32,1);
 }
 

@@ -40,7 +40,7 @@
 .seg button[aria-checked=true]{color:var(--text);text-decoration-color:var(--dp-mid)}
 @media (hover:hover){.seg button:hover{color:var(--text)}}
 button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-@media (pointer:coarse){.tools .field input{font-size:16px}.param input[type=range]::-webkit-slider-thumb{width:20px;height:20px;margin-top:-9px}.param input[type=range]::-moz-range-thumb{width:20px;height:20px}}
+@media (pointer:coarse){.param input[type=range]::-webkit-slider-thumb{width:20px;height:20px;margin-top:-9px}.param input[type=range]::-moz-range-thumb{width:20px;height:20px}}
 .dot-cool{background:var(--dp-cool)}
 .chip{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 8px;border:0;background:transparent;color:var(--muted);font-size:16px;white-space:nowrap;flex:none;cursor:pointer;text-decoration:underline transparent 2px;text-underline-offset:7px;transition:color 150ms ease,text-decoration-color 150ms ease,transform 120ms var(--ease)}
 @media (hover:hover){.chip:hover:not(:disabled){color:var(--text)}.play:hover{color:var(--dp-mid)}}
@@ -75,17 +75,15 @@ button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent
 .plot.draw{cursor:crosshair}
 .plot:focus-visible{box-shadow:inset 0 0 0 2px var(--dp-mid)}
 
-.readout{position:absolute;z-index:2;left:max(18px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));display:grid;gap:5px;max-width:min(760px,calc(100% - 96px));text-shadow:var(--halo);pointer-events:none}
+.readout{position:absolute;z-index:2;left:max(18px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));display:grid;gap:5px;max-width:min(760px,calc(100% - 96px));text-shadow:var(--halo);cursor:pointer;user-select:text}
 .bright .stage::before{height:130px;background:linear-gradient(var(--dp-base),color-mix(in srgb,var(--dp-base) 72%,transparent) 28%,color-mix(in srgb,var(--dp-base) 30%,transparent) 62%,transparent)}
 .bright .readout::before{content:"";position:absolute;inset:-6px -14px;z-index:-1;border-radius:18px;background:var(--dp-base);opacity:.66;filter:blur(18px);pointer-events:none}
-.readout input,.readout button,.readout a,.readout select,.readout label{pointer-events:auto}
 .reading{position:absolute;left:0;top:0;z-index:3;display:grid;gap:2px;font-size:17px;white-space:nowrap;text-shadow:var(--halo);pointer-events:none}
 .reading::before{content:"";position:absolute;inset:-6px -12px;z-index:-1;border-radius:18px;background:var(--dp-base);opacity:.66;filter:blur(16px);pointer-events:none}
 .reading .evidence,.bright .readout .evidence{color:color-mix(in srgb,var(--text) 78%,transparent)}
 .reading .line{flex-wrap:nowrap}
 .reading .name{font-size:16px;color:var(--text);font-weight:550}
 .readout:empty{display:none}
-.readout{pointer-events:auto;cursor:pointer;user-select:text}
 .held{display:inline-flex;align-items:center;gap:6px;justify-self:start;font-size:14px;color:var(--dp-mid);animation:rise 160ms var(--ease) both}
 .line{display:flex;align-items:baseline;gap:10px;min-width:0;flex-wrap:wrap;font-size:17px}
 .line .math{font-size:21px}
