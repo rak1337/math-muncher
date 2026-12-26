@@ -216,26 +216,24 @@ fn normalise(v: Vec<f64>) -> Option<Vec<f64>> {
 /// A basis of the null space of `a − λI` for a real eigenvalue λ.
 pub fn eigenvectors(a: &M, lambda: f64) -> Vec<Vec<f64>> {
     let n = a.len();
-    let scale = a.iter().flatten().fold(1.0f64, |m, x| m.max(x.abs()));
-    let tol = 1e-7 * scale;
-    let b: M = (0..n)
-        .map(|i| {
-            (0..n)
-                .map(|j| a[i][j] - if i == j { lambda } else { 0.0 })
-                .collect()
+    const TOL: f64 = 1e-7;
+    // Scaling a row leaves the null space alone, so each row is judged against its own size
+    // and the ones that are not zero become unit vectors.
+    let rows: M = (0..n)
+        .filter_map(|i| {
+            let size = a[i].iter().fold(lambda.abs(), |m, x| m.max(x.abs()));
+            let r: Vec<f64> = (0..n)
+                .map(|j| (a[i][j] - if i == j { lambda } else { 0.0 }) / size)
+                .collect();
+            (r.iter().any(|x| x.abs() > TOL)).then(|| normalise(r))?
         })
         .collect();
-    let big = |r: &Vec<f64>| r.iter().any(|x| x.abs() > tol);
-    let rows: Vec<&Vec<f64>> = b.iter().filter(|r| big(r)).collect();
     let unit = |k: usize| (0..n).map(|j| if j == k { 1.0 } else { 0.0 }).collect();
     if rows.is_empty() {
         return (0..n).map(unit).collect();
     }
     if n == 2 {
-        let r = rows
-            .iter()
-            .max_by(|x, y| x[0].hypot(x[1]).total_cmp(&y[0].hypot(y[1])))
-            .unwrap();
+        let r = &rows[0];
         return normalise(vec![-r[1], r[0]]).into_iter().collect();
     }
     let cross = |u: &Vec<f64>, v: &Vec<f64>| {
@@ -247,9 +245,9 @@ pub fn eigenvectors(a: &M, lambda: f64) -> Vec<Vec<f64>> {
     };
     let mut best: Option<Vec<f64>> = None;
     let mut best_n = 0.0;
-    for i in 0..3 {
-        for j in i + 1..3 {
-            let c = cross(&b[i], &b[j]);
+    for i in 0..rows.len() {
+        for j in i + 1..rows.len() {
+            let c = cross(&rows[i], &rows[j]);
             let m = c.iter().map(|x| x * x).sum::<f64>();
             if m > best_n {
                 best_n = m;
@@ -257,11 +255,11 @@ pub fn eigenvectors(a: &M, lambda: f64) -> Vec<Vec<f64>> {
             }
         }
     }
-    if best_n.sqrt() > tol * scale {
+    if best_n.sqrt() > TOL {
         return normalise(best.unwrap()).into_iter().collect();
     }
     // Rank one: the plane orthogonal to the one independent row.
-    let r = rows[0];
+    let r = &rows[0];
     let seed = if r[0].abs() < 0.9 * r.iter().fold(0.0f64, |m, x| m.max(x.abs())) {
         vec![1.0, 0.0, 0.0]
     } else {
@@ -350,5 +348,16 @@ mod tests {
         let r = roots(&[1.0, -200000001.0, 2.00000002e16, -2e16]);
         assert!(r.contains(&(1.0, 0.0)), "{r:?}");
         assert!(r.iter().any(|z| (z.1 - 1e8).abs() < 1.0), "{r:?}");
+    }
+
+    #[test]
+    fn eigenvectors_of_rows_of_very_different_sizes() {
+        let diag = |a: f64, b: f64, c: f64| -> M {
+            vec![vec![a, 0.0, 0.0], vec![0.0, b, 0.0], vec![0.0, 0.0, c]]
+        };
+        let v = eigenvectors(&diag(1e8, 1.0, 2.0), 1.0);
+        assert_eq!((v.len(), v[0][1].abs()), (1, 1.0));
+        assert_eq!(eigenvectors(&diag(3e-9, 1e-9, 2e-9), 1e-9).len(), 1);
+        assert_eq!(eigenvectors(&diag(1e8, 1.0, 1.0), 1.0).len(), 2);
     }
 }
