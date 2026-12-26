@@ -238,8 +238,10 @@ export default function Physics({ query }: { query: URLSearchParams }) {
       ]
     }
     for (const s of ghost.current) {
-      const h = 1 / 480
-      for (let t = 0; t < dt; t += h) {
+      // Whole steps of at most 1/480 s that add up to exactly dt.
+      const steps = Math.ceil(dt * 480)
+      const h = dt / steps
+      for (let n = 0; n < steps; n++) {
         const k1 = f(s)
         const k2 = f(s.map((v, i) => v + (h / 2) * k1[i]))
         const k3 = f(s.map((v, i) => v + (h / 2) * k2[i]))
