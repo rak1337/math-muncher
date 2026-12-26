@@ -338,6 +338,7 @@ button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent
 .elsewhere{position:absolute;z-index:2;left:max(28px,env(safe-area-inset-left));top:50%;translate:0 -30%;display:grid;gap:12px;max-width:min(520px,calc(100% - 56px));text-shadow:var(--halo)}
 .elsewhere p{margin:0;font-size:18px;line-height:1.45}
 .elsewhere code{font:400 16px/1 var(--mono);color:var(--dp-mid)}
+.elsewhere a{color:inherit}
 .elsewhere pre{margin:0;padding:12px 14px;border-left:2px solid var(--dp-mid);font:400 15px/1.6 var(--mono);color:var(--text);white-space:pre-wrap}
 @media (max-width:720px){
   .gallery .plate{top:8px;max-width:calc(100% - 2 * max(48px,env(safe-area-inset-right)));gap:4px}

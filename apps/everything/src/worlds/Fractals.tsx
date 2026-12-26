@@ -356,7 +356,7 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
                 </Chip>
               ))}
           <Sep />
-          <Slider name="power" value={power} min={2} max={8} step={1} onChange={setPower} format={(v) => String(v)} />
+          <Slider name="power" value={power} min={2} max={8} step={1} onChange={(v) => { setPower(v); setOrbit(null) }} format={(v) => String(v)} />
           <Slider name="depth" value={depth} min={0.25} max={4} step={0.25} onChange={setDepth} format={(v) => `${fmt(v, 2)}×`} />
           <Chip on={cycle} onClick={() => setCycle(!cycle)}>Cycle</Chip>
         </>
@@ -381,7 +381,7 @@ export default function Fractals({ query }: { query: URLSearchParams }) {
           {orbit && (
             <Line label="⋯" swatch="warm">
               <span className="mono">
-                {orbit.length / 2 >= 400 ? `bounded for ${orbit.length / 2} steps` : `escapes after ${orbit.length / 2} steps`}
+                {escaped ? `escapes after ${steps} steps` : `bounded for ${steps} steps`}
               </span>
             </Line>
           )}

@@ -220,6 +220,7 @@ export default function Curves({ query }: { query: URLSearchParams }) {
   const surprise = () => {
     const n = (preset + 1) % PRESETS.length
     const [f, p] = PRESETS[n]
+    setPlaying(null)
     setPreset(n)
     setSource(f)
     setParams(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, range(v)])))

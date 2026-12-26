@@ -110,7 +110,7 @@ export function usePlane(el: RefObject<HTMLElement | null>, g: Gesture) {
       const p = local(e)
       pts.delete(e.pointerId)
       if (pts.size === 0) {
-        if (moved < 6 && !pinch) {
+        if (e.type !== 'pointercancel' && moved < 6 && !pinch) {
           const [wx, wy] = world(p)
           latest.current.tap?.(wx, wy, p[0], p[1])
           if (e.pointerType !== 'mouse' && repeat) {

@@ -59,6 +59,8 @@ export class Score {
   private arpNext = 0
   private arpStep = 0
   private volume = 0.8
+  /** Which harmonics are sounding, so replaying a chapter does not stack them. */
+  private held = new Set<number>()
 
   constructor() {
     const ctx = new AudioContext({ latencyHint: 'playback' })
@@ -251,6 +253,10 @@ export class Score {
 
   /** The n-th harmonic of A (n × 55 Hz), held until the chapter moves on. */
   harmonic(n: number) {
+    const pan = Math.sin(n * 2.4) * 0.6
+    this.bell(55 * n * 2, 0.05, pan)
+    if (this.held.has(n)) return
+    this.held.add(n)
     const ctx = this.ctx
     const now = ctx.currentTime
     const o = ctx.createOscillator()
@@ -260,10 +266,9 @@ export class Score {
     gain.gain.value = 0
     gain.gain.setTargetAtTime(0.11 / Math.sqrt(n), now, 0.9)
     const p = ctx.createStereoPanner()
-    p.pan.value = Math.sin(n * 2.4) * 0.6
+    p.pan.value = pan
     o.connect(gain).connect(p).connect(this.bus)
     o.start(now)
-    this.bell(55 * n * 2, 0.05, p.pan.value)
     this.harmonics.push({
       gain,
       stop: (at) => {
@@ -278,6 +283,7 @@ export class Score {
     const now = this.ctx.currentTime
     for (const h of this.harmonics) h.stop(now)
     this.harmonics = []
+    this.held.clear()
   }
 
   /** A plucked note: a bright attack that darkens as it fades. */

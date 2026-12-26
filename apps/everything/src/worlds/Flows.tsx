@@ -69,7 +69,7 @@ export default function Flows({ query }: { query: URLSearchParams }) {
   const field = useRef<VecField | null>(null)
   const trail = useRef<HTMLCanvasElement | null>(null)
   const motes = useRef<Float32Array>(new Float32Array(MOTES * 3))
-  const win = useRef(start.win)
+  const win = useRef((SYSTEMS.find((s) => s.dx === dx && s.dy === dy) ?? start).win)
 
   useShare('flows', { dx, dy })
   const system = SYSTEMS.find((s) => s.dx === dx && s.dy === dy)?.id ?? 'custom'
