@@ -555,7 +555,7 @@ const schrodinger_: Scene = {
   id: 'schrodinger',
   name: 'Schrödinger’s equation',
   who: 'Erwin Schrödinger',
-  year: 1927,
+  year: 1926,
   eq: row(mi('i'), mi('ℏ'), frac(mo('∂') + mi('Ψ'), mo('∂') + mi('t')), mo('='), mi('Ĥ'), mi('Ψ')),
   again: true,
   media: [
@@ -649,7 +649,7 @@ const information_: Scene = {
   id: 'information',
   name: 'Information theory',
   who: 'Claude Shannon',
-  year: 1949,
+  year: 1948,
   eq: row(mi('H'), mo('='), mo('−'), `<munder><mo>∑</mo><mi>x</mi></munder>`, mi('p'), mo('('), mi('x'), mo(')'), sub(mi('log'), mn('2')), mo('&#8289;'), mi('p'), mo('('), mi('x'), mo(')')),
   media: [
     { id: 'coin', label: 'Coin', params: [side('p', 'chance of heads', 0.5, 0.01, 0.99, 0.01)] },
@@ -874,7 +874,7 @@ const bs: Scene = {
   id: 'blackscholes',
   name: 'The Black–Scholes equation',
   who: 'Fischer Black and Myron Scholes',
-  year: 1990,
+  year: 1973,
   eq: row(frac(mo('∂') + mi('V'), mo('∂') + mi('t')), mo('+'), frac(mn('1'), mn('2')), sup(mi('σ'), mn('2')), sup(mi('S'), mn('2')), frac(sup(mo('∂'), mn('2')) + mi('V'), mo('∂') + sup(mi('S'), mn('2'))), mo('+'), mi('r'), mi('S'), frac(mo('∂') + mi('V'), mo('∂') + mi('S')), mo('−'), mi('r'), mi('V'), mo('='), mn('0')),
   params: [side('S', 'share price', 100, 50, 150, 1), side('K', 'strike', 100, 50, 150, 1), side('s', 'volatility', 0.25, 0.05, 0.8, 0.01), side('T', 'years', 1, 0.1, 3, 0.05)],
   media: [

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1 (2026-12-30)
+
+### Everything
+
+- Seventeen: three equations carry the year they were published. Schrödinger's is 1926 (it said 1927), information theory 1948 (1949) and Black–Scholes 1973 (1990).
+
 ## 0.6.0 (2026-12-30)
 
 ### Engine
