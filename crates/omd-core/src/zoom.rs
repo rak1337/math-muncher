@@ -763,10 +763,7 @@ mod tests {
             r#"{"op":"zoom","kind":"chain","f":"sin u","g":"x^2","at":1,"levels":4,"samples":5}"#,
         );
         assert!(r.contains("\"agree\":true"), "{r}");
-        assert!(
-            r.contains("\"text\":\"2 cos(1)\"") || r.contains("cos(1)"),
-            "{r}"
-        );
+        assert!(r.contains("cos(1)"), "{r}");
     }
 
     #[test]

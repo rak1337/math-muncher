@@ -6,11 +6,11 @@ import { channel } from '../lib/engine.ts'
 import { along, css } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
-import { usePlane } from '../lib/plane.ts'
+import { orbit, STILL, usePlane } from '../lib/plane.ts'
 import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import { fmt, type View } from '../lib/view.ts'
+import { fmt } from '../lib/view.ts'
 import { clock } from '../lib/clock.ts'
 
 interface System {
@@ -72,7 +72,7 @@ export default function Attractors({ query }: { query: URLSearchParams }) {
 
   const runChannel = useMemo(
     () =>
-      channel('ode', (out, args) => {
+      channel('ode', (out) => {
         if (!out.ok) {
           setError(out.error)
           return
@@ -93,7 +93,6 @@ export default function Attractors({ query }: { query: URLSearchParams }) {
         let r = 0
         for (let i = 0; i < n; i++) r = Math.max(r, Math.hypot(a[i * 3] - cx, a[i * 3 + 1] - cy, a[i * 3 + 2] - cz))
         setRun({ a, b: rb ? rb.states : null, times: ra.times, centre: [cx, cy, cz], radius: r || 1, born: clock() / 1000, stop: ra.stop })
-        void args
       }),
     [],
   )
@@ -111,21 +110,7 @@ export default function Attractors({ query }: { query: URLSearchParams }) {
     setKnob(s.env[s.knob[0]])
   }
 
-  const fakeView: View = { cx: 0, cy: 0, scale: 1 }
-  usePlane(canvas, {
-    view: fakeView,
-    size,
-    grab: (_wx, _wy, px, py) => {
-      let lx = px
-      let ly = py
-      return (_x, _y, qx, qy) => {
-        angle.current.yaw += (qx - lx) * 0.008
-        angle.current.pitch = Math.max(-1.5, Math.min(1.5, angle.current.pitch + (qy - ly) * 0.008))
-        lx = qx
-        ly = qy
-      }
-    },
-  })
+  usePlane(canvas, { view: STILL, size, grab: orbit(angle, -1.5, 1.5) })
   // Wheel zooms the camera.
   useEffect(() => {
     const c = canvas.current
@@ -151,7 +136,7 @@ export default function Attractors({ query }: { query: URLSearchParams }) {
     if (parted > 0) discover('attractors.butterfly')
   }, [parted])
 
-  useFrame((t, dt) => {
+  useFrame((_, dt) => {
     const cv = canvas.current
     if (!cv || !size.w) return
     const g = fit(cv, size.w, size.h)
@@ -240,7 +225,6 @@ export default function Attractors({ query }: { query: URLSearchParams }) {
       const cur = separation[Math.max(0, m - 1)]
       g.fillText(`|Δ| = 10^${cur.toFixed(1)}`, x0, y0 + H + 4)
     }
-    void t
   })
 
   const t1 = run ? run.times[run.times.length - 1] : 0

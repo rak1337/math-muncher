@@ -255,14 +255,10 @@ function sliderule(c: Ctx) {
   scale(x0, midY, false, css(k.text, 0.8), 1, 10)
   scale(x0 + next, midY, true, css(k.mid), 1, 10)
   // The two lengths, laid end to end.
-  const ax = x0 + Math.max(0, next) + (wrap ? L + next - Math.max(0, next) - L : 0)
-  const start = wrap ? x0 + next + L : x0
   const product = wrap ? (x * y) / 10 : x * y
   const yb = midY + H + 26
   line(g, [[x0, yb], [x0 + lg(x) * L, yb]], css(k.cool), 4)
-  line(g, [[x0 + next + lg(y) * L - (wrap ? 0 : 0), yb + 10], [x0 + next + (wrap ? L : 0) - (wrap ? L : 0), yb + 10]], css(k.warm), 4)
-  void ax
-  void start
+  line(g, [[x0 + next + lg(y) * L, yb + 10], [x0 + next, yb + 10]], css(k.warm), 4)
   text(g, 'log x', x0 + (lg(x) * L) / 2, yb + 6, css(k.cool), 13, 'center', 'top', 400, true)
   const cur = x0 + lg(product) * L
   line(g, [[cur, midY - H - 18], [cur, midY + H + 8]], css(k.warm), 2)
@@ -631,7 +627,6 @@ function gravity(c: Ctx) {
   dot(g, px, py, 5, css(k.text))
   text(g, B.body, px + 10, py - 10, css(k.text, 0.8), 14, 'left', 'bottom', 500)
   text(g, B.centre, cx, cy + sunR + 8, css(k.text, 0.6), 13, 'center', 'top')
-  void B
 }
 
 const G_ = 6.674e-11
@@ -706,7 +701,7 @@ function plane(c: Ctx) {
 }
 
 function current(c: Ctx) {
-  const { g, box, k, t, still, p } = c
+  const { g, box, k, t, still } = c
   const portrait = box.h > box.w
   const R = Math.min(portrait ? box.w * 0.3 : box.h * 0.32, box.w * 0.18)
   const cx = box.x + R + 20, cy = portrait ? box.y + R + 10 : box.y + box.h / 2
@@ -723,23 +718,20 @@ function current(c: Ctx) {
   arrow(g, cx, cy, cx + V[0] * R, cy - V[1] * R, css(k.warm), 3, 11)
   arrow(g, cx, cy, cx + I[0] * R, cy - I[1] * R, css(k.cool), 3, 11)
   const x0 = cx + R * 1.5, x1 = box.x + box.w - 10
-  if (!portrait || true) {
-    const wave = (amp: number, ph: number, col: string) => {
-      const pts: [number, number][] = []
-      for (let i = 0; i <= 200; i++) {
-        const u = i / 200
-        pts.push([x0 + u * (x1 - x0), cy - amp * R * Math.sin(w + ph - u * TAU * 1.5)])
-      }
-      line(g, pts, col, 2)
+  const wave = (amp: number, ph: number, col: string) => {
+    const pts: [number, number][] = []
+    for (let i = 0; i <= 200; i++) {
+      const u = i / 200
+      pts.push([x0 + u * (x1 - x0), cy - amp * R * Math.sin(w + ph - u * TAU * 1.5)])
     }
-    wave(1, 0, css(k.warm))
-    wave(0.7, Math.PI / 2, css(k.cool))
-    line(g, [[cx + V[0] * R, cy - V[1] * R], [x0, cy - V[1] * R]], css(k.warm, 0.3), 1, [2, 4])
-    line(g, [[cx + I[0] * R, cy - I[1] * R], [x0, cy - I[1] * R]], css(k.cool, 0.3), 1, [2, 4])
+    line(g, pts, col, 2)
   }
+  wave(1, 0, css(k.warm))
+  wave(0.7, Math.PI / 2, css(k.cool))
+  line(g, [[cx + V[0] * R, cy - V[1] * R], [x0, cy - V[1] * R]], css(k.warm, 0.3), 1, [2, 4])
+  line(g, [[cx + I[0] * R, cy - I[1] * R], [x0, cy - I[1] * R]], css(k.cool, 0.3), 1, [2, 4])
   text(g, 'voltage', x1, cy - R - 10, css(k.warm), 14, 'right', 'bottom')
   text(g, 'current', x1, cy + R + 10, css(k.cool), 14, 'right', 'top')
-  void p
 }
 
 function turning(c: Ctx) {

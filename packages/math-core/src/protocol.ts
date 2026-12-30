@@ -373,7 +373,6 @@ export interface ChanceResult {
 
 type Window2 = { x: [number, number]; y: [number, number]; vars?: [string, string]; env?: Env }
 
-/** Request → result map, so `engine.request` is fully typed per operation. */
 export interface LadderRung {
   /** Samples: uniform over the range, or a row-major n×n grid for partials. NaN (null) where undefined. */
   values: number[]
@@ -534,6 +533,7 @@ export interface Limit {
   check: 'numerical' | 'none'
 }
 
+/** Request → result map, so `engine.request` is fully typed per operation. */
 export interface Ops {
   capabilities: [{}, Capabilities]
   parse: [{ expr: string }, { expr: Formatted; variables: string[] }]

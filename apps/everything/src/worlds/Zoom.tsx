@@ -325,7 +325,6 @@ function drawRatio(fr: Frame, r: ZoomRatio, a: number, z: number) {
 function drawStraight(fr: Frame, r: ZoomStraight, a: number, z: number) {
   const { g, k, w, h } = fr
   const n = r.samples
-  const L = r.scales.length
   const { k: lv, t, s } = place(r.scales, z)
   const Yv = row(r.y, n, lv, t)
   const hw = Math.min(w * 0.42, h * 0.4, 520)
@@ -372,7 +371,6 @@ function drawStraight(fr: Frame, r: ZoomStraight, a: number, z: number) {
   const y0 = row(r.y, n, 0, 0)
   const r0 = Math.max(1, reach(y0)) * 1.1
   loupe(fr, [[y0, css(k.cool)]], n, r0, s / s0, (h * 0.5 / hw) * (s / s0))
-  void L
 }
 
 function drawSqueeze(fr: Frame, r: ZoomSqueeze, a: number, z: number) {
@@ -509,19 +507,17 @@ function drawNewton(fr: Frame, r: ZoomNewton, range: [number, number], step: num
     g.lineTo(X(x), Y(fx))
     g.stroke()
     g.setLineDash([])
-    if (i + 1 < r.x.length && i < last + 1) {
-      // The tangent at xᵢ, drawn through its crossing at xᵢ₊₁ and a little past.
-      const d = r.dfx[i]
-      if (Number.isFinite(d) && d !== 0 && i < last) {
-        const x1 = r.x[i + 1]
-        const over = (x1 - x) * 0.25
-        g.strokeStyle = css(k.warm, i === last - 1 ? 0.95 : 0.35)
-        g.lineWidth = i === last - 1 ? 1.6 : 1
-        g.beginPath()
-        g.moveTo(X(x - over), Y(fx - d * over))
-        g.lineTo(X(x1 + over), Y(-d * over))
-        g.stroke()
-      }
+    // The tangent at xᵢ, drawn through its crossing at xᵢ₊₁ and a little past.
+    const d = r.dfx[i]
+    if (Number.isFinite(d) && d !== 0 && i < last) {
+      const x1 = r.x[i + 1]
+      const over = (x1 - x) * 0.25
+      g.strokeStyle = css(k.warm, i === last - 1 ? 0.95 : 0.35)
+      g.lineWidth = i === last - 1 ? 1.6 : 1
+      g.beginPath()
+      g.moveTo(X(x - over), Y(fx - d * over))
+      g.lineTo(X(x1 + over), Y(-d * over))
+      g.stroke()
     }
     g.fillStyle = css(now ? k.warm : k.text, now ? 1 : 0.5)
     g.beginPath()
@@ -778,7 +774,7 @@ export default function Zoom({ query }: { query: URLSearchParams }) {
   const [follow, setFollow] = useState(true)
   const [result, setResult] = useState<Result | null>(null)
   const [error, setError] = useState<EngineErrorShape | null>(null)
-  const local = useRef<{ key: string; segs: number[][] } | null>(null)
+  const local = useRef<number[][] | null>(null)
   const cam = useRef<Cam | null>(null)
 
   const debounced = useDebounced(inputs, 260)
@@ -800,8 +796,8 @@ export default function Zoom({ query }: { query: URLSearchParams }) {
   )
   const sampleChannel = useMemo(
     () =>
-      channel('sample', (out, args) => {
-        if (out.ok) local.current = { key: `${args.expr} ${args.from} ${args.to}`, segs: out.result.segments }
+      channel('sample', (out) => {
+        if (out.ok) local.current = out.result.segments
       }, 1),
     [],
   )
@@ -933,7 +929,7 @@ export default function Zoom({ query }: { query: URLSearchParams }) {
         c.cx += (target.cx - c.cx) * e
         c.lw += (target.lw - c.lw) * e
         c.ly += (target.ly - c.ly) * e
-        return drawNewton(fr, live.r, inputs.range, step, c, local.current?.segs ?? null)
+        return drawNewton(fr, live.r, inputs.range, step, c, local.current)
       }
     }
   })

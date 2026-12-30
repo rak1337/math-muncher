@@ -296,12 +296,6 @@ fn pow(b: Expr, e: Expr) -> Expr {
         }
         _ => {}
     }
-    if b.is_zero()
-        && let Some(q) = e.as_rat()
-        && !q.is_negative()
-    {
-        return Expr::zero();
-    }
     match b {
         Expr::Pow(inner, k) => {
             if let (Some(kq), Some(eq)) = (k.as_rat(), e.as_rat()) {

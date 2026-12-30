@@ -93,15 +93,13 @@ function cut(p: Float32Array, tri: Uint32Array, l: number, out: number[]) {
     const za = p[a + 2] - l, zb = p[b + 2] - l, zc = p[c + 2] - l
     const sa = za < 0, sb = zb < 0, sc = zc < 0
     if (sa === sb && sb === sc) continue
-    let found = 0
     const edge = (u: number, v: number, zu: number, zv: number) => {
       const f = zu / (zu - zv)
       out.push(p[u] + (p[v] - p[u]) * f, p[u + 1] + (p[v + 1] - p[u + 1]) * f, l)
-      found++
     }
     if (sa !== sb) edge(a, b, za, zb)
     if (sb !== sc) edge(b, c, zb, zc)
-    if (found < 2 && sc !== sa) edge(c, a, zc, za)
+    if (sc !== sa) edge(c, a, zc, za)
   }
 }
 

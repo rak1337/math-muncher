@@ -1,6 +1,6 @@
 // The film's script: nine chapters, what is said in each and when, what sounds where, and how
 // the sky behind them changes. Times are seconds. The scenes themselves are in scenes.ts.
-import { type Data, BUILD, primePi, primeReach, magnification, zerosShown } from './scenes.ts'
+import { type Data, BUILD, primePi, primeReach, zerosShown } from './scenes.ts'
 import { type Mood, PENTATONIC, type Score } from './score.ts'
 import { clamp, smooth } from './scenes.ts'
 
@@ -279,5 +279,3 @@ export function skyAt(T: number) {
 
 /** Chapter-local time of the fractal, held at its ends so it can fade in and out. */
 export const detailTime = (T: number) => clamp(T - 248, 0, 78)
-
-export const DEEP = (T: number) => magnification(detailTime(T)) > 1e10

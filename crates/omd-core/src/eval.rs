@@ -22,7 +22,6 @@ enum Op {
 #[derive(Clone, Debug)]
 pub struct Program {
     ops: Vec<Op>,
-    slots: Vec<String>,
     stack: usize,
 }
 
@@ -35,17 +34,8 @@ impl Program {
         emit(e, slots, &mut ops, &mut depth, &mut max)?;
         Ok(Program {
             ops,
-            slots: slots.to_vec(),
             stack: max.max(1),
         })
-    }
-
-    pub fn slots(&self) -> &[String] {
-        &self.slots
-    }
-
-    pub fn slot(&self, name: &str) -> Option<usize> {
-        self.slots.iter().position(|s| s == name)
     }
 
     pub fn eval(&self, values: &[f64]) -> f64 {

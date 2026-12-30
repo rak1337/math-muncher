@@ -313,16 +313,6 @@ pub fn grid(p: &CProgram, values: &[C], center: C, span: f64, width: usize, heig
     }
     // Winding number of arg f around each cell: +k for a zero of order k, −k for a pole.
     let at = |i: usize, j: usize| C::new(re[j * width + i], im[j * width + i]);
-    let wrap = |a: f64| {
-        let mut d = a;
-        while d > PI {
-            d -= TAU;
-        }
-        while d < -PI {
-            d += TAU;
-        }
-        d
-    };
     let (mut zeros, mut poles) = (Vec::new(), Vec::new());
     for j in 0..height.saturating_sub(1) {
         for i in 0..width.saturating_sub(1) {
@@ -411,13 +401,7 @@ pub fn circle(p: &CProgram, values: &[C], center: C, r: f64, n: usize) -> Result
         sum = sum.add(w.mul(I.mul(e).scale(r)));
         let a = w.arg();
         if let Some(pa) = prev {
-            let mut d = a - pa;
-            while d > PI {
-                d -= TAU;
-            }
-            while d < -PI {
-                d += TAU;
-            }
+            let d = wrap(a - pa);
             if d.abs() > 2.0 {
                 return Err(Error::budget(
                     "Too few points to follow f around this circle",
@@ -436,20 +420,24 @@ pub fn circle(p: &CProgram, values: &[C], center: C, r: f64, n: usize) -> Result
         ));
     }
     if let Some(pa) = prev {
-        let mut d = first - pa;
-        while d > PI {
-            d -= TAU;
-        }
-        while d < -PI {
-            d += TAU;
-        }
-        turn += d;
+        turn += wrap(first - pa);
     }
     Ok(Contour {
         integral: sum.scale(TAU / n as f64),
         winding: (turn / TAU).round() as i32,
         evaluations: n,
     })
+}
+
+/// An angle brought into [−π, π] by whole turns.
+fn wrap(mut a: f64) -> f64 {
+    while a > PI {
+        a -= TAU;
+    }
+    while a < -PI {
+        a += TAU;
+    }
+    a
 }
 
 #[cfg(test)]

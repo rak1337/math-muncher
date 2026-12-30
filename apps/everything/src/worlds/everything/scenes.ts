@@ -135,7 +135,7 @@ const nothing: Scene = (f) => {
   const { g, w, h, t, k, a } = f
   dust(f, f.small ? 160 : 280, a * smooth(0, 6, t) * (1 - 0.6 * smooth(26, 34, t)))
   const r = unit(f) * 0.07
-  emptySet(g, w / 2, h / 2, r, k.text, a * smooth(15, 17, t) * (1 - smooth(f.len - 1, f.len, t) * 0), smooth(15.5, 20.5, t), smooth(21, 22.4, t), 24 * smooth(21, 26, t))
+  emptySet(g, w / 2, h / 2, r, k.text, a * smooth(15, 17, t), smooth(15.5, 20.5, t), smooth(21, 22.4, t), 24 * smooth(21, 26, t))
   return null
 }
 
@@ -182,9 +182,8 @@ const one: Scene = (f) => {
   if (n === 0) emptySet(g, cx, h / 2, unit(f) * 0.07, k.text, a * (1 - smooth(4, 6, t)), 1, 1, 24)
   if (n > 0) {
     const p = smooth(BUILD[n - 1], BUILD[n - 1] + 2.2, t)
-    const prev = n > 1 ? n - 1 : 0
     const r = R * lerp(0.92, 1, p) * (1 - 0.55 * leave)
-    if (n > 1) ordinal(g, prev, cx, cy, r, k, a * (1 - p) * (1 - leave), 0)
+    if (n > 1) ordinal(g, n - 1, cx, cy, r, k, a * (1 - p) * (1 - leave), 0)
     ordinal(g, n, cx, cy, r, k, a * p * (1 - leave * 0.85), 0)
     const label = cy + R + unit(f) * 0.075
     text(g, String(n), cx, label, unit(f) * 0.06, k.text, a * p * (1 - leave), 'center')
@@ -627,9 +626,6 @@ const scale: Scene = (f) => {
   }
   return null
 }
-
-/** The Shepard tone climbs faster as the numbers do. */
-export const scaleClimb = (t: number) => 0.04 + 0.16 * smooth(30, 60, t)
 
 // ——— Unknown ———————————————————————————————————————————————————————————————————————
 

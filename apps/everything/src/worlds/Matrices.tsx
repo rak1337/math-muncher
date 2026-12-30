@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EngineErrorShape, MatrixFacts } from '@omd/math-core'
 import { channel } from '../lib/engine.ts'
-import { css } from '../lib/color.ts'
+import { css, type RGB } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
 import { drawGrid, fitView, usePlane } from '../lib/plane.ts'
@@ -121,7 +121,7 @@ export default function Matrices({ query }: { query: URLSearchParams }) {
     const g = fit(cv, size.w, size.h)
     g.fillStyle = css(inks.base)
     g.fillRect(0, 0, size.w, size.h)
-    drawGrid(g, view, size, inks, true, 0.6)
+    drawGrid(g, view, size, inks, 0.6)
     const P = (x: number, y: number) => toPx(view, size, x, y)
     const T = (x: number, y: number): [number, number] => [cur[0] * x + cur[1] * y, cur[2] * x + cur[3] * y]
     // Transformed grid lines.
@@ -180,7 +180,7 @@ export default function Matrices({ query }: { query: URLSearchParams }) {
         }
       }
     // Basis arrows.
-    const arrow = (x: number, y: number, c = inks.cool, label: string) => {
+    const arrow = (x: number, y: number, c: RGB, label: string) => {
       const [ox, oy] = P(0, 0)
       const [tx, ty] = P(x, y)
       g.strokeStyle = css(c)

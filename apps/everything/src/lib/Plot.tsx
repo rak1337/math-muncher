@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { inks } from '@omd/appearance'
 import type { Study } from '@omd/math-core'
+import type { Inks } from './color.ts'
+import { drawGrid } from './plane.ts'
 import { bounds, fmt, HOME, type Size, tickLabel, tickStep, toPx, toWorld, type View, zoomAt } from './view.ts'
 
 export interface Probe {
@@ -21,8 +23,7 @@ interface Props {
   /** The root or turning point being pointed at, if any. */
   target: { x: number; y: number } | null
   onPoint: (p: { x: number; y: number } | null) => void
-  /** Changes when the palette does, so the canvas repaints with new inks. */
-  palette: unknown
+  palette: Inks
 }
 
 const HANDLE_PX = 12
@@ -50,45 +51,9 @@ export function Plot({ view, onView, size, study, showDerivative, area, onArea, 
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
     g.clearRect(0, 0, size.w, size.h)
     const ink = inks()
-    const b = bounds(view, size)
     const px = (x: number, y: number) => toPx(view, size, x, y)
-
-    // Grid and axes.
-    const step = tickStep(view.scale)
-    g.lineWidth = 1
-    g.font = '14px ui-sans-serif, system-ui, sans-serif'
-    g.textBaseline = 'top'
-    const [ox, oy] = px(0, 0)
-    const labelY = Math.min(Math.max(oy + 6, 46), size.h - 22)
-    const labelX = Math.min(Math.max(ox + 6, 6), size.w - 110)
-    for (let x = Math.ceil(b.x0 / step) * step; x <= b.x1; x += step) {
-      const [sx] = px(x, 0)
-      const axis = Math.abs(x) < step / 2
-      g.strokeStyle = withAlpha(ink.mid, axis ? 0.42 : 0.09)
-      g.beginPath()
-      g.moveTo(Math.round(sx) + 0.5, 0)
-      g.lineTo(Math.round(sx) + 0.5, size.h)
-      g.stroke()
-      if (!axis) {
-        g.fillStyle = withAlpha(ink.text, 0.62)
-        g.textAlign = 'center'
-        g.fillText(tickLabel(x, step), sx, labelY)
-      }
-    }
-    for (let y = Math.ceil(b.y0 / step) * step; y <= b.y1; y += step) {
-      const [, sy] = px(0, y)
-      const axis = Math.abs(y) < step / 2
-      g.strokeStyle = withAlpha(ink.mid, axis ? 0.42 : 0.09)
-      g.beginPath()
-      g.moveTo(0, Math.round(sy) + 0.5)
-      g.lineTo(size.w, Math.round(sy) + 0.5)
-      g.stroke()
-      if (!axis) {
-        g.fillStyle = withAlpha(ink.text, 0.62)
-        g.textAlign = 'left'
-        g.fillText(tickLabel(y, step), labelX, sy - 8)
-      }
-    }
+    const [, oy] = px(0, 0)
+    drawGrid(g, view, size, palette)
     if (!study) return
 
     // Signed area between the bounds, filled from the sampled curve to y = 0.
@@ -318,7 +283,6 @@ export function Plot({ view, onView, size, study, showDerivative, area, onArea, 
         } else if (e.key === '+' || e.key === '=') onView(zoomAt(view, size, size.w / 2, size.h / 2, 0.8))
         else if (e.key === '-') onView(zoomAt(view, size, size.w / 2, size.h / 2, 1.25))
         else if (e.key === '0') onView(HOME)
-        else return
       }}
     >
       {study ? `Plot of ${study.expr.text}` : 'Plot'}

@@ -219,7 +219,7 @@ export default function Complex({ query }: { query: URLSearchParams }) {
     g.fillRect(0, 0, size.w, size.h)
     if (under.current) drawRaster(g, under.current, view, size)
     if (raster.current) drawRaster(g, raster.current, view, size)
-    drawGrid(g, view, size, inks, true, 0.6)
+    drawGrid(g, view, size, inks, 0.6)
     if (grid) {
       for (const z of grid.zeros) mark(g, toPx(view, size, z.re, z.im), z.order, false, t)
       for (const p of grid.poles) mark(g, toPx(view, size, p.re, p.im), p.order, true, t)

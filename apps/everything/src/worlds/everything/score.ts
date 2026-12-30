@@ -20,8 +20,6 @@ interface Setting {
 // Midi notes. A minor colours the foundations, F and C open up as the numbers do, D minor
 // turns inward for the fractal, E suspended never resolves while numbers climb, and the
 // return lands on A major.
-// The hush sits well under the music: scene levels below are scaled by this.
-const BREATH_LEVEL = 1
 
 const MOODS: Record<Mood, Setting> = {
   nothing: { chord: [], drone: 0.05, cutoff: 160, breath: 0.12, pad: 0 },
@@ -36,7 +34,6 @@ const MOODS: Record<Mood, Setting> = {
 }
 
 interface Voice {
-  gain: GainNode
   stop: (at: number) => void
 }
 
@@ -164,10 +161,6 @@ export class Score {
     }
   }
 
-  get running() {
-    return this.ctx.state === 'running'
-  }
-
   async start() {
     await this.ctx.resume()
     this.setVolume(this.volume)
@@ -199,7 +192,7 @@ export class Score {
     const now = this.ctx.currentTime
     this.droneGain.gain.setTargetAtTime(s.drone, now, 2.5)
     this.droneFilter.frequency.setTargetAtTime(s.cutoff, now, 3)
-    this.breathGain.gain.setTargetAtTime(s.breath * BREATH_LEVEL, now, 4)
+    this.breathGain.gain.setTargetAtTime(s.breath, now, 4)
     this.shepardLevel = s.shepard ?? 0
     this.shepardGain.gain.setTargetAtTime(this.shepardLevel, now, 3)
     for (const v of this.pads) v.stop(now)
@@ -242,7 +235,6 @@ export class Score {
     oscs.forEach((o) => vd.connect(o.detune))
     vib.start(now)
     return {
-      gain,
       stop: (at) => {
         gain.gain.cancelScheduledValues(at)
         gain.gain.setTargetAtTime(0, at, 2.8)
@@ -270,7 +262,6 @@ export class Score {
     o.connect(gain).connect(p).connect(this.bus)
     o.start(now)
     this.harmonics.push({
-      gain,
       stop: (at) => {
         gain.gain.cancelScheduledValues(at)
         gain.gain.setTargetAtTime(0, at, 2.5)
@@ -422,4 +413,3 @@ function hall(ctx: BaseAudioContext, seconds: number) {
 }
 
 export const PENTATONIC = [57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84].map(midi)
-export { midi }

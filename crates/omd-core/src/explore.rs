@@ -130,15 +130,8 @@ fn programs(
     vars: &[String],
     env: &[(String, f64)],
 ) -> Result<(Vec<Program>, Vec<f64>)> {
-    let mut slots = vars.to_vec();
-    let mut values = vec![0.0; vars.len()];
-    for (k, v) in env {
-        if !slots.contains(k) {
-            slots.push(k.clone());
-            values.push(*v);
-        }
-    }
     let mut out = Vec::new();
+    let mut values = Vec::new();
     for (i, src) in srcs.iter().enumerate() {
         let e = simplify(&parse(src).map_err(|mut e| {
             if srcs.len() > 1 {
@@ -146,20 +139,31 @@ fn programs(
             }
             e
         })?);
-        let missing: Vec<String> = e
-            .variables()
-            .into_iter()
-            .filter(|v| !slots.contains(v))
-            .collect();
-        if !missing.is_empty() {
-            return Err(Error::invalid(format!(
-                "Give a value for {}",
-                missing.join(", ")
-            )));
-        }
-        out.push(Program::compile(&e, &slots)?);
+        let (p, v) = compiled(&e, vars, env)?;
+        out.push(p);
+        values = v;
     }
     Ok((out, values))
+}
+
+/// Samples `p` over a rectangle in its first two slots, row by row.
+fn sample_grid(
+    p: &Program,
+    vals: &mut [f64],
+    x: (f64, f64),
+    y: (f64, f64),
+    nx: usize,
+    ny: usize,
+) -> Vec<f64> {
+    let mut out = Vec::with_capacity(nx * ny);
+    for j in 0..ny {
+        vals[1] = y.0 + (y.1 - y.0) * j as f64 / (ny - 1) as f64;
+        for i in 0..nx {
+            vals[0] = x.0 + (x.1 - x.0) * i as f64 / (nx - 1) as f64;
+            out.push(p.eval(vals));
+        }
+    }
+    out
 }
 
 fn exprs_field(req: &Json, max: usize) -> Result<Vec<String>> {
@@ -190,27 +194,7 @@ pub fn grid(req: &Json) -> Result<Json> {
     let (progs, mut vals) = programs(&srcs, &vars, &env(req)?)?;
     let fields = progs
         .iter()
-        .map(|p| {
-            let mut out = Vec::with_capacity(nx * ny);
-            let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
-            for j in 0..ny {
-                vals[1] = y.0 + (y.1 - y.0) * j as f64 / (ny - 1) as f64;
-                for i in 0..nx {
-                    vals[0] = x.0 + (x.1 - x.0) * i as f64 / (nx - 1) as f64;
-                    let v = p.eval(&vals);
-                    if v.is_finite() {
-                        lo = lo.min(v);
-                        hi = hi.max(v);
-                    }
-                    out.push(v);
-                }
-            }
-            Json::obj()
-                .set("values", rounded(out, 6))
-                .set("min", lo.is_finite().then_some(lo))
-                .set("max", hi.is_finite().then_some(hi))
-                .build()
-        })
+        .map(|p| rung(sample_grid(p, &mut vals, x, y, nx, ny)).build())
         .collect::<Vec<_>>();
     Ok(Json::obj()
         .set("fields", fields)
@@ -252,17 +236,8 @@ pub fn contour(req: &Json) -> Result<Json> {
         None | Some(Json::Null) => vec![0.0],
         Some(_) => numbers(req, "levels", 32)?,
     };
-    let (progs, mut vals) = programs(&[to_text(&e)], &vars, &env(req)?)
-        .or_else(|_| programs_from(&e, &vars, &env(req)?))?;
-    let p = &progs[0];
-    let mut grid = Vec::with_capacity(nx * ny);
-    for j in 0..ny {
-        vals[1] = y.0 + (y.1 - y.0) * j as f64 / (ny - 1) as f64;
-        for i in 0..nx {
-            vals[0] = x.0 + (x.1 - x.0) * i as f64 / (nx - 1) as f64;
-            grid.push(p.eval(&vals));
-        }
-    }
+    let (p, mut vals) = compiled(&e, &vars, &env(req)?)?;
+    let grid = sample_grid(&p, &mut vals, x, y, nx, ny);
     let mut total = 0;
     let out = levels
         .iter()
@@ -281,33 +256,6 @@ pub fn contour(req: &Json) -> Result<Json> {
         .set("expr", formatted(&e))
         .set("evidence", "sampled")
         .build())
-}
-
-fn programs_from(
-    e: &Expr,
-    vars: &[String],
-    env: &[(String, f64)],
-) -> Result<(Vec<Program>, Vec<f64>)> {
-    let mut slots = vars.to_vec();
-    let mut values = vec![0.0; vars.len()];
-    for (k, v) in env {
-        if !slots.contains(k) {
-            slots.push(k.clone());
-            values.push(*v);
-        }
-    }
-    let missing: Vec<String> = e
-        .variables()
-        .into_iter()
-        .filter(|v| !slots.contains(v))
-        .collect();
-    if !missing.is_empty() {
-        return Err(Error::invalid(format!(
-            "Give a value for {}",
-            missing.join(", ")
-        )));
-    }
-    Ok((vec![Program::compile(e, &slots)?], values))
 }
 
 /// `parametric`: several functions of one parameter sampled uniformly.
@@ -1867,16 +1815,8 @@ fn partial_ladder(req: &Json) -> Result<Json> {
                 return Err(Error::budget("A partial derivative grew too long to show"));
             }
             let (p, mut vals) = compiled(&d, &vars, &env)?;
-            let mut out = Vec::with_capacity(n * n);
-            for r in 0..n {
-                vals[1] = y.0 + (y.1 - y.0) * r as f64 / (n - 1) as f64;
-                for c in 0..n {
-                    vals[0] = x.0 + (x.1 - x.0) * c as f64 / (n - 1) as f64;
-                    out.push(p.eval(&vals));
-                }
-            }
             rungs.push(
-                rung(out)
+                rung(sample_grid(&p, &mut vals, x, y, n, n))
                     .set("dx", i)
                     .set("dy", j)
                     .set("expr", formatted(&d))

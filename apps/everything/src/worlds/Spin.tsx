@@ -8,11 +8,11 @@ import { channel } from '../lib/engine.ts'
 import { css, mix, type RGB } from '../lib/color.ts'
 import { fit, reducedMotion, useFrame, useSize } from '../lib/hooks.ts'
 import { discover } from '../lib/journal.ts'
-import { usePlane } from '../lib/plane.ts'
+import { orbit, STILL, usePlane } from '../lib/plane.ts'
 import { useGuide } from '../lib/guide.ts'
 import { qnum, qstr, useShare } from '../lib/route.ts'
 import { Chip, Evidence, Line, Problem, Sep, Slider, useInks, World } from '../lib/ui.tsx'
-import { fmt, type View } from '../lib/view.ts'
+import { fmt } from '../lib/view.ts'
 
 type Axis = 'e1' | 'e2' | 'e3'
 const AXES: readonly (readonly [Axis, string])[] = [
@@ -129,21 +129,7 @@ export default function Spin({ query }: { query: URLSearchParams }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [axis, eps, I2])
 
-  const fake: View = { cx: 0, cy: 0, scale: 1 }
-  usePlane(canvas, {
-    view: fake,
-    size,
-    grab: (_a, _b, px, py) => {
-      let lx = px
-      let ly = py
-      return (_x, _y, qx, qy) => {
-        look.current.yaw += (qx - lx) * 0.01
-        look.current.pitch = Math.max(-1.3, Math.min(1.3, look.current.pitch + (qy - ly) * 0.008))
-        lx = qx
-        ly = qy
-      }
-    },
-  })
+  usePlane(canvas, { view: STILL, size, grab: orbit(look, -1.3, 1.3, 0.01) })
 
   useFrame((_, dt) => {
     const cv = canvas.current
@@ -155,7 +141,7 @@ export default function Spin({ query }: { query: URLSearchParams }) {
       if (b.head + adv < b.n - 1) b.head += adv
       if (!b.pending && b.n - b.head < (CHUNK * 0.5) / rec) {
         const last = b.states.slice((b.n - 1) * VARS.length, b.n * VARS.length)
-        if (last.every(Number.isFinite)) request(last, (b.n - 1 + 0) * rec + b.t)
+        if (last.every(Number.isFinite)) request(last, (b.n - 1) * rec + b.t)
       }
       const drop = Math.floor(b.head) - 3000
       if (drop > 0) {

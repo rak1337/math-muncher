@@ -82,4 +82,4 @@ Recent mathematics (checked 2026-12-03; nothing added yet):
 - The reported 2026 results include Alpöge's Lean proof of the Riemann hypothesis (announced 20 November) and an OpenAI claim that the matrix-multiplication exponent ω is 2.25. Only Wikipedia and Scientific American could be read; the papers themselves were not. Nature's page needed a login and Axios's was blocked. Before any of this reaches a world, read the primary papers and reproduce a computable piece in the engine; a headline is not enough.
 
 1. Watch and listen to the film end to end with sound on, and tune the mix and pacing.
-2. Review both live apps on a real phone. Each build writes `dist/version.json`; `public/update-notice.js` shows a Reload bar when a newer build is live. `dimensions.rakshak.dev` is reserved for a separate project.
+2. Review both live apps on a real phone. Each build writes `dist/version.json`; `scripts/update-notice.js` shows a Reload bar when a newer build is live. `dimensions.rakshak.dev` is reserved for a separate project.
